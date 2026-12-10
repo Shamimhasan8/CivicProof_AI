@@ -127,3 +127,24 @@ does not block `npm ci`), npm 11.21.3, git 2.47.3, Linux x64.
 5. F‑06 — guided demonstration.
 6. F‑07/F‑08/F‑09/F‑11 — registry integrity, storage minimization, upload hardening, deletion wording.
 7. F‑14 — rerun tests, regenerate artifacts, update every stale document claim, final verification.
+
+## Resolution status (10 December 2026)
+
+| Finding | Status | Fixing commit |
+| --- | --- | --- |
+| F‑01 missing catch-all / 404 sub-routes | Resolved — whitelist catch-all, unknown paths return genuine 404 | `d84104b` |
+| F‑02 missing production smoke test | Resolved — 20-check smoke test (14 routes, 404, assets, API) | `d84104b` |
+| F‑03 dead submission-package link | Resolved — archive regenerated and committed | `d84104b` |
+| F‑04 stale canonical claims / no release metadata | Resolved — GitHub source of truth, canonical Vercel URL, version + deploying commit published in every footer | `fe989f0` |
+| F‑05 no judge routes / hardcoded counts | Resolved — `/evaluation`, `/architecture`, `/security`, homepage portal strip, all counts computed via `registryStats()` | `0647628` |
+| F‑06 empty first-open dashboard | Resolved — bilingual 7-step guided demo with synthetic scenario, overwrite confirmation, labeled typed-sample vs live-OCR | `9f9da38` |
+| F‑07 registry metadata gaps / "Not established" | Resolved — jurisdiction + lastUpdate fields, "Publication date not verified", 5-category registry summary, generated `source-registry.json` with integrity assertions | `a4178a4` |
+| F‑08 raw OCR text in sessionStorage | Resolved — minimized persistence and exports | `a4178a4` |
+| F‑09 marker as only content gate | Strengthened — image dimension bounds added; marker documented as a demo guard, not a PII classifier; scope remains synthetic-only | `a4178a4` |
+| F‑10 no branded 404 | Resolved | `d84104b` |
+| F‑11 deletion wording ambiguity | Resolved — "Clear this tab's session data" with explicit no-administrative-records statement | `a4178a4` |
+| F‑12 Sites scaffolding | Kept deliberately (documented decision) | — |
+| F‑13 Node engine pin vs local Node 24 | Documented; Vercel stays on 22.x, local verification on 24 with no engine-strict | — |
+| F‑14 stale evaluation report | Resolved — suite rerun on the final tree; the build command now regenerates the report at deploy time from the exact deploying commit, and failing tests block deployment | `a4f3c82` |
+
+Final-tree verification (all passing): `npm ci`, `npm test` (60/60 + registry integrity + API validation), `npm run typecheck`, `npm run lint` (0 problems), `npm run build` (test gate + compile), `npm run test:production` (14 routes, 404 handling, 5 static assets, evidence API). The canonical deployment `https://civic-ten-nu.vercel.app/` served release `v2.0.0` with the Judge Evidence Portal and genuine 404 behaviour verified remotely after push.
