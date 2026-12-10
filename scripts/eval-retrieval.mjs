@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { searchRequirements, evidenceIndex, rules, sources } from '../lib/civic/engine.mjs';
 import { buildBM25Index, bm25Search } from '../lib/civic/retrieval/bm25.mjs';
+import { buildSemanticIndex, semanticSearch } from '../lib/civic/retrieval/semantic.mjs';
 
 const dev = JSON.parse(readFileSync(new URL('../tests/fixtures/retrieval-dev.json', import.meta.url)));
 const test = JSON.parse(readFileSync(new URL('../tests/fixtures/retrieval-test.json', import.meta.url)));
@@ -29,6 +30,14 @@ function v2(caseItem, index) {
   return { hit: hitIdx >= 0, rr: hitIdx >= 0 ? 1 / (hitIdx + 1) : 0, retrieved: retrieved.map((c) => c.evidenceId) };
 }
 
+function sem(caseItem, index) {
+  const retrieved = semanticSearch(index, caseItem.query, { topK: 5 }).map((s) => s.chunk);
+  const goldEvidence = new Set(caseItem.goldEvidence);
+  const covers = (chunk) => goldEvidence.has(chunk.evidenceId) || chunk.ruleIds.some((rid) => caseItem.goldRules.includes(rid));
+  const hitIdx = retrieved.findIndex(covers);
+  return { hit: hitIdx >= 0, rr: hitIdx >= 0 ? 1 / (hitIdx + 1) : 0, retrieved: retrieved.map((c) => c.evidenceId) };
+}
+
 function metrics(runner, data, index) {
   const results = data.map((c) => runner(c, index));
   return {
@@ -39,11 +48,13 @@ function metrics(runner, data, index) {
 }
 
 const baseIndex = buildBM25Index(chunks, rules, sources);
-console.log('=== V1 vs V2 (k1=1.2, b=0.75) ===');
-const v1Dev = metrics(v1, dev); const v2Dev = metrics(v2, dev, baseIndex);
-const v1Test = metrics(v1, test); const v2Test = metrics(v2, test, baseIndex);
-console.log('dev :', JSON.stringify({ v1: v1Dev, v2: v2Dev }));
-console.log('test:', JSON.stringify({ v1: v1Test, v2: v2Test }));
+const semIndex = buildSemanticIndex(chunks, rules, sources);
+console.log('=== V1 vs V2 (k1=1.2, b=0.75) vs V2.5 (semantic fallback) ===');
+const v1Dev = metrics(v1, dev); const v2Dev = metrics(v2, dev, baseIndex); const semDev = metrics(sem, dev, semIndex);
+const v1Test = metrics(v1, test); const v2Test = metrics(v2, test, baseIndex); const semTest = metrics(sem, test, semIndex);
+console.log('dev :', JSON.stringify({ v1: v1Dev, v2: v2Dev, semantic: semDev }));
+console.log('test:', JSON.stringify({ v1: v1Test, v2: v2Test, semantic: semTest }));
+console.log('\nsemantic provider:', semIndex.provider.id, 'dims', semIndex.provider.dimensions);
 
 console.log('\n=== k1/b sweep (DEV ONLY) ===');
 const grid = [];

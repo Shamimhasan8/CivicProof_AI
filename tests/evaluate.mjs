@@ -4,10 +4,12 @@ import fs from 'node:fs';
 import {execSync} from 'node:child_process';
 import {compareFields,evaluateRequirements,checkDemand,extractFields,defaultContext,makeLetter,sources,rules,dateKey,registryStats,evidenceIndex} from '../lib/civic/engine.mjs';
 import {validateRegistry,evidenceManifest} from '../lib/civic/evidence/schema.mjs';
+import {buildSemanticIndex,semanticManifest} from '../lib/civic/retrieval/semantic.mjs';
 import * as registrySuite from './suites/registry.mjs';
 import * as logicSuite from './suites/logic.mjs';
 import * as languageSuite from './suites/language.mjs';
 import * as retrievalSuite from './suites/retrieval.mjs';
+import * as semanticSuite from './suites/semantic.mjs';
 const git={commit:'',dirty:false};
 try{git.commit=execSync('git rev-parse --short=7 HEAD',{stdio:['ignore','pipe','ignore']}).toString().trim()}catch{}
 // Only source directories count as "dirty": build environments legitimately
@@ -29,10 +31,11 @@ registrySuite.run(add);
 logicSuite.run(add);
 languageSuite.run(add);
 retrievalSuite.run(add);
+await semanticSuite.run(add);
 const evidence=evidenceIndex();
 const elapsed=performance.now()-start;
 const report={runDate:new Date().toISOString(),gitCommit:git.commit,gitDirty:git.dirty,generatedBy:'node tests/evaluate.mjs',total:cases.length,passed:cases.filter(r=>r.passed).length,failed:cases.filter(r=>!r.passed).length,metrics:{mismatchPrecision:tp/(tp+fp),mismatchRecall:tp/(tp+fn),comparisonAccuracy:cases.filter(r=>r.group==='document consistency'&&r.passed).length/20,conditionalAccuracy:cases.filter(r=>r.group==='conditional requirement'&&r.passed).length/15,abstentionRate:abstained/15,fieldExtractionAccuracy:cases.filter(r=>r.group==='noisy text extraction'&&r.passed).length/10,baselineExactStringAccuracy:baselineCorrect/20},timing:{suiteMilliseconds:+elapsed.toFixed(3),note:'Single local Node run; not production or OCR latency.'},unmeasured:['Raw-image OCR accuracy','Independent retrieval and citation correctness','LLM token usage and cost','Real citizen case generalization'],labelProvenance:'Developer-authored expectations; not independent expert review',cases};
-fs.mkdirSync('public/reports',{recursive:true});fs.writeFileSync('public/reports/evaluation.json',JSON.stringify(report,null,2));fs.writeFileSync('public/reports/source-registry.json',JSON.stringify({generatedAt:report.runDate,stats:registryStats(),manifest:evidenceManifest(evidence),evidence:evidence.map(({evidenceId,sourceId,ruleIds,service,clauseReference,language,retrievedAt,reviewStatus,contentHash})=>({evidenceId,sourceId,ruleIds,service,clause:clauseReference,language,retrievedAt,reviewStatus,contentHash})),sources},null,2));fs.mkdirSync('tests/fixtures',{recursive:true});fs.writeFileSync('tests/fixtures/benchmark.json',JSON.stringify(cases.map(({id,group,expected,source})=>({id,group,expected,source})),null,2));
+fs.mkdirSync('public/reports',{recursive:true});fs.writeFileSync('public/reports/evaluation.json',JSON.stringify(report,null,2));fs.writeFileSync('public/reports/source-registry.json',JSON.stringify({generatedAt:report.runDate,stats:registryStats(),manifest:evidenceManifest(evidence),embeddingManifest:semanticManifest(buildSemanticIndex(evidence,rules,sources),report.runDate),evidence:evidence.map(({evidenceId,sourceId,ruleIds,service,clauseReference,language,retrievedAt,reviewStatus,contentHash})=>({evidenceId,sourceId,ruleIds,service,clause:clauseReference,language,retrievedAt,reviewStatus,contentHash})),sources},null,2));fs.mkdirSync('tests/fixtures',{recursive:true});fs.writeFileSync('tests/fixtures/benchmark.json',JSON.stringify(cases.map(({id,group,expected,source})=>({id,group,expected,source})),null,2));
 console.log(JSON.stringify({total:report.total,passed:report.passed,failed:report.failed,metrics:report.metrics,timing:report.timing},null,2));if(report.failed){console.log(report.cases.filter(r=>!r.passed));process.exitCode=1}
 assert.throws(()=>extractFields('Name: Real Person\nDOB: 2000-01-01'),/Synthetic/);
 assert.equal(compareFields(base,base,false)[0].status,'Unconfirmed');assert.equal(compareFields(base,{...base,name:''},true)[0].status,'Missing information');
