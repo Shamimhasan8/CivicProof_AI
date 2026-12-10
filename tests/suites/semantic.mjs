@@ -49,7 +49,8 @@ export async function run(add) {
     'neural provider declares its credential requirement');
 
   // Measured semantic-only metrics (pinned; re-measure consciously on change).
-  add('SEM-04', 'semantic retrieval metrics', '20/20 · 0.904', `${m.dev.hit}/20 · ${m.dev.mrr}`, 'dev split, semantic-only (fallback provider)');
+  add('SEM-04', 'semantic retrieval metrics', '20/20 · 0.879', `${m.dev.hit}/20 · ${m.dev.mrr}`,
+    'dev split, semantic-only (fallback provider; re-measured after clitic-tolerant alias matching)');
   add('SEM-05', 'semantic retrieval metrics', '20/20 · 0.963', `${m.test.hit}/20 · ${m.test.mrr}`,
     'test split, semantic-only (fallback provider; improved by the grievance alias added for intent detection, not test tuning)');
 

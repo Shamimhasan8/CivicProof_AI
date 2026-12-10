@@ -78,6 +78,12 @@ export function run(add) {
     }
   }
 
+  // Bengali clitic tolerance: inflectional suffixes attach directly to words
+  // (সংশোধনও, করার, passports) — variants must still match.
+  add('LANG-23', 'alias expansion', true, expandQuery('নাম সংশোধনও করতে চাই').concepts.some((c) => c.concept === 'nameCorrection'), 'clitic ও attached to the alias word');
+  add('LANG-24', 'alias expansion', true, expandQuery('অনাপত্তিসনদ লাগবে কি').concepts.some((c) => c.concept === 'govEmployeeNoc'), 'single-token canonical with case ending');
+  add('LANG-25', 'alias expansion', true, expandQuery('lost passports').concepts.some((c) => c.concept === 'lostPassport'), 'English plural tolerance');
+
   // The alias dictionary is versioned and every entry is non-empty.
   add('LANG-21', 'alias dictionary', true,
     /^\d+\.\d+$/.test(ALIAS_VERSION) && Object.entries(ALIASES).every(([, v]) => v.canonical.length > 0 && v.variants.length > 0),
