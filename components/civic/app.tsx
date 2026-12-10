@@ -2035,11 +2035,11 @@ export default function CivicApp() {
                           </div>
                           <div>
                             <dt>{t('Retrieved', 'সংগৃহীত')}</dt>
-                            <dd>{s.retrieved}</dd>
+                            <dd>{s.retrievedAt}</dd>
                           </div>
                           <div>
                             <dt>Version</dt>
-                            <dd>{s.version}</dd>
+                            <dd>{s.sourceVersion}</dd>
                           </div>
                         </dl>
                         <Badge tone={s.id === 'SRC-05' ? 'warning' : 'neutral'}>{s.status}</Badge>

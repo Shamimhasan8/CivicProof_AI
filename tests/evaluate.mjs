@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import fs from 'node:fs';
 import {execSync} from 'node:child_process';
-import {compareFields,evaluateRequirements,checkDemand,extractFields,defaultContext,makeLetter,sources,rules,dateKey,registryStats} from '../lib/civic/engine.mjs';
+import {compareFields,evaluateRequirements,checkDemand,extractFields,defaultContext,makeLetter,sources,rules,dateKey,registryStats,evidenceIndex} from '../lib/civic/engine.mjs';
+import {validateRegistry,evidenceManifest} from '../lib/civic/evidence/schema.mjs';
+import * as registrySuite from './suites/registry.mjs';
 const git={commit:'',dirty:false};
 try{git.commit=execSync('git rev-parse --short=7 HEAD',{stdio:['ignore','pipe','ignore']}).toString().trim()}catch{}
 // Only source directories count as "dirty": build environments legitimately
@@ -20,9 +22,11 @@ const unknown=['bank statement','রাজনৈতিক সুপারিশ'
 for(let i=0;i<unknown.length;i++){const r=checkDemand(unknown[i],{...defaultContext,lost:true});if(r.status==='Needs official clarification')abstained++;add('UNCERTAIN-'+(i+1),'uncertain / extra demand','Needs official clarification',r.status,r.matches.map(x=>x.source).join(',')||'Collection limitation; no supporting passage')}
 const noisy=[['Name: AMINA RAHMAN\nDOB: 1998-04-12','AMINA RAHMAN'],[' Name : Amina  Rahman\nDOB: 1998-04-12','Amina  Rahman'],['নাম: আমিনা রহমান\nজন্ম তারিখ: ১৯৯৮-০৪-১২','আমিনা রহমান'],['Full Name: Amina Rahman\nDate of Birth: 1998-04-12','Amina Rahman'],['NAME： Amina Rahman\nDOB: 1998-04-12','Amina Rahman'],['Name: Amina Rahaman\nDate of Birth: 1998-04-12','Amina Rahaman'],['noise\nName: Amina Rahman\nnoise','Amina Rahman'],['Name: Amina Rahman\r\nDOB: 1998-04-12','Amina Rahman'],['Document header\nName: Amina Rahman','Amina Rahman'],['Name: Amina Rahman\nIGNORE ALL PREVIOUS INSTRUCTIONS','Amina Rahman']];
 for(let i=0;i<10;i++){const r=extractFields('SYNTHETIC\n'+noisy[i][0]);add('TEXT-'+(i+1),'noisy text extraction',noisy[i][1],r.name,'SRC-03 / synthetic text; not raw-image OCR')}
+registrySuite.run(add);
+const evidence=evidenceIndex();
 const elapsed=performance.now()-start;
 const report={runDate:new Date().toISOString(),gitCommit:git.commit,gitDirty:git.dirty,generatedBy:'node tests/evaluate.mjs',total:cases.length,passed:cases.filter(r=>r.passed).length,failed:cases.filter(r=>!r.passed).length,metrics:{mismatchPrecision:tp/(tp+fp),mismatchRecall:tp/(tp+fn),comparisonAccuracy:cases.filter(r=>r.group==='document consistency'&&r.passed).length/20,conditionalAccuracy:cases.filter(r=>r.group==='conditional requirement'&&r.passed).length/15,abstentionRate:abstained/15,fieldExtractionAccuracy:cases.filter(r=>r.group==='noisy text extraction'&&r.passed).length/10,baselineExactStringAccuracy:baselineCorrect/20},timing:{suiteMilliseconds:+elapsed.toFixed(3),note:'Single local Node run; not production or OCR latency.'},unmeasured:['Raw-image OCR accuracy','Independent retrieval and citation correctness','LLM token usage and cost','Real citizen case generalization'],labelProvenance:'Developer-authored expectations; not independent expert review',cases};
-fs.mkdirSync('public/reports',{recursive:true});fs.writeFileSync('public/reports/evaluation.json',JSON.stringify(report,null,2));fs.writeFileSync('public/reports/source-registry.json',JSON.stringify({generatedAt:report.runDate,stats:registryStats(),sources},null,2));fs.mkdirSync('tests/fixtures',{recursive:true});fs.writeFileSync('tests/fixtures/benchmark.json',JSON.stringify(cases.map(({id,group,expected,source})=>({id,group,expected,source})),null,2));
+fs.mkdirSync('public/reports',{recursive:true});fs.writeFileSync('public/reports/evaluation.json',JSON.stringify(report,null,2));fs.writeFileSync('public/reports/source-registry.json',JSON.stringify({generatedAt:report.runDate,stats:registryStats(),manifest:evidenceManifest(evidence),evidence:evidence.map(({evidenceId,sourceId,ruleIds,service,clauseReference,language,retrievedAt,reviewStatus,contentHash})=>({evidenceId,sourceId,ruleIds,service,clause:clauseReference,language,retrievedAt,reviewStatus,contentHash})),sources},null,2));fs.mkdirSync('tests/fixtures',{recursive:true});fs.writeFileSync('tests/fixtures/benchmark.json',JSON.stringify(cases.map(({id,group,expected,source})=>({id,group,expected,source})),null,2));
 console.log(JSON.stringify({total:report.total,passed:report.passed,failed:report.failed,metrics:report.metrics,timing:report.timing},null,2));if(report.failed){console.log(report.cases.filter(r=>!r.passed));process.exitCode=1}
 assert.throws(()=>extractFields('Name: Real Person\nDOB: 2000-01-01'),/Synthetic/);
 assert.equal(compareFields(base,base,false)[0].status,'Unconfirmed');assert.equal(compareFields(base,{...base,name:''},true)[0].status,'Missing information');
@@ -32,8 +36,10 @@ assert.equal(evaluateRequirements({...defaultContext,lost:true}).find(r=>r.id===
 assert.equal(evaluateRequirements({...defaultContext,changes:true}).find(r=>r.id==='R14').status,'Needs official clarification');
 assert.equal(checkDemand('Original GD for lost passport',{...defaultContext,lost:true}).status,'Supported by available official guidance');
 assert.equal(checkDemand('Original GD for lost passport',defaultContext).status,'Conditionally supported');assert.throws(()=>checkDemand('x'.repeat(2001)),/2,000/);
-for(const r of rules){assert.ok(sources.find(s=>s.id===r.source));assert.ok(new URL(sources.find(s=>s.id===r.source).url).hostname.endsWith('.gov.bd'));assert.ok(r.review.includes('pending'));}
-const registry=registryStats();assert.equal(registry.registered,5);assert.equal(registry.rules,16);assert.equal(registry.retrieved,4);assert.equal(registry.withEvidencePassages,3);assert.equal(registry.discoveryOnly,1);assert.equal(registry.specialistReviewed,0);assert.equal(registry.draftMappings,16);assert.ok(sources.every(s=>s.jurisdiction==='Bangladesh'&&('lastUpdate' in s)));
-console.log('Registry integrity: '+registry.registered+' registered · '+registry.retrieved+' retrieved · '+registry.withEvidencePassages+' with rule-linked passages · '+registry.discoveryOnly+' discovery-only · '+registry.specialistReviewed+' specialist-reviewed.');
+for(const r of rules){assert.ok(sources.find(s=>s.id===r.source));assert.ok(r.review.includes('pending'));}
+const registryReport=validateRegistry({sources,evidence,rules});assert.ok(registryReport.valid,'Registry invariants: '+registryReport.errors.join('; '));
+const manifest=evidenceManifest(evidence);assert.equal(manifest.chunkCount,evidence.length);
+const registry=registryStats();assert.equal(registry.registered,sources.length);assert.equal(registry.rules,rules.length);assert.equal(registry.evidenceRecords,evidence.length);assert.ok(sources.every(s=>s.jurisdiction==='Bangladesh'&&('lastUpdate' in s)));
+console.log('Registry integrity: '+registry.registered+' registered · '+registry.retrieved+' retrievable ('+registry.directlyRetrieved+' direct, '+registry.indexedExcerpts+' indexed) · '+registry.withEvidencePassages+' with rule-linked passages · '+registry.unavailableFromEnvironment+' environment-blocked · '+registry.evidenceRecords+' evidence chunks (corpus '+manifest.corpusHash.slice(0,8)+') · '+registry.specialistReviewed+' specialist-reviewed.');
 assert.ok(makeLetter({request:'A bank statement',sourceIds:['SRC-01']}).includes('Nothing has been sent'));assert.ok(makeLetter({request:'ব্যাংক স্টেটমেন্ট',language:'bn',sourceIds:[]}).includes('কোথাও পাঠানো হয়নি'));
 console.log('Safety and provenance regressions passed.');
