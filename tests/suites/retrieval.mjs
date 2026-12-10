@@ -85,4 +85,10 @@ export function run(add) {
   add('RET-13', 'retrieval determinism', true,
     scored.length > 0 && scored.every((s) => Number.isFinite(s.score) && s.score > 0),
     'BM25 scores are finite positive relevance signals');
+  return {
+    v1Dev: { system: 'v1-keyword', ...v1Dev },
+    v2Dev: { system: 'v2-bm25', ...v2Dev },
+    v1Test: { system: 'v1-keyword', ...v1Test },
+    v2Test: { system: 'v2-bm25', ...v2Test },
+  };
 }

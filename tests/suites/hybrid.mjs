@@ -97,4 +97,5 @@ export function run(add) {
   add('HYB-16', 'hybrid determinism', true,
     new Set(mmrResults.map((r) => r.evidenceId)).size === mmrResults.length && mmrResults.length === 4,
     'MMR selection returns distinct chunks');
+  return { system: 'v3-hybrid-rrf', dev: v3Dev, test: v3Test, testMmr: mmrTest };
 }

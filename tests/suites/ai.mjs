@@ -134,4 +134,5 @@ export async function run(add) {
     add('AI-25', 'ai live smoke', true, live.engineStatus === 'Conditionally supported' || live.engineStatus === 'Supported by available official guidance',
       'deterministic engine status ships alongside the live answer');
   }
+  return { mode: live.mode, provider: live.provider || null, chatModel: live.chatModel || null, cannedValidationExercised: true };
 }

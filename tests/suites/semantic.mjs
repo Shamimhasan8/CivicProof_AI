@@ -96,4 +96,5 @@ export async function run(add) {
   }
   add('SEM-14', 'semantic determinism', true, refused,
     'missing neural credentials refuse loudly instead of mixing incompatible vectors');
+  return { system: 'v2.5-semantic-fallback', dev: m.dev, test: m.test };
 }
