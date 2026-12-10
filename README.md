@@ -10,12 +10,12 @@ Use Node 22.x. Install the locked dependencies with `npm ci`, then `npm run dev`
 
 - `npm test` — 60 synthetic benchmark cases plus safety/provenance regressions; creates `public/reports/evaluation.json`.
 - `npm run typecheck` — TypeScript validation.
-- `npm run test:production` — verify the built Next.js server, all 11 citizen routes, and the request-checker API. Run after `npm run build`.
+- `npm run test:production` — verify the built Next.js server, all 14 routes (11 citizen views + the 3-page Judge Evidence Portal), genuine 404s for unknown routes, static artifacts, and the request-checker API. Run after `npm run build`.
 - `npm run build` — native Next.js production build for Vercel.
 
 ## Working features
 
-Bangla-first interface with English toggle; 11 views; watermarked PNG/TXT samples; local image OCR using Tesseract.js eng+ben; PDF.js text extraction with first-page OCR fallback; editable field confirmation; conservative name and ISO-date comparison; 16 conditional source-linked draft mappings; bilingual keyword request retrieval; citizen-reported timeline with text evidence; editable Bangla/English clarification templates; export and explicit deletion; live documentation.
+Bangla-first interface with English toggle; 13 views, including a Judge Evidence Portal (`/evaluation`, `/architecture`, `/security`) and a one-click guided demonstration; watermarked PNG/TXT samples; local image OCR using Tesseract.js eng+ben; PDF.js text extraction with first-page OCR fallback; editable field confirmation; conservative name and ISO-date comparison; conditional source-linked draft mappings; bilingual keyword request retrieval; citizen-reported timeline with text evidence; editable Bangla/English clarification templates; export and explicit session clearing; live documentation.
 
 No LLM, embedding provider, government integration, legal-rule reviewer, or production case database is configured. OCR requires external CDN access. A typed fictional sample is available when downloads fail. The source registry honestly distinguishes indexed passages from directly fetched pages.
 

@@ -13,7 +13,7 @@ Canonical production deployment: https://civic-ten-nu.vercel.app/. The GitHub re
 
 `vercel.json` declares the framework, build command and output directory. The Node major is pinned in package.json and the lockfile. The catch-all app page restores the dashboard and all citizen routes omitted from the GitHub upload. PDF.js external loading is marked for both the Next.js and Vite bundlers.
 
-The production build and all 11 primary HTML routes plus the real API handler passed locally on 15 November 2026. Remote Vercel deployment must be verified after these changes reach main; local success is not a claim that the remote deployment has completed.
+The production build, all 14 routes (11 citizen views + the 3-page Judge Evidence Portal), genuine 404 responses for unknown routes, the static artifacts and the real API handler passed locally on 10 December 2026 through `npm run test:production`. Remote Vercel deployment must be verified after these changes reach main; local success is not a claim that the remote deployment has completed.
 
 The original Sites scripts are available as `dev:sites`, `build:sites`, and `start:sites`. They require their original Sites manifest and runtime configuration; the GitHub upload omitted that manifest. Standard Next.js type checking excludes Worker-only build configuration. Do not add a fabricated Sites project ID to fix Vercel.
 

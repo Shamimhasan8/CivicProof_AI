@@ -2358,8 +2358,10 @@ export default function CivicApp() {
                         does not log request bodies. Hosting infrastructure may retain operational logs.
                       </li>
                       <li>
-                        Private hosting access is managed by Sites. This build does not claim privacy-law certification.
-                        There is no application-level distributed rate limiter yet.
+                        The canonical deployment is a public Vercel site with no user accounts or private-audience
+                        gate; the original Sites deployment remains a separate, non-canonical alternative. This
+                        build does not claim privacy-law certification. There is no application-level distributed
+                        rate limiter yet.
                       </li>
                     </ul>
                   </section>
