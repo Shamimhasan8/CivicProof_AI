@@ -2,6 +2,8 @@
 
 This repository now defaults to native Next.js on Vercel. `npm run build` runs `next build`, which produces `.next`; it does not import `vite.config.ts` or require `.openai/hosting.json`.
 
+Canonical production deployment: https://civic-ten-nu.vercel.app/. The GitHub repository (https://github.com/Shamimhasan8/CivicProof_AI) is the single source of truth. The application footer and the technical documentation publish non-sensitive release metadata (application version plus deploying commit, injected at build time from `VERCEL_GIT_COMMIT_SHA`), so every deployment is traceable to an exact repository commit.
+
 - Framework preset: Next.js
 - Build command: `npm run build`
 - Output directory: `.next`

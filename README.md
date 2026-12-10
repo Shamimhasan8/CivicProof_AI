@@ -35,7 +35,7 @@ See DATA_PROVENANCE.md, RESPONSIBLE_AI.md, SECURITY.md, and EVALUATION.md. All r
 
 ## Deployment
 
-See DEPLOYMENT.md. `.openai/hosting.json` preserves Site identity. Runtime secrets are neither required nor configured. Do not make this private preview public without the owner's instruction. The Git source repository belongs to this Site; GitHub publication requires a target repository and access.
+Canonical production deployment: https://civic-ten-nu.vercel.app/ (native Next.js on Vercel). The GitHub repository https://github.com/Shamimhasan8/CivicProof_AI is the single source of truth; the application footer publishes non-sensitive release metadata (application version and deploying commit) so every deployment is traceable to an exact repository version. The original ChatGPT Sites deployment (https://civicproof-ai-agi.adilshamim80.chatgpt.site/) is preserved as a non-canonical alternative and is not modified by this repository. See DEPLOYMENT.md. Runtime secrets are neither required nor configured.
 
 ## Competition files
 

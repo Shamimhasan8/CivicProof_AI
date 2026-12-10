@@ -12,3 +12,4 @@ p{color:#65735f}.page-heading p,.hero-copy>p,.step p,.callout p{color:#6e7b63}.n
 .sample-downloads a{color:#63864e;display:flex;align-items:center;gap:4px;font-size:9px}
 @media(max-width:760px){.sidebar{visibility:hidden}.sidebar.open{visibility:visible}}
 .official-channels{padding:15px 22px;border-top:1px solid #e8ecdf;display:flex;flex-wrap:wrap;gap:12px}.official-channels a{font-size:10px;display:flex;gap:4px;align-items:center;color:#64854d}.official-channels p{font-size:9px;width:100%;color:#7a8d69}
+.release-meta{display:block;margin-top:10px;font-size:9.5px;color:#8c978e}.release-meta a{color:#64854d;text-decoration:underline}

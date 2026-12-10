@@ -54,6 +54,7 @@ import {
   normalize,
   VERSION,
 } from '@/lib/civic/engine.mjs';
+import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL } from '@/lib/civic/release.mjs';
 
 type Context = typeof defaultContext;
 type Fields = { name: string; dob: string; type?: string; synthetic?: boolean };
@@ -1784,7 +1785,7 @@ export default function CivicApp() {
             <>
               <div className="section-toolbar">
                 <div className="inline-meta">
-                  <Badge tone="green">v{VERSION}</Badge>
+                  <Badge tone="green">{releaseLabel()}</Badge>
                   <span>{t('Team AGI · CivicSphere AI', 'টিম AGI · CivicSphere AI')}</span>
                 </div>
                 <a className="button secondary small" href="/reports/CivicProof_Submission_Package.zip" download>
@@ -2101,7 +2102,11 @@ export default function CivicApp() {
                         </tr>
                         <tr>
                           <td>GitHub publication</td>
-                          <td>Not connected to a target repository</td>
+                          <td>
+                            <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
+                              Published — github.com/Shamimhasan8/CivicProof_AI (source of truth)
+                            </a>
+                          </td>
                         </tr>
                         <tr>
                           <td>YouTube recording and upload</td>
@@ -2280,6 +2285,16 @@ export default function CivicApp() {
                 'বাংলাদেশ সরকারের অংশ বা অনুমোদিত প্রতিষ্ঠান নয়। প্রস্তুতির সহায়তা, আইনি পরামর্শ বা সরকারি সিদ্ধান্ত নয়।'
               )}
             </p>
+            <small className="release-meta">
+              Release {releaseLabel()} ·{' '}
+              <a href={sourceTreeUrl()} target="_blank" rel="noreferrer">
+                GitHub source of truth
+              </a>{' '}
+              ·{' '}
+              <a href={CANONICAL_URL} target="_blank" rel="noreferrer">
+                canonical deployment
+              </a>
+            </small>
           </footer>
         </main>
       </div>

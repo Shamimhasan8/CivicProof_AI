@@ -16,5 +16,5 @@
 - [ ] Qualified specialist review of requirement mappings
 - [ ] Production identity/storage, full rate limiting and independent security/accessibility evaluation
 - [ ] Connect real LLM provider if evaluation warrants it
-- [ ] Publish to a supplied GitHub repository
+- [x] Publish to the supplied GitHub repository (https://github.com/Shamimhasan8/CivicProof_AI — source of truth; canonical Vercel deployment tracks main)
 - [ ] Record and upload the YouTube video

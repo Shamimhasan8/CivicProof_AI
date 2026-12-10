@@ -18,7 +18,7 @@ Watermarked synthetic file → local OCR/PDF parsing → user correction and con
 PROMPT_REGISTRY.md contains the actual development brief reference, OCR configuration, current deterministic letter-template contract, and clearly labeled undeployed LLM extraction/explanation prompts. Source-grounded response schemas and uncertainty instructions are documented for future integration; no model execution or token reduction is invented.
 
 ## Build provenance
-Source is versioned in the Site's Git repository. The downloadable source ZIP contains application files, locked dependencies, test suite, source registry and documentation. No artificial activity commits were requested or created. No real citizen data or secrets are included.
+The source of truth is versioned at https://github.com/Shamimhasan8/CivicProof_AI; the canonical deployment is https://civic-ten-nu.vercel.app/ and publishes its application version and deploying commit. The downloadable source ZIP contains application files, locked dependencies, test suite, source registry and documentation. No artificial activity commits were requested or created. No real citizen data or secrets are included.
 
 ## Tools and IDE
 ChatGPT Work coding environment, Node, Next-compatible React/TypeScript on Vinext, Cloudflare Worker hosting via Sites, Lucide icons, Tesseract.js, PDF.js, Git, Node assertions and browser interaction testing. PostgreSQL, pgvector, FastAPI, vector embeddings, Figma and fine-tuning were not used in the deployed prototype.
@@ -30,10 +30,11 @@ No runtime MCP server was implemented. Development used connected source-researc
 60 developer-authored synthetic cases cover document consistency, conditional applicability, unknown/sensitive/negated demands and noisy text extraction. The generated JSON reports actual results and limitations. Raw-image OCR accuracy and independently reviewed citation correctness are not established. Browser QA findings are in docs/QA.md.
 
 ## Links and access
-- Site: https://civicproof-ai-agi.adilshamim80.chatgpt.site — publication and access status are recorded in docs/QA.md after deployment.
+- Canonical site: https://civic-ten-nu.vercel.app/ — native Next.js production deployment on Vercel.
+- GitHub (source of truth): https://github.com/Shamimhasan8/CivicProof_AI — every deployment is traceable through the release metadata (application version + deploying commit) in the application footer.
+- Original ChatGPT Sites deployment (non-canonical alternative): https://civicproof-ai-agi.adilshamim80.chatgpt.site/
 - Live documentation: open Technical docs from the live navigation.
 - Evaluation / architecture / design evidence: available through the documentation portal and source ZIP.
-- GitHub: not published; a writable target repository is required.
 - Figma: none; the working application and actual screenshots are the design evidence.
 - YouTube: not recorded or uploaded. VIDEO_SCRIPT.md supplies a 175-second target storyboard and narration.
 
