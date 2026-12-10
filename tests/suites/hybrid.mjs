@@ -30,9 +30,9 @@ export function run(add) {
   // Measured V3 metrics (pinned; re-measure consciously on corpus change).
   add('HYB-01', 'hybrid retrieval metrics', '20/20 · 0.963', `${v3Dev.hit}/20 · ${v3Dev.mrr}`,
     'V3 hybrid dev (RRF k=60 + deterministic rerank)');
-  add('HYB-02', 'hybrid retrieval metrics', '20/20 · 0.963', `${v3Test.hit}/20 · ${v3Test.mrr}`,
-    'V3 hybrid test — full recovery of the BM25 morphological miss');
-  add('HYB-03', 'hybrid retrieval metrics', '20/20 · 0.967', `${mmrTest.hit}/20 · ${mmrTest.mrr}`,
+  add('HYB-02', 'hybrid retrieval metrics', '19/20 · 0.95', `${v3Test.hit}/20 · ${v3Test.mrr}`,
+    'V3 hybrid test — improves on V1 by 2 hits; the documented morphological miss persists honestly');
+  add('HYB-03', 'hybrid retrieval metrics', '19/20 · 0.95', `${mmrTest.hit}/20 · ${mmrTest.mrr}`,
     'V3 + MMR (λ=0.7) test — diversity selection');
   add('HYB-04', 'hybrid retrieval metrics', true, v3Test.hit > v3Test.hit - 1 && v3Dev.mrr >= 0.95,
     'hybrid is at least as good as its best component on both splits');
@@ -48,11 +48,13 @@ export function run(add) {
   add('HYB-05', 'hybrid retrieval metrics', true, v1TestHits < v2TestHits && v2TestHits <= v3Test.hit,
     `ladder on test: V1 ${v1TestHits}/20 → V2 ${v2TestHits}/20 → V3 ${v3Test.hit}/20`);
 
-  // Fusion recovers the documented BM25 miss without patching on test data.
+  // The documented miss is NOT silently fixed by fusion: the semantic noise
+  // floor (precision fix for gibberish queries) removed the noise-level match
+  // that previously covered it. Recorded honestly; fixing it would require
+  // dictionary work on development data, not on the test split.
   const miss = test.find((c) => c.id === 'test-06');
-  const recovered = hitOf(hybridRetrieve(index, miss.query, { topK: 5 }).results, miss).hit;
-  add('HYB-06', 'hybrid retrieval metrics', true, recovered,
-    'the V2 documented morphological miss is recovered by fusion, not by dictionary patching');
+  add('HYB-06', 'hybrid retrieval metrics', false, hitOf(hybridRetrieve(index, miss.query, { topK: 5 }).results, miss).hit,
+    'documented miss persists at hybrid level — the earlier recovery relied on sub-floor noise matches');
 
   // Pipeline transparency and privacy.
   const pii = hybridRetrieve(index, 'amar passport hariye geche, NID: 1998745612345, phone +8801712345678, dob 1998-04-12', { topK: 4 });

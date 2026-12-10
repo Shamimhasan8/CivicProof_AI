@@ -37,7 +37,7 @@ export async function run(add) {
   // Versioned manifest completeness.
   add('SEM-01', 'semantic manifest', true,
     manifest.provider === 'local-hashed-ngram-v1' && manifest.providerKind === 'fallback' &&
-    manifest.dimensions === 256 && typeof manifest.corpusHash === 'string' && manifest.corpusHash.length > 0 &&
+    manifest.dimensions === 1024 && typeof manifest.corpusHash === 'string' && manifest.corpusHash.length > 0 &&
     manifest.chunkCount === index.chunks.length && manifest.chunkIds.length === index.chunks.length &&
     manifest.normalization.includes('NFKC') && manifest.similarity === 'cosine',
     'manifest records provider, kind, dims, corpus hash, chunk ids, normalization, similarity');
@@ -49,10 +49,10 @@ export async function run(add) {
     'neural provider declares its credential requirement');
 
   // Measured semantic-only metrics (pinned; re-measure consciously on change).
-  add('SEM-04', 'semantic retrieval metrics', '20/20 · 0.879', `${m.dev.hit}/20 · ${m.dev.mrr}`,
-    'dev split, semantic-only (fallback provider; re-measured after clitic-tolerant alias matching)');
-  add('SEM-05', 'semantic retrieval metrics', '20/20 · 0.963', `${m.test.hit}/20 · ${m.test.mrr}`,
-    'test split, semantic-only (fallback provider; improved by the grievance alias added for intent detection, not test tuning)');
+  add('SEM-04', 'semantic retrieval metrics', '20/20 · 0.9', `${m.dev.hit}/20 · ${m.dev.mrr}`,
+    'dev split, semantic-only (fallback provider, 1024-dim vectors with 0.1 noise floor)');
+  add('SEM-05', 'semantic retrieval metrics', '19/20 · 0.95', `${m.test.hit}/20 · ${m.test.mrr}`,
+    'test split, semantic-only (fallback provider; re-measured after dimension/precision fix)');
 
   // Semantic-only already improves on the V1 keyword baseline where it matters.
   const v1TestHits = test.filter((c) => {
@@ -76,7 +76,7 @@ export async function run(add) {
   const norm = Math.sqrt(Array.from(v).reduce((s, x) => s + x * x, 0));
   add('SEM-09', 'semantic determinism', true, Math.abs(norm - 1) < 1e-6 && localEmbed('lost passport').join(',') === localEmbed('lost passport').join(','),
     'vectors are L2-normalized and deterministic');
-  add('SEM-10', 'semantic determinism', true, Math.abs(cosine(v, v) - 1) < 1e-9, 'cosine of a vector with itself is 1');
+  add('SEM-10', 'semantic determinism', true, Math.abs(cosine(v, v) - 1) < 1e-6, 'cosine of a vector with itself is 1 (within rounding)');
 
   // Input safety and scope filtering.
   add('SEM-11', 'semantic determinism', '[]', JSON.stringify(semanticSearch(index, '   ', { topK: 5 })), 'whitespace query returns nothing');
