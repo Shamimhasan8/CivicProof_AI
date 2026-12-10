@@ -46,6 +46,8 @@ import {
   sources,
   rules,
   defaultContext,
+  GUIDED_DEMO_CONTEXT,
+  ORDINARY_USER_CONTEXT,
   sampleTexts,
   extractFields,
   compareFields,
@@ -59,7 +61,7 @@ import {
 import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL } from '@/lib/civic/release.mjs';
 import { JudgeStrip, EvaluationPortal, ArchitecturePortal, SecurityPortal } from '@/components/civic/judge-portal';
 
-type Context = typeof defaultContext;
+type Context = Partial<typeof defaultContext>;
 type Fields = { name: string; dob: string; type?: string; synthetic?: boolean };
 type Event = { id: string; type: string; description: string; at: string; attachment?: string; label: string };
 type RawTexts = { nid: string; passport: string };
@@ -119,7 +121,7 @@ type NavEntry = readonly [string, string, string, IconComponent];
 const blank: Fields = { name: '', dob: '' };
 const initial: State = {
   rawTexts: { nid: '', passport: '' },
-  context: { ...defaultContext },
+  context: { ...ORDINARY_USER_CONTEXT },
   documents: {},
   fields: { nid: { ...blank }, passport: { ...blank } },
   confirmed: false,
@@ -487,7 +489,7 @@ export default function CivicApp() {
     update({
       fields: { nid: extractFields(sampleTexts.nid), passport: extractFields(sampleTexts.passport) },
       confirmed: false,
-      context: { ...defaultContext, changes: true },
+      context: { ...GUIDED_DEMO_CONTEXT, changes: true },
       request: 'A bank statement',
       letter: '',
       sourceIds: [],
@@ -1373,6 +1375,12 @@ export default function CivicApp() {
                         />
                       </label>
                     ))}
+                    <p className="microcopy">
+                      {t(
+                        'An unchecked box means “not stated”, not “no”. Unstated conditions stay unknown — never silently treated as false.',
+                        'অচিহ্নিত বাক্স মানে “বলা হয়নি”, “না” নয়। নিশ্চিত না করা পর্যন্ত কোনো শর্ত অজানা থাকে — কখনোই মিথ্যা ধরা হয় না।'
+                      )}
+                    </p>
                   </div>
                 </section>
                 <section className="panel">
@@ -2521,7 +2529,7 @@ export default function CivicApp() {
                         <button
                           className="button danger-button"
                           onClick={() => {
-                            setState({ ...initial, context: { ...defaultContext } });
+                            setState({ ...initial, context: { ...ORDINARY_USER_CONTEXT } });
                             setTexts({ nid: '', passport: '' });
                             setTextOrigin({ nid: '', passport: '' });
                             setDemandResult(null);
