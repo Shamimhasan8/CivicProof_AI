@@ -74,3 +74,20 @@ The 60-case historical benchmark stays the regression baseline for this phase. N
 Phase 2 evidence registry (Zod schemas, provenance, hashes, structure-aware chunking, invariant tests) → Phase 3 three-valued rules → Phase 4 multilingual normalization → Phase 5 BM25 → Phase 6 semantic retrieval (provider abstraction + labeled local fallback) → Phase 7 hybrid RRF + rerank + optional MMR → Phases 8–9 intent + compound queries → Phases 10–11 server-side LLM + structured output → Phases 12–15 claim/citation validation, gates, redaction → Phase 16 evidence-linked letters → Phase 17 evaluation suites → Phase 18 docs/portal → final verification, deploy, live checks.
 
 Each phase lands as a separate commit, pushed immediately, with the full validation suite green before continuing.
+
+## 7. Resolution record (2026-12-10)
+
+| Finding | Resolution | Commit |
+| --- | --- | --- |
+| A2-01 hardcoded registry totals | Replaced by Zod schemas + invariant suite (REG-01…REG-08) and dynamic-count assertions; api.mjs asserts no-shrink instead of a fixed 16 | `4c98621` |
+| A2-02 unsafe defaults (age 28, false booleans, `Number(age)` whitespace→0) | Strict `parseAge`, tri-state `applies`, `conditionStates`, separate `GUIDED_DEMO_CONTEXT` / `ORDINARY_USER_CONTEXT`; workspace starts UNKNOWN (41 cases) | `8bc27e4` |
+| A2-03 document-value truthiness | Possession requires explicit `true` (LOG-POS-01/02) | `8bc27e4` |
+| A2-04 V1 keyword single-match, no multilingual layer | `lib/civic/lang.mjs` (versioned alias dictionary, clitic tolerance, negation preservation) + BM25 over the evidence corpus; V1 preserved as baseline; measured V1 17/20·0.775 → V2 19/20·0.95 on test | `a76ccd8`, `c70adb2` |
+| A2-05 no semantic/hybrid/rerank | Semantic provider abstraction with labeled 1024-dim hashed fallback (0.1 noise floor), versioned manifest; RRF k=60 fusion, deterministic reranker, optional MMR λ=0.7; V3 hybrid dev 20/20·0.963, test 19/20·0.95 | `5f158aa`, `d35fa5f` |
+| A2-06 no LLM integration | Server-side provider abstraction (OpenAI-compatible + sandbox zai), structured output with Zod + one retry, claim/citation validation, three gates (uncertain, no-evidence, engine-authority), pre-inference redaction, rate limits + daily budget; live inference verified on glm-4-plus in the sandbox build; labeled offline mode otherwise; no mock anywhere | `c5fd9ae` |
+| A2-07 letters cite sources only | Letters quote verbatim registry passages (clause + truncated quote), registry-verified in tests | `f20d646` |
+| A2-08 evaluation measures deterministic suite only | 187 additional cases across 9 suites; report now carries the measured retrieval ladder + AI status with build-time provenance | `d362279` |
+| A2-09 judge docs describe the deterministic system only | ARCHITECTURE/EVALUATION/SECURITY/PROMPT_REGISTRY/README/DATA_PROVENANCE + all three portal pages updated for the deployed RAG + AI layer | this commit |
+| A2-10 NID/BRC boundary from excerpt only | Directly retrieved charter passages (EV-D02/EV-D03) resolve the 18–20 either/NID-or-BRC detail; lost-passport GD, re-issue form pages, NOC, MRP timelines and the handwritten prohibition gained direct evidence (R17–R19 added) | `4c98621` |
+
+Post-implementation notes: the semantic noise floor (introduced to stop gibberish queries returning "evidence") removed a sub-floor match that had produced an inflated 20/20 hybrid test score; the honest value (19/20, documented miss on a Bengali morphological variant) is reported instead. The rate-limiter sweep bug (limits never enforced) and the attempts-counter bug were found by the new suites and fixed.

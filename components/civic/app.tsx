@@ -41,6 +41,7 @@ import {
   ClipboardCheck,
   Mail,
   Layers,
+  Sparkles,
 } from 'lucide-react';
 import {
   sources,
@@ -111,6 +112,37 @@ type EvalReport = {
   failed: number;
   metrics: { mismatchPrecision: number; mismatchRecall: number; abstentionRate: number };
 };
+type AssistantClaim = {
+  text: string;
+  evidenceIds: string[];
+  verdict: string;
+  validation?: string;
+};
+type AssistantEvidence = {
+  evidenceId: string;
+  sourceId: string;
+  ruleIds: string[];
+  clause: string;
+  passage: string;
+  contentHash: string;
+};
+type AssistantResult = {
+  mode: 'live' | 'offline' | 'gated';
+  gate?: string;
+  answer: string;
+  claims: AssistantClaim[];
+  evidence: AssistantEvidence[];
+  clarificationQuestions: string[];
+  language: string;
+  confidence: string;
+  engineStatus?: string;
+  provider?: string;
+  chatModel?: string;
+  redactionCounts?: Record<string, number>;
+  validation?: { supported: number; invalid: number; invalidCitations: string[] };
+  note?: string;
+  error?: string;
+};
 type TesseractWorkerLike = {
   recognize: (image: File | string) => Promise<{ data: { text: string; confidence: number } }>;
   terminate: () => Promise<void>;
@@ -135,6 +167,7 @@ const nav: readonly NavEntry[] = [
   ['/document-check', 'Document preflight', 'কাগজপত্র যাচাই', ScanLine],
   ['/requirements', 'Requirements', 'প্রয়োজনীয় কাগজপত্র', ListChecks],
   ['/requirement-checker', 'Request checker', 'অতিরিক্ত চাহিদা যাচাই', FileSearch],
+  ['/assistant', 'Ask CivicProof AI', 'AI সহকারী', Sparkles],
   ['/journey', 'Evidence timeline', 'ঘটনার প্রমাণপঞ্জি', GitBranch],
   ['/clarification', 'Clarification letter', 'ব্যাখ্যার আবেদন', MessageSquareText],
 ] as const;
@@ -339,6 +372,8 @@ export default function CivicApp() {
   ) => setState((s) => ({ ...s, rawTexts: typeof v === 'function' ? v(s.rawTexts) : v }));
   const [error, setError] = useState('');
   const [demandResult, setDemandResult] = useState<DemandResult | null>(null);
+  const [assistantQ, setAssistantQ] = useState('');
+  const [assistantResult, setAssistantResult] = useState<AssistantResult | null>(null);
   const [sourceSearch, setSourceSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [showEvent, setShowEvent] = useState(false);
@@ -641,6 +676,26 @@ export default function CivicApp() {
       update({ sourceIds: [...new Set<string>(result.matches.map((m) => m.source))] });
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Could not complete the check. Please retry.';
+      setError(message);
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function runAssistant() {
+    setError('');
+    setBusy('ask');
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: assistantQ, context: state.context }),
+      });
+      const result: AssistantResult = await response.json();
+      if (!response.ok) throw new Error(result.error || 'The assistant is unavailable. Please retry.');
+      setAssistantResult(result);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'The assistant is unavailable. Please retry.';
       setError(message);
     } finally {
       setBusy('');
@@ -1461,6 +1516,158 @@ export default function CivicApp() {
                 </section>
               </div>
             </>
+          )}
+          {route === '/assistant' && (
+            <div className="checker-layout">
+              <section className="panel">
+                <div className="panel-title">
+                  <h3>{t('Ask CivicProof AI', 'AI সহকারীকে জিজ্ঞাসা করুন')}</h3>
+                  <Badge>বাংলা / English / Banglish</Badge>
+                </div>
+                <div className="form-content">
+                  <label>
+                    {t('Your question', 'আপনার প্রশ্ন')}
+                    <textarea
+                      value={assistantQ}
+                      maxLength={2000}
+                      rows={5}
+                      onChange={(e) => {
+                        setAssistantQ(e.target.value);
+                        setAssistantResult(null);
+                      }}
+                      placeholder={t(
+                        'For example: my passport is lost and my NID name does not match — what do I need?',
+                        'যেমন: পাসপোর্ট হারিয়ে গেছে আর এনআইডির নামও মিলছে না — কী করতে হবে?'
+                      )}
+                    />
+                  </label>
+                  <div className="char-counter">
+                    {assistantQ.length} / 2000
+                  </div>
+                  <div className="example-chips">
+                    {(
+                      [
+                        ['amar passport hariye geche, NID er nam mile na', 'বাংলাদেশি বাংলিশ নমুনা'],
+                        ['হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', 'বাংলা নমুনা'],
+                        ['how long does MRP delivery take?', 'English sample'],
+                      ] as const
+                    ).map(([q, label]) => (
+                      <button key={q} onClick={() => { setAssistantQ(q); setAssistantResult(null); }}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="notice">
+                    <Info size={16} />
+                    {t(
+                      'Hybrid retrieval (BM25 + semantic + RRF) grounds every answer in the official evidence registry. Personal data is redacted before any external model call; the deterministic engine stays authoritative.',
+                      'হাইব্রিড অনুসন্ধান (BM25 + সেমান্টিক + RRF) প্রতিটি উত্তর সরকারি প্রমাণের উপর ভিত্তি করে। বাইরের মডেলে যাওয়ার আগে ব্যক্তিগত তথ্য মুছে ফেলা হয়; নির্ধারিত নিয়মই চূড়ান্ত।'
+                    )}
+                  </div>
+                  <button className="button primary" disabled={!assistantQ.trim() || !!busy} onClick={runAssistant}>
+                    <Sparkles size={17} />
+                    {busy === 'ask' ? t('Retrieving evidence…', 'প্রমাণ খোঁজা হচ্ছে…') : t('Ask with evidence', 'প্রমাণসহ জিজ্ঞাসা')}
+                  </button>
+                  <p className="microcopy">
+                    {t(
+                      'Answers explain and cite. They never approve, reject, or authenticate anything.',
+                      'উত্তর শুধু ব্যাখ্যা ও উদ্ধৃতি দেয়। কোনো কিছু অনুমোদন, বাতিল বা প্রমাণীকরণ করে না।'
+                    )}
+                  </p>
+                </div>
+              </section>
+              <section className="panel result-panel">
+                {assistantResult ? (
+                  <div className="form-content">
+                    <div className="panel-title">
+                      <h3>
+                        {assistantResult.mode === 'live'
+                          ? t('Live AI answer', 'লাইভ AI উত্তর')
+                          : assistantResult.mode === 'gated'
+                            ? t('Gated — no answer assumed', 'গেটেড — কোনো অনুমান নয়')
+                            : t('Offline evidence summary', 'অফলাইন প্রমাণ-সারাংশ')}
+                      </h3>
+                      <Badge tone={assistantResult.mode === 'live' ? 'sage' : 'neutral'}>
+                        {assistantResult.mode === 'live'
+                          ? `live · ${assistantResult.provider} · ${assistantResult.chatModel}`
+                          : assistantResult.mode === 'gated'
+                            ? `gated: ${assistantResult.gate}`
+                            : 'offline'}
+                      </Badge>
+                    </div>
+                    <p className="microcopy">
+                      {t('Deterministic engine status', 'নির্ধারিত ইঞ্জিনের ফলাফল')}:{' '}
+                      <strong>{assistantResult.engineStatus || '—'}</strong> · {t('confidence', 'আত্মবিশ্বাস')}:{' '}
+                      <strong>{assistantResult.confidence}</strong> · {t('query language', 'প্রশ্নের ভাষা')}:{' '}
+                      <strong>{assistantResult.language}</strong>
+                    </p>
+                    <p style={{ whiteSpace: 'pre-wrap' }}>{assistantResult.answer}</p>
+                    {assistantResult.note && <p className="microcopy">{assistantResult.note}</p>}
+                    {assistantResult.claims.length > 0 && (
+                      <div>
+                        <h4>{t('Validated claims', 'যাচাইকৃত দাবি')}</h4>
+                        {assistantResult.claims.map((c, i) => (
+                          <div className="finding" key={i}>
+                            <div className={'iconbox ' + (c.validation === 'valid' || assistantResult.mode === 'offline' ? 'sage' : 'amber')}>
+                              {c.validation === 'valid' || assistantResult.mode === 'offline' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+                            </div>
+                            <div>
+                              <strong>{c.text}</strong>
+                              <p className="microcopy">
+                                {c.evidenceIds.length ? c.evidenceIds.join(', ') : 'no citation'} · {c.validation || c.verdict}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {assistantResult.clarificationQuestions.length > 0 && (
+                      <div className="notice">
+                        <Info size={16} />
+                        <ul>
+                          {assistantResult.clarificationQuestions.map((q, i) => (
+                            <li key={i}>{q}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {assistantResult.evidence.length > 0 && (
+                      <div>
+                        <h4>{t('Evidence used', 'ব্যবহৃত প্রমাণ')}</h4>
+                        {assistantResult.evidence.map((e) => (
+                          <details key={e.evidenceId}>
+                            <summary>
+                              {e.evidenceId} · {e.clause} · {e.sourceId}
+                              <ChevronDown size={13} />
+                            </summary>
+                            <p className="microcopy" style={{ whiteSpace: 'pre-wrap' }}>{e.passage}</p>
+                          </details>
+                        ))}
+                      </div>
+                    )}
+                    {assistantResult.redactionCounts &&
+                      Object.keys(assistantResult.redactionCounts).length > 0 && (
+                        <p className="microcopy">
+                          {t('Redacted before inference', 'মডেলে পাঠানোর আগে মুছে ফেলা হয়েছে')}:{' '}
+                          {Object.entries(assistantResult.redactionCounts)
+                            .map(([k, v]) => `${k} ×${v}`)
+                            .join(', ')}
+                        </p>
+                      )}
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    <Sparkles size={30} />
+                    <p>
+                      {t(
+                        'Ask in Bengali, English, or Romanized Bengali. The assistant retrieves official evidence first and answers only from it.',
+                        'বাংলা, ইংরেজি বা রোমানাইজড বাংলায় জিজ্ঞাসা করুন। সহকারী প্রথমে সরকারি প্রমাণ খুঁজে শুধু সেই অনুযায়ী উত্তর দেয়।'
+                      )}
+                    </p>
+                  </div>
+                )}
+              </section>
+            </div>
           )}
           {route === '/requirement-checker' && (
             <div className="checker-layout">

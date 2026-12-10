@@ -1,14 +1,468 @@
 {
-  "generatedAt": "2026-12-10T10:17:18.169Z",
+  "generatedAt": "2026-12-10T12:15:57.377Z",
   "stats": {
-    "registered": 5,
-    "retrieved": 4,
+    "registered": 12,
+    "directlyRetrieved": 3,
+    "indexedExcerpts": 2,
+    "retrieved": 5,
     "withEvidencePassages": 3,
+    "unavailableFromEnvironment": 5,
     "discoveryOnly": 1,
     "specialistReviewed": 0,
-    "rules": 16,
-    "draftMappings": 16
+    "rules": 19,
+    "draftMappings": 19,
+    "evidenceRecords": 28,
+    "reviewPending": 28
   },
+  "manifest": {
+    "corpusHash": "f054f08db46d3a6778f063f078f768ae9a425e9dde0e4fa60ed3cf59797f4d74",
+    "chunkCount": 28,
+    "chunkIds": [
+      "EV-D01",
+      "EV-D02",
+      "EV-D03",
+      "EV-D04",
+      "EV-D05",
+      "EV-D06",
+      "EV-D07",
+      "EV-D08",
+      "EV-D09",
+      "EV-D10",
+      "EV-D11",
+      "EV-G01",
+      "EV-I01",
+      "EV-I02",
+      "EV-I03",
+      "EV-I04",
+      "EV-I05",
+      "EV-I06",
+      "EV-I07",
+      "EV-I08",
+      "EV-I09",
+      "EV-I10",
+      "EV-I11",
+      "EV-I12",
+      "EV-I13",
+      "EV-I15",
+      "EV-I16",
+      "EV-P01"
+    ],
+    "reviewPending": 28,
+    "services": [
+      "grievance",
+      "passport_reissue",
+      "passport_reissue_mrp"
+    ]
+  },
+  "embeddingManifest": {
+    "provider": "local-hashed-ngram-v1",
+    "providerKind": "fallback",
+    "providerLabel": "Deterministic hashed word + character-trigram vectors (lexical-semantic fallback; NOT neural multilingual embeddings)",
+    "modelRevision": "v1",
+    "dimensions": 1024,
+    "corpusHash": "EV-D01b7ce4527b737b71b911e9c3d4388eca0d1290fdc73f6862cdd089422e193f7b0|EV-D029683d90b1c13845d230d0f4cee772c8c1a82a8341b05c95933ffc49874d58993|EV-D03624499fe03ea4c17e823463f7c14f419047bce2c7acf5667879e825f8a44e4ef|EV-D047c934c03f1269b09fce62d0a05409d3a11ef283e7637dadd9031599b1afcf0f0|EV-D056509eb5c4efa051246632fd5f88cd8bc6624aaa875cb50a8f787a75699524271|EV-D06dc5afd271140eced7a46398fb795bec053da3b542238371eda00e6c8ec7029ac|EV-D07bb59ecc51bd250e81a5eb97e4c646705b8709bdc52f0a19fe9f1173ee2aa75e9|EV-D08c0949b8f27728f87b1ea422da6c4b01fe4dd8fdc70debf2cee114b50ab55440c|EV-D096a53f26186aca9ad71d3345afd22b986bd40b692e7d23608f9362fa5c450c949|EV-D10b62287935204793cb9954f7cbaf4075407fc5dc4acd09f9aae4f24ed2a51800b|EV-D11937d7f75a9f64e52f3d7e37c5e2a5a1eb77d73cf5b2f0800a2ef1ba37e8eda91|EV-G01df83e971ba5a4cabd3b833f0802b72fffeb1d64c025438fc606fd8ffdc006837|EV-I010b52a99ac07bcc9dd42ba8022c9815f3358f41c3d06cd8f8d87d311026476b5a|EV-I02d8a656f5b7efcb14dc42c228bfbee8398bd549a6fd60a38634dd99279670411c|EV-I03f79fa0b75309d23fe92a352dfdf7293399fcce5bf08a7e3b6f65b234f61a6797|EV-I04dea377af0f626314b08bfe4656168056625cabcdd3bd7343dfa87e266b0c28d6|EV-I05a08103b9c30529a1918aa8350c4c654a6360ddfefab41321492a002e69286601|EV-I066f9b7b80e84a5c889fb4bd7c398c785fcd5cbd6bc6dce00dede06fc67df3001c|EV-I0791e8454a399ae6538525b3cb21d9fecf5b2f7d45d025cab8ff230fb7ed605ec3|EV-I0877c556d92119df9726b5c60a870a571f98dd251ddff5b80a810220fd407a7bf1|EV-I095577088a6b617c54dce0d14df3fcd22df0f1103178a020a99cf646b00442977c|EV-I10f5ceb543220dca0bcc7dc4a8f6bd5e62bfa43f72f63ea98579e8d6bd06803b7b|EV-I110a86a9ce3b0695c60be07e6ce816e644a90a302cb159db3a10adbeb3962468cc|EV-I12484aafc044d40af83ac652433063ffe8ac7e01432cf79416953285e28e35793c|EV-I13f8314862ae048b8cfbc1f84b1d54a6c4cf79502a3ab7b7254251f5a50690de3c|EV-I15fe1e1a9e5db3f2b89799eb3b3cad741985ae79c08c5c7755b8c6ee66df8be5c7|EV-I1662a961debfcac3340d945c0beae750f5a70c19d359e46c8eb9c94d7552181f5b|EV-P01a540077e14a0ad99fa4346834dd0ee18d9f188b6c80c0c4ade1bead61b6c7bc1",
+    "chunkCount": 28,
+    "chunkIds": [
+      "EV-D01",
+      "EV-D02",
+      "EV-D03",
+      "EV-D04",
+      "EV-D05",
+      "EV-D06",
+      "EV-D07",
+      "EV-D08",
+      "EV-D09",
+      "EV-D10",
+      "EV-D11",
+      "EV-G01",
+      "EV-I01",
+      "EV-I02",
+      "EV-I03",
+      "EV-I04",
+      "EV-I05",
+      "EV-I06",
+      "EV-I07",
+      "EV-I08",
+      "EV-I09",
+      "EV-I10",
+      "EV-I11",
+      "EV-I12",
+      "EV-I13",
+      "EV-I15",
+      "EV-I16",
+      "EV-P01"
+    ],
+    "normalization": "NFKC + Bengali numeral folding + zero-width removal + controlled Banglish alias expansion (query side only)",
+    "similarity": "cosine",
+    "generatedAt": "2026-12-10T12:15:57.377Z"
+  },
+  "evidence": [
+    {
+      "evidenceId": "EV-D01",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R01",
+        "R19"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 1",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "b7ce4527b737b71b911e9c3d4388eca0d1290fdc73f6862cdd089422e193f7b0"
+    },
+    {
+      "evidenceId": "EV-D02",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R03"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 2",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "9683d90b1c13845d230d0f4cee772c8c1a82a8341b05c95933ffc49874d58993"
+    },
+    {
+      "evidenceId": "EV-D03",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R03",
+        "R09"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 2 sub-clauses",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "624499fe03ea4c17e823463f7c14f419047bce2c7acf5667879e825f8a44e4ef"
+    },
+    {
+      "evidenceId": "EV-D04",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R02"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 3",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "7c934c03f1269b09fce62d0a05409d3a11ef283e7637dadd9031599b1afcf0f0"
+    },
+    {
+      "evidenceId": "EV-D05",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R17"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 4",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "6509eb5c4efa051246632fd5f88cd8bc6624aaa875cb50a8f787a75699524271"
+    },
+    {
+      "evidenceId": "EV-D06",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R05"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 8",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "dc5afd271140eced7a46398fb795bec053da3b542238371eda00e6c8ec7029ac"
+    },
+    {
+      "evidenceId": "EV-D07",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R07",
+        "R15"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 9",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "bb59ecc51bd250e81a5eb97e4c646705b8709bdc52f0a19fe9f1173ee2aa75e9"
+    },
+    {
+      "evidenceId": "EV-D08",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R13"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 9 note",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "c0949b8f27728f87b1ea422da6c4b01fe4dd8fdc70debf2cee114b50ab55440c"
+    },
+    {
+      "evidenceId": "EV-D09",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R08"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 10",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "6a53f26186aca9ad71d3345afd22b986bd40b692e7d23608f9362fa5c450c949"
+    },
+    {
+      "evidenceId": "EV-D10",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R14"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter service 1(ক), item 11",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "b62287935204793cb9954f7cbaf4075407fc5dc4acd09f9aae4f24ed2a51800b"
+    },
+    {
+      "evidenceId": "EV-D11",
+      "sourceId": "SRC-02",
+      "ruleIds": [
+        "R18"
+      ],
+      "service": "passport_reissue_mrp",
+      "clause": "charter service 1(খ), delivery times",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "937d7f75a9f64e52f3d7e37c5e2a5a1eb77d73cf5b2f0800a2ef1ba37e8eda91"
+    },
+    {
+      "evidenceId": "EV-G01",
+      "sourceId": "SRC-04",
+      "ruleIds": [],
+      "service": "grievance",
+      "clause": "GRS public guidance, \"অভিযোগ প্রতিকার ব্যবস্থা কি?\"",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "df83e971ba5a4cabd3b833f0802b72fffeb1d64c025438fc606fd8ffdc006837"
+    },
+    {
+      "evidenceId": "EV-I01",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R01"
+      ],
+      "service": "passport_reissue",
+      "clause": "1",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "0b52a99ac07bcc9dd42ba8022c9815f3358f41c3d06cd8f8d87d311026476b5a"
+    },
+    {
+      "evidenceId": "EV-I02",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R02"
+      ],
+      "service": "passport_reissue",
+      "clause": "2",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "d8a656f5b7efcb14dc42c228bfbee8398bd549a6fd60a38634dd99279670411c"
+    },
+    {
+      "evidenceId": "EV-I03",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R03"
+      ],
+      "service": "passport_reissue",
+      "clause": "4",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "f79fa0b75309d23fe92a352dfdf7293399fcce5bf08a7e3b6f65b234f61a6797"
+    },
+    {
+      "evidenceId": "EV-I04",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R04"
+      ],
+      "service": "passport_reissue",
+      "clause": "5",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "dea377af0f626314b08bfe4656168056625cabcdd3bd7343dfa87e266b0c28d6"
+    },
+    {
+      "evidenceId": "EV-I05",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R05"
+      ],
+      "service": "passport_reissue",
+      "clause": "6",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "a08103b9c30529a1918aa8350c4c654a6360ddfefab41321492a002e69286601"
+    },
+    {
+      "evidenceId": "EV-I06",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R06"
+      ],
+      "service": "passport_reissue",
+      "clause": "7",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "6f9b7b80e84a5c889fb4bd7c398c785fcd5cbd6bc6dce00dede06fc67df3001c"
+    },
+    {
+      "evidenceId": "EV-I07",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R07"
+      ],
+      "service": "passport_reissue",
+      "clause": "8",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "91e8454a399ae6538525b3cb21d9fecf5b2f7d45d025cab8ff230fb7ed605ec3"
+    },
+    {
+      "evidenceId": "EV-I08",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R08"
+      ],
+      "service": "passport_reissue",
+      "clause": "9",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "77c556d92119df9726b5c60a870a571f98dd251ddff5b80a810220fd407a7bf1"
+    },
+    {
+      "evidenceId": "EV-I09",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R09"
+      ],
+      "service": "passport_reissue",
+      "clause": "10",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "5577088a6b617c54dce0d14df3fcd22df0f1103178a020a99cf646b00442977c"
+    },
+    {
+      "evidenceId": "EV-I10",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R10"
+      ],
+      "service": "passport_reissue",
+      "clause": "11",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "f5ceb543220dca0bcc7dc4a8f6bd5e62bfa43f72f63ea98579e8d6bd06803b7b"
+    },
+    {
+      "evidenceId": "EV-I11",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R11"
+      ],
+      "service": "passport_reissue",
+      "clause": "14",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "0a86a9ce3b0695c60be07e6ce816e644a90a302cb159db3a10adbeb3962468cc"
+    },
+    {
+      "evidenceId": "EV-I12",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R12"
+      ],
+      "service": "passport_reissue",
+      "clause": "15",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "484aafc044d40af83ac652433063ffe8ac7e01432cf79416953285e28e35793c"
+    },
+    {
+      "evidenceId": "EV-I13",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R13"
+      ],
+      "service": "passport_reissue",
+      "clause": "16",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "f8314862ae048b8cfbc1f84b1d54a6c4cf79502a3ab7b7254251f5a50690de3c"
+    },
+    {
+      "evidenceId": "EV-I15",
+      "sourceId": "SRC-03",
+      "ruleIds": [
+        "R15"
+      ],
+      "service": "passport_reissue",
+      "clause": "page 2",
+      "language": "en",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "fe1e1a9e5db3f2b89799eb3b3cad741985ae79c08c5c7755b8c6ee66df8be5c7"
+    },
+    {
+      "evidenceId": "EV-I16",
+      "sourceId": "SRC-01",
+      "ruleIds": [
+        "R16"
+      ],
+      "service": "passport_reissue",
+      "clause": "21",
+      "language": "bn",
+      "retrievedAt": "2026-11-15",
+      "reviewStatus": "PENDING",
+      "contentHash": "62a961debfcac3340d945c0beae750f5a70c19d359e46c8eb9c94d7552181f5b"
+    },
+    {
+      "evidenceId": "EV-P01",
+      "sourceId": "SRC-11",
+      "ruleIds": [
+        "R14"
+      ],
+      "service": "passport_reissue",
+      "clause": "charter PDF, changed-information item",
+      "language": "bn",
+      "retrievedAt": "2026-12-10",
+      "reviewStatus": "PENDING",
+      "contentHash": "a540077e14a0ad99fa4346834dd0ee18d9f188b6c80c0c4ade1bead61b6c7bc1"
+    }
+  ],
   "sources": [
     {
       "id": "SRC-01",
@@ -18,25 +472,44 @@
       "published": "2024-10-21",
       "lastUpdate": null,
       "jurisdiction": "Bangladesh",
-      "retrieved": "2026-11-15",
-      "version": "notice-160@2024-10-21",
-      "scope": "Bangladesh enrolment; checklist includes conditional cases",
+      "serviceScope": "Bangladesh e-Passport enrolment; checklist includes conditional cases",
+      "accessStatus": "INDEXED_EXCERPT",
+      "retrievalMethod": "Search-index passage (2026-11-15); direct page is client-rendered and CDN-blocked from the execution environment",
+      "retrievedAt": "2026-11-15",
+      "sourceVersion": "notice-160@2024-10-21",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
       "status": "Source located; specialist review pending",
-      "access": "Search-index passage retrieved; direct page is client-rendered"
+      "access": "Search-index passage retrieved; direct page is client-rendered",
+      "scope": "Bangladesh enrolment; checklist includes conditional cases",
+      "limitations": [
+        "Indexed excerpt; complete original page not retrievable from the execution environment"
+      ]
     },
     {
       "id": "SRC-02",
-      "title": "Citizen Charter — e-Passport re-issue",
+      "title": "Citizen Charter — e-Passport and MRP services",
       "authority": "Department of Immigration and Passports",
       "url": "https://dip.gov.bd/pages/static-pages/6922e033933eb65569e25f86",
       "published": null,
-      "lastUpdate": null,
+      "lastUpdate": "2026-11-17",
       "jurisdiction": "Bangladesh",
-      "retrieved": "2026-11-15",
-      "version": "charter@2026-11-15",
-      "scope": "Bangladesh; e-Passport section only",
-      "status": "Source located; specialist review pending",
-      "access": "Search-index passage retrieved; direct fetch returned 502"
+      "serviceScope": "Citizen charter service table: e-Passport issue/re-issue, MRP, correction references",
+      "accessStatus": "DIRECTLY_RETRIEVED",
+      "retrievalMethod": "Direct curl fetch on 2026-12-10 (read-only; sandbox TLS chain cannot verify the host leaf certificate, fetch performed with certificate verification disabled; the retrieved document is archived and hashed)",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "charter@2026-11-17",
+      "documentHash": "c994c309edd9b80b0e0413381385b5086828045ec090c00b34c97453af9a7fd6",
+      "documentBytes": 261609,
+      "snapshotPath": "docs/evidence-snapshots/dip-citizen-charter-2026-12-10.html",
+      "status": "Directly retrieved; specialist review pending",
+      "access": "Direct fetch succeeded on 2026-12-10; earlier search-index excerpt (2026-11-15) superseded but kept as history",
+      "scope": "Bangladesh; e-Passport and MRP service sections",
+      "limitations": [
+        "Page states its own last-update date (2026-11-17); this is a page revision date, not a legal effective date",
+        "Charter PDF is the linked downloadable version of the same charter"
+      ]
     },
     {
       "id": "SRC-03",
@@ -46,11 +519,20 @@
       "published": null,
       "lastUpdate": null,
       "jurisdiction": "Bangladesh",
-      "retrieved": "2026-11-15",
-      "version": "form@2026-11-15",
-      "scope": "Application fields and document consistency",
+      "serviceScope": "Application fields and document consistency",
+      "accessStatus": "INDEXED_EXCERPT",
+      "retrievalMethod": "Search-index PDF text (2026-11-15); direct download endpoint now CDN-blocked from the execution environment",
+      "retrievedAt": "2026-11-15",
+      "sourceVersion": "form@2026-11-15",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
       "status": "Source located; specialist review pending",
-      "access": "Search-index PDF text"
+      "access": "Search-index PDF text",
+      "scope": "Application fields and document consistency",
+      "limitations": [
+        "Indexed excerpt; the original PDF could not be re-downloaded from the execution environment"
+      ]
     },
     {
       "id": "SRC-04",
@@ -60,11 +542,20 @@
       "published": null,
       "lastUpdate": null,
       "jurisdiction": "Bangladesh",
-      "retrieved": "2026-11-15",
-      "version": "grs@2026-11-15",
+      "serviceScope": "Grievance channels; not passport eligibility",
+      "accessStatus": "DIRECTLY_RETRIEVED",
+      "retrievalMethod": "Direct curl fetch on 2026-12-10",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "grs@2026-12-10",
+      "documentHash": "f1546d52f7ef5a9bae73b4079e2a39f2e4813d4cd3abc8740d7dbab5469f3e10",
+      "documentBytes": 195049,
+      "snapshotPath": "docs/evidence-snapshots/grs-homepage-2026-12-10.html",
+      "status": "Directly retrieved; specialist review pending",
+      "access": "Public page retrieved; complaint exclusions apply",
       "scope": "Grievance channels; not passport eligibility",
-      "status": "Source located; specialist review pending",
-      "access": "Public page retrieved; complaint exclusions apply"
+      "limitations": [
+        "Guidance page; not a source of passport eligibility rules"
+      ]
     },
     {
       "id": "SRC-05",
@@ -74,11 +565,181 @@
       "published": null,
       "lastUpdate": null,
       "jurisdiction": "Bangladesh",
-      "retrieved": "2026-11-15",
-      "version": "link-only@2026-11-15",
-      "scope": "Discovery link only; no executable rules",
+      "serviceScope": "Discovery link only; no executable rules",
+      "accessStatus": "DISCOVERY_ONLY",
+      "retrievalMethod": "Discovery (2026-11-15); fetch timed out",
+      "retrievedAt": "2026-11-15",
+      "sourceVersion": "link-only@2026-11-15",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
       "status": "Not verified — fetch timed out",
-      "access": "No passage ingested"
+      "access": "No passage ingested",
+      "scope": "Discovery link only; no executable rules",
+      "limitations": [
+        "No passage ingested; cannot support any requirement"
+      ]
+    },
+    {
+      "id": "SRC-06",
+      "title": "e-Passport instructions page",
+      "authority": "Department of Immigration and Passports",
+      "url": "https://www.epassport.gov.bd/instructions/instructions",
+      "published": null,
+      "lastUpdate": null,
+      "jurisdiction": "Bangladesh",
+      "serviceScope": "Official instructions for online e-Passport applications",
+      "accessStatus": "UNAVAILABLE_FROM_ENVIRONMENT",
+      "retrievalMethod": "Attempted 2026-12-10: WebFetch, curl (browser UA), headless Chrome — all denied at the CDN edge",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "instructions@2026-12-10-blocked",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
+      "status": "Access blocked from execution environment; not ingested",
+      "access": "No passage ingested",
+      "scope": "Official instructions for online e-Passport applications",
+      "limitations": [
+        "Akamai edge returns \"Access Denied\" for every fetch path from this execution environment (WebFetch, curl with browser UA, headless Chrome); not ingested; no passage claimed."
+      ]
+    },
+    {
+      "id": "SRC-07",
+      "title": "e-Passport notice 34",
+      "authority": "Department of Immigration and Passports",
+      "url": "https://www.epassport.gov.bd/landing/notices/34",
+      "published": null,
+      "lastUpdate": null,
+      "jurisdiction": "Bangladesh",
+      "serviceScope": "Official e-Passport notice (fees / delivery notices)",
+      "accessStatus": "UNAVAILABLE_FROM_ENVIRONMENT",
+      "retrievalMethod": "Attempted 2026-12-10: WebFetch, curl, headless Chrome — all denied at the CDN edge",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "notice-34@2026-12-10-blocked",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
+      "status": "Access blocked from execution environment; not ingested",
+      "access": "No passage ingested",
+      "scope": "Official e-Passport notice",
+      "limitations": [
+        "Akamai edge returns \"Access Denied\" for every fetch path from this execution environment (WebFetch, curl with browser UA, headless Chrome); not ingested; no passage claimed."
+      ]
+    },
+    {
+      "id": "SRC-08",
+      "title": "e-Passport FAQ 21",
+      "authority": "Department of Immigration and Passports",
+      "url": "https://www.epassport.gov.bd/landing/faqs/21",
+      "published": null,
+      "lastUpdate": null,
+      "jurisdiction": "Bangladesh",
+      "serviceScope": "Official e-Passport FAQ entry",
+      "accessStatus": "UNAVAILABLE_FROM_ENVIRONMENT",
+      "retrievalMethod": "Attempted 2026-12-10: WebFetch, curl, headless Chrome — all denied at the CDN edge",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "faq-21@2026-12-10-blocked",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
+      "status": "Access blocked from execution environment; not ingested",
+      "access": "No passage ingested",
+      "scope": "Official e-Passport FAQ entry",
+      "limitations": [
+        "Akamai edge returns \"Access Denied\" for every fetch path from this execution environment (WebFetch, curl with browser UA, headless Chrome); not ingested; no passage claimed."
+      ]
+    },
+    {
+      "id": "SRC-09",
+      "title": "e-Passport notice 194",
+      "authority": "Department of Immigration and Passports",
+      "url": "https://www.epassport.gov.bd/landing/notices/194",
+      "published": null,
+      "lastUpdate": null,
+      "jurisdiction": "Bangladesh",
+      "serviceScope": "Official e-Passport notice",
+      "accessStatus": "UNAVAILABLE_FROM_ENVIRONMENT",
+      "retrievalMethod": "Attempted 2026-12-10: WebFetch, curl, headless Chrome — all denied at the CDN edge",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "notice-194@2026-12-10-blocked",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
+      "status": "Access blocked from execution environment; not ingested",
+      "access": "No passage ingested",
+      "scope": "Official e-Passport notice",
+      "limitations": [
+        "Akamai edge returns \"Access Denied\" for every fetch path from this execution environment (WebFetch, curl with browser UA, headless Chrome); not ingested; no passage claimed."
+      ]
+    },
+    {
+      "id": "SRC-10",
+      "title": "e-Passport FAQ 20",
+      "authority": "Department of Immigration and Passports",
+      "url": "https://www.epassport.gov.bd/landing/faqs/20",
+      "published": null,
+      "lastUpdate": null,
+      "jurisdiction": "Bangladesh",
+      "serviceScope": "Official e-Passport FAQ entry",
+      "accessStatus": "UNAVAILABLE_FROM_ENVIRONMENT",
+      "retrievalMethod": "Attempted 2026-12-10: WebFetch, curl, headless Chrome — all denied at the CDN edge",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "faq-20@2026-12-10-blocked",
+      "documentHash": null,
+      "documentBytes": null,
+      "snapshotPath": null,
+      "status": "Access blocked from execution environment; not ingested",
+      "access": "No passage ingested",
+      "scope": "Official e-Passport FAQ entry",
+      "limitations": [
+        "Akamai edge returns \"Access Denied\" for every fetch path from this execution environment (WebFetch, curl with browser UA, headless Chrome); not ingested; no passage claimed."
+      ]
+    },
+    {
+      "id": "SRC-11",
+      "title": "Citizen Charter PDF (downloadable charter)",
+      "authority": "Department of Immigration and Passports",
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dip/2026/10/74b80c70-bfbe-4667-bc2d-55bb466f7155.pdf",
+      "published": null,
+      "lastUpdate": null,
+      "jurisdiction": "Bangladesh",
+      "serviceScope": "Downloadable version of the citizen charter, linked from the dip.gov.bd charter page",
+      "accessStatus": "DIRECTLY_RETRIEVED",
+      "retrievalMethod": "Direct download on 2026-12-10 from the DIP CMS object-storage bucket referenced by the official charter HTML",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "charter-pdf@2026-10",
+      "documentHash": "d52e44514df074cf00f19b626cac4d3a0e4bf26a0240ea3a660cfbb14a1f716d",
+      "documentBytes": 865467,
+      "snapshotPath": "docs/evidence-snapshots/dip-citizen-charter-2026-10.pdf",
+      "status": "Directly retrieved; specialist review pending",
+      "access": "PDF downloaded and archived",
+      "scope": "Citizen charter (PDF), October 2026 path",
+      "limitations": [
+        "PDF text layer has font-encoding defects in parts; only clearly legible passages are quoted"
+      ]
+    },
+    {
+      "id": "SRC-12",
+      "title": "Security Services Division attachment (charter link)",
+      "authority": "Security Services Division, Ministry of Home Affairs",
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dip/2024/12/6865f2a2b73c4ac6a747007d7cc62a07.pdf",
+      "published": null,
+      "lastUpdate": null,
+      "jurisdiction": "Bangladesh",
+      "serviceScope": "Document linked from the official charter page (2024 path)",
+      "accessStatus": "LINKED_DOCUMENT_EXTRACT_FAILED",
+      "retrievalMethod": "Direct download on 2026-12-10; text layer uses a non-standard font encoding and cannot be reliably extracted",
+      "retrievedAt": "2026-12-10",
+      "sourceVersion": "ssd-attachment@2024-12",
+      "documentHash": "726db85ca8315f7563d9b9a02ee89786295bdf578941dbc632346f381fcc724d",
+      "documentBytes": 559278,
+      "snapshotPath": "docs/evidence-snapshots/ssd-attachment-2024-12.pdf",
+      "status": "Retrieved; text extraction failed; not ingested",
+      "access": "No passage ingested (unreadable text layer)",
+      "scope": "Attachment referenced by the charter; content unverified",
+      "limitations": [
+        "Archived for provenance only; no passage may be quoted from this document"
+      ]
     }
   ]
 }

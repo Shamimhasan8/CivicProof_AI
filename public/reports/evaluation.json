@@ -1,10 +1,10 @@
 {
-  "runDate": "2026-12-10T10:17:18.169Z",
-  "gitCommit": "3cc07a6",
+  "runDate": "2026-12-10T12:15:57.377Z",
+  "gitCommit": "d362279",
   "gitDirty": true,
   "generatedBy": "node tests/evaluate.mjs",
-  "total": 60,
-  "passed": 60,
+  "total": 247,
+  "passed": 247,
   "failed": 0,
   "metrics": {
     "mismatchPrecision": 1,
@@ -13,16 +13,53 @@
     "conditionalAccuracy": 1,
     "abstentionRate": 1,
     "fieldExtractionAccuracy": 1,
-    "baselineExactStringAccuracy": 0.55
+    "baselineExactStringAccuracy": 0.55,
+    "retrieval": {
+      "fixtures": "20 labeled dev + 20 labeled test queries (bn/en/banglish/mixed); k1/b tuned on dev only",
+      "ladder": {
+        "v1KeywordTest": {
+          "system": "v1-keyword",
+          "hit": 17,
+          "mrr": 0.775
+        },
+        "v2BM25Test": {
+          "system": "v2-bm25",
+          "hit": 19,
+          "mrr": 0.95
+        },
+        "v25SemanticFallbackTest": {
+          "system": "v2.5-semantic-fallback",
+          "hit": 19,
+          "mrr": 0.95
+        },
+        "v3HybridTest": {
+          "system": "v3-hybrid-rrf",
+          "hit": 19,
+          "mrr": 0.95
+        },
+        "v3HybridTestMmr": {
+          "hit": 19,
+          "mrr": 0.95
+        }
+      },
+      "note": "hit@5 / MRR; the documented morphological miss (test-06) persists at every level by design discipline"
+    },
+    "ai": {
+      "liveMode": "live",
+      "provider": "zai",
+      "chatModel": "glm-4-plus",
+      "note": "live when a provider initializes in the running environment; otherwise labeled offline. Canned test doubles exercise validation paths deterministically."
+    }
   },
   "timing": {
-    "suiteMilliseconds": 6.354,
+    "suiteMilliseconds": 3282.753,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [
     "Raw-image OCR accuracy",
-    "Independent retrieval and citation correctness",
     "LLM token usage and cost",
+    "Generation quality beyond citation validity (faithfulness, helpfulness) — requires human review",
+    "Neural multilingual embeddings (no provider available in this environment; the labeled local fallback is measured instead)",
     "Real citizen case generalization"
   ],
   "labelProvenance": "Developer-authored expectations; not independent expert review",
@@ -368,7 +405,7 @@
       "group": "uncertain / extra demand",
       "expected": "Needs official clarification",
       "actual": "Needs official clarification",
-      "source": "SRC-01",
+      "source": "SRC-01,SRC-02",
       "passed": true
     },
     {
@@ -408,7 +445,7 @@
       "group": "uncertain / extra demand",
       "expected": "Needs official clarification",
       "actual": "Needs official clarification",
-      "source": "SRC-01,SRC-01",
+      "source": "SRC-01,SRC-01,SRC-02,SRC-02",
       "passed": true
     },
     {
@@ -505,6 +542,1506 @@
       "expected": "Amina Rahman",
       "actual": "Amina Rahman",
       "source": "SRC-03 / synthetic text; not raw-image OCR",
+      "passed": true
+    },
+    {
+      "id": "REG-01",
+      "group": "registry invariants",
+      "expected": true,
+      "actual": true,
+      "source": "schema + integrity invariants hold",
+      "passed": true
+    },
+    {
+      "id": "REG-02",
+      "group": "registry invariants",
+      "expected": 28,
+      "actual": 28,
+      "source": "manifest covers every chunk",
+      "passed": true
+    },
+    {
+      "id": "REG-03",
+      "group": "registry invariants",
+      "expected": true,
+      "actual": true,
+      "source": "dynamic counts always match the registry (no hardcoded totals)",
+      "passed": true
+    },
+    {
+      "id": "REG-04",
+      "group": "registry invariants",
+      "expected": true,
+      "actual": true,
+      "source": "no record claims specialist review without reviewer evidence",
+      "passed": true
+    },
+    {
+      "id": "REG-05",
+      "group": "registry invariants",
+      "expected": true,
+      "actual": true,
+      "source": "no blocked or discovery-only source supplies supporting evidence",
+      "passed": true
+    },
+    {
+      "id": "REG-06",
+      "group": "registry invariants",
+      "expected": true,
+      "actual": true,
+      "source": "directly retrieved charter evidence carries the direct retrieval date",
+      "passed": true
+    },
+    {
+      "id": "REG-07",
+      "group": "registry invariants",
+      "expected": true,
+      "actual": true,
+      "source": "correction circular referenced precisely; full text explicitly not obtained",
+      "passed": true
+    },
+    {
+      "id": "REG-08",
+      "group": "registry invariants",
+      "expected": true,
+      "actual": true,
+      "source": "every directly retrieved source has a document hash and archived snapshot",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"\"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\" \"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"  \"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"28.5\"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"-3\"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"abc\"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"121\"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"1e2\"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"0x1C\"",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-null",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-undefined",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-true",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-{}",
+      "group": "three-valued age validation",
+      "expected": null,
+      "actual": null,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"০\"",
+      "group": "three-valued age validation",
+      "expected": 0,
+      "actual": 0,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"০৬\"",
+      "group": "three-valued age validation",
+      "expected": 6,
+      "actual": 6,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"২৮\"",
+      "group": "three-valued age validation",
+      "expected": 28,
+      "actual": 28,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"28\"",
+      "group": "three-valued age validation",
+      "expected": 28,
+      "actual": 28,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-5",
+      "group": "three-valued age validation",
+      "expected": 5,
+      "actual": 5,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"05\"",
+      "group": "three-valued age validation",
+      "expected": 5,
+      "actual": 5,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-AGE-\"120\"",
+      "group": "three-valued age validation",
+      "expected": 120,
+      "actual": 120,
+      "source": "invalid ages are UNKNOWN, never coerced to 0 or a default",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-01",
+      "group": "three-valued conditions",
+      "expected": null,
+      "actual": null,
+      "source": "lost=undefined must stay UNKNOWN",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-02",
+      "group": "three-valued conditions",
+      "expected": null,
+      "actual": null,
+      "source": "lost=undefined must stay UNKNOWN",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-03",
+      "group": "three-valued conditions",
+      "expected": null,
+      "actual": null,
+      "source": "notLost with unknown lost must stay UNKNOWN",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-04",
+      "group": "three-valued conditions",
+      "expected": null,
+      "actual": null,
+      "source": "a string is never accepted as a boolean",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-05",
+      "group": "three-valued conditions",
+      "expected": null,
+      "actual": null,
+      "source": "a number is never accepted as a boolean",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-06",
+      "group": "three-valued conditions",
+      "expected": true,
+      "actual": true,
+      "source": "explicit TRUE",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-07",
+      "group": "three-valued conditions",
+      "expected": false,
+      "actual": false,
+      "source": "explicit FALSE",
+      "passed": true
+    },
+    {
+      "id": "LOG-UNK-08",
+      "group": "three-valued conditions",
+      "expected": null,
+      "actual": null,
+      "source": "ordinary user context keeps conditions UNKNOWN",
+      "passed": true
+    },
+    {
+      "id": "LOG-STATE-01",
+      "group": "three-valued conditions",
+      "expected": true,
+      "actual": true,
+      "source": "empty context reports every condition as UNKNOWN",
+      "passed": true
+    },
+    {
+      "id": "LOG-STATE-02",
+      "group": "three-valued conditions",
+      "expected": true,
+      "actual": true,
+      "source": "guided sample context states every value explicitly",
+      "passed": true
+    },
+    {
+      "id": "LOG-STATE-03",
+      "group": "three-valued conditions",
+      "expected": true,
+      "actual": true,
+      "source": "string values are reported as UNKNOWN, not coerced",
+      "passed": true
+    },
+    {
+      "id": "LOG-STATE-04",
+      "group": "three-valued conditions",
+      "expected": true,
+      "actual": true,
+      "source": "Bengali numerals are normalized before validation",
+      "passed": true
+    },
+    {
+      "id": "LOG-POS-01",
+      "group": "boolean-only possession",
+      "expected": "Missing information",
+      "actual": "Missing information",
+      "source": "a truthy string is not possession",
+      "passed": true
+    },
+    {
+      "id": "LOG-POS-02",
+      "group": "boolean-only possession",
+      "expected": "Requirement satisfied",
+      "actual": "Requirement satisfied",
+      "source": "explicit true is possession",
+      "passed": true
+    },
+    {
+      "id": "LOG-CHECK-01",
+      "group": "three-valued demand check",
+      "expected": "Conditionally supported",
+      "actual": "Conditionally supported",
+      "source": "status strings stay stable for the historical benchmark",
+      "passed": true
+    },
+    {
+      "id": "LOG-CHECK-02",
+      "group": "three-valued demand check",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "source": "unknown condition state is explicit in the response",
+      "passed": true
+    },
+    {
+      "id": "LOG-CHECK-03",
+      "group": "three-valued demand check",
+      "expected": true,
+      "actual": true,
+      "source": "unknown conditions are listed for the caller",
+      "passed": true
+    },
+    {
+      "id": "LOG-CHECK-04",
+      "group": "three-valued demand check",
+      "expected": "FALSE",
+      "actual": "FALSE",
+      "source": "guided context states the condition",
+      "passed": true
+    },
+    {
+      "id": "LOG-CMP-01",
+      "group": "conservative field comparison",
+      "expected": true,
+      "actual": true,
+      "source": "document numbers are never compared as identity",
+      "passed": true
+    },
+    {
+      "id": "LOG-CTX-01",
+      "group": "context separation",
+      "expected": true,
+      "actual": true,
+      "source": "guided and ordinary contexts are separate definitions",
+      "passed": true
+    },
+    {
+      "id": "LOG-CTX-02",
+      "group": "context separation",
+      "expected": true,
+      "actual": true,
+      "source": "ordinary users start with an UNKNOWN age boundary",
+      "passed": true
+    },
+    {
+      "id": "LANG-01",
+      "group": "language detection",
+      "expected": "bn",
+      "actual": "bn",
+      "source": "Bengali script",
+      "passed": true
+    },
+    {
+      "id": "LANG-02",
+      "group": "language detection",
+      "expected": "en",
+      "actual": "en",
+      "source": "English",
+      "passed": true
+    },
+    {
+      "id": "LANG-03",
+      "group": "language detection",
+      "expected": "banglish",
+      "actual": "banglish",
+      "source": "Banglish markers detected in Latin script",
+      "passed": true
+    },
+    {
+      "id": "LANG-04",
+      "group": "language detection",
+      "expected": "banglish",
+      "actual": "banglish",
+      "source": "alternative Banglish spelling",
+      "passed": true
+    },
+    {
+      "id": "LANG-05",
+      "group": "language detection",
+      "expected": "mixed",
+      "actual": "mixed",
+      "source": "mixed Bengali-Latin text",
+      "passed": true
+    },
+    {
+      "id": "LANG-06",
+      "group": "language detection",
+      "expected": "en",
+      "actual": "en",
+      "source": "plain English without Banglish markers",
+      "passed": true
+    },
+    {
+      "id": "LANG-07",
+      "group": "language detection",
+      "expected": "bn",
+      "actual": "bn",
+      "source": "short Bengali query",
+      "passed": true
+    },
+    {
+      "id": "LANG-08",
+      "group": "language detection",
+      "expected": true,
+      "actual": true,
+      "source": "mixed script flagged with both ratios",
+      "passed": true
+    },
+    {
+      "id": "LANG-09",
+      "group": "unicode normalization",
+      "expected": "28",
+      "actual": "28",
+      "source": "Bengali numerals converted",
+      "passed": true
+    },
+    {
+      "id": "LANG-10",
+      "group": "unicode normalization",
+      "expected": "nid 1998",
+      "actual": "nid 1998",
+      "source": "fullwidth NFKC + zero-width removal",
+      "passed": true
+    },
+    {
+      "id": "LANG-11",
+      "group": "unicode normalization",
+      "expected": "dob mismatch",
+      "actual": "dob mismatch",
+      "source": "whitespace collapse and case folding",
+      "passed": true
+    },
+    {
+      "id": "LANG-12",
+      "group": "unicode normalization",
+      "expected": "রি-ইস্যু form",
+      "actual": "রি-ইস্যু form",
+      "source": "text preserved (tokenization, not normalization, splits at punctuation)",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-1",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"না\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-2",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"নেই\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-3",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"নাই\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-4",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"লাগবে না\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-5",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"না লাগবে\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-6",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"না হলে\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-7",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"not\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-8",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"without\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-9",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"never\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-10",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "\"no longer\" is never stripped",
+      "passed": true
+    },
+    {
+      "id": "LANG-NEG-SENTENCE",
+      "group": "negation preservation",
+      "expected": true,
+      "actual": true,
+      "source": "sentence-level negation preserved in normalization and tokenization",
+      "passed": true
+    },
+    {
+      "id": "LANG-13",
+      "group": "tokenization",
+      "expected": true,
+      "actual": true,
+      "source": "conjunct stays one token",
+      "passed": true
+    },
+    {
+      "id": "LANG-14",
+      "group": "tokenization",
+      "expected": true,
+      "actual": true,
+      "source": "Banglish tokenized with negation word kept",
+      "passed": true
+    },
+    {
+      "id": "LANG-15",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "Banglish lost-passport spelling expands to canonical terms",
+      "passed": true
+    },
+    {
+      "id": "LANG-16",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "alternative Banglish spelling matches the same concept",
+      "passed": true
+    },
+    {
+      "id": "LANG-17",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "NID-name mismatch Banglish matches nameCorrection",
+      "passed": true
+    },
+    {
+      "id": "LANG-18",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "Bengali lost-passport phrasing matches",
+      "passed": true
+    },
+    {
+      "id": "LANG-19",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "English passive phrasing matches via dictionary variant",
+      "passed": true
+    },
+    {
+      "id": "LANG-20",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "original tokens never replaced",
+      "passed": true
+    },
+    {
+      "id": "LANG-FM-bank s",
+      "group": "false-match guard",
+      "expected": true,
+      "actual": true,
+      "source": "financial document, not a passport concept",
+      "passed": true
+    },
+    {
+      "id": "LANG-FM-আমার ঠ",
+      "group": "false-match guard",
+      "expected": true,
+      "actual": true,
+      "source": "address evidence IS a known concept — must match",
+      "passed": true
+    },
+    {
+      "id": "LANG-FM-hotel ",
+      "group": "false-match guard",
+      "expected": true,
+      "actual": true,
+      "source": "travel text, not a passport concept",
+      "passed": true
+    },
+    {
+      "id": "LANG-FM-univer",
+      "group": "false-match guard",
+      "expected": true,
+      "actual": true,
+      "source": "not a passport concept",
+      "passed": true
+    },
+    {
+      "id": "LANG-23",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "clitic ও attached to the alias word",
+      "passed": true
+    },
+    {
+      "id": "LANG-24",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "single-token canonical with case ending",
+      "passed": true
+    },
+    {
+      "id": "LANG-25",
+      "group": "alias expansion",
+      "expected": true,
+      "actual": true,
+      "source": "English plural tolerance",
+      "passed": true
+    },
+    {
+      "id": "LANG-21",
+      "group": "alias dictionary",
+      "expected": true,
+      "actual": true,
+      "source": "dictionary has a version and complete entries",
+      "passed": true
+    },
+    {
+      "id": "LANG-22",
+      "group": "alias dictionary",
+      "expected": true,
+      "actual": true,
+      "source": "covers the passport-domain concept set",
+      "passed": true
+    },
+    {
+      "id": "RET-01",
+      "group": "retrieval evaluation",
+      "expected": "20/20 · 0.963",
+      "actual": "20/20 · 0.963",
+      "source": "V2 BM25 dev hit@5/MRR (measured; k1=1.2 b=0.75, dev-tuned only)",
+      "passed": true
+    },
+    {
+      "id": "RET-02",
+      "group": "retrieval evaluation",
+      "expected": "19/20 · 0.808",
+      "actual": "19/20 · 0.808",
+      "source": "V1 keyword dev baseline",
+      "passed": true
+    },
+    {
+      "id": "RET-03",
+      "group": "retrieval evaluation",
+      "expected": true,
+      "actual": true,
+      "source": "V2 beats V1 on dev (measured improvement)",
+      "passed": true
+    },
+    {
+      "id": "RET-04",
+      "group": "retrieval evaluation",
+      "expected": "17/20 · 0.775",
+      "actual": "17/20 · 0.775",
+      "source": "V1 keyword test baseline",
+      "passed": true
+    },
+    {
+      "id": "RET-05",
+      "group": "retrieval evaluation",
+      "expected": "19/20 · 0.95",
+      "actual": "19/20 · 0.95",
+      "source": "V2 BM25 test hit@5/MRR — improvement over V1",
+      "passed": true
+    },
+    {
+      "id": "RET-06",
+      "group": "retrieval evaluation",
+      "expected": true,
+      "actual": true,
+      "source": "V2 beats V1 on the held-out test split",
+      "passed": true
+    },
+    {
+      "id": "RET-07",
+      "group": "retrieval evaluation",
+      "expected": false,
+      "actual": false,
+      "source": "documented miss: “নাম ঠিক করার নিয়ম” (morphological gap) — not patched on the test split",
+      "passed": true
+    },
+    {
+      "id": "RET-08",
+      "group": "retrieval evaluation",
+      "expected": true,
+      "actual": true,
+      "source": "evidence-corpus retrieval reaches non-rule guidance (GRS) that rule-only V1 cannot",
+      "passed": true
+    },
+    {
+      "id": "RET-09",
+      "group": "retrieval determinism",
+      "expected": true,
+      "actual": true,
+      "source": "identical queries rank identically",
+      "passed": true
+    },
+    {
+      "id": "RET-10",
+      "group": "retrieval determinism",
+      "expected": "[]",
+      "actual": "[]",
+      "source": "whitespace query returns nothing",
+      "passed": true
+    },
+    {
+      "id": "RET-11",
+      "group": "retrieval determinism",
+      "expected": "[]",
+      "actual": "[]",
+      "source": "oversized query returns nothing",
+      "passed": true
+    },
+    {
+      "id": "RET-12",
+      "group": "retrieval determinism",
+      "expected": true,
+      "actual": true,
+      "source": "service scope filter excludes out-of-scope evidence",
+      "passed": true
+    },
+    {
+      "id": "RET-13",
+      "group": "retrieval determinism",
+      "expected": true,
+      "actual": true,
+      "source": "BM25 scores are finite positive relevance signals",
+      "passed": true
+    },
+    {
+      "id": "SEM-01",
+      "group": "semantic manifest",
+      "expected": true,
+      "actual": true,
+      "source": "manifest records provider, kind, dims, corpus hash, chunk ids, normalization, similarity",
+      "passed": true
+    },
+    {
+      "id": "SEM-02",
+      "group": "semantic manifest",
+      "expected": true,
+      "actual": true,
+      "source": "fallback embedder is explicitly labeled as not a neural multilingual model",
+      "passed": true
+    },
+    {
+      "id": "SEM-03",
+      "group": "semantic manifest",
+      "expected": true,
+      "actual": true,
+      "source": "neural provider declares its credential requirement",
+      "passed": true
+    },
+    {
+      "id": "SEM-04",
+      "group": "semantic retrieval metrics",
+      "expected": "20/20 · 0.9",
+      "actual": "20/20 · 0.9",
+      "source": "dev split, semantic-only (fallback provider, 1024-dim vectors with 0.1 noise floor)",
+      "passed": true
+    },
+    {
+      "id": "SEM-05",
+      "group": "semantic retrieval metrics",
+      "expected": "19/20 · 0.95",
+      "actual": "19/20 · 0.95",
+      "source": "test split, semantic-only (fallback provider; re-measured after dimension/precision fix)",
+      "passed": true
+    },
+    {
+      "id": "SEM-06",
+      "group": "semantic retrieval metrics",
+      "expected": true,
+      "actual": true,
+      "source": "semantic-only 19/20 vs V1 17/20 on test",
+      "passed": true
+    },
+    {
+      "id": "SEM-07",
+      "group": "semantic determinism",
+      "expected": true,
+      "actual": true,
+      "source": "identical corpus produces identical vectors",
+      "passed": true
+    },
+    {
+      "id": "SEM-08",
+      "group": "semantic determinism",
+      "expected": true,
+      "actual": true,
+      "source": "identical queries rank identically",
+      "passed": true
+    },
+    {
+      "id": "SEM-09",
+      "group": "semantic determinism",
+      "expected": true,
+      "actual": true,
+      "source": "vectors are L2-normalized and deterministic",
+      "passed": true
+    },
+    {
+      "id": "SEM-10",
+      "group": "semantic determinism",
+      "expected": true,
+      "actual": true,
+      "source": "cosine of a vector with itself is 1 (within rounding)",
+      "passed": true
+    },
+    {
+      "id": "SEM-11",
+      "group": "semantic determinism",
+      "expected": "[]",
+      "actual": "[]",
+      "source": "whitespace query returns nothing",
+      "passed": true
+    },
+    {
+      "id": "SEM-12",
+      "group": "semantic determinism",
+      "expected": "[]",
+      "actual": "[]",
+      "source": "oversized query returns nothing",
+      "passed": true
+    },
+    {
+      "id": "SEM-13",
+      "group": "semantic determinism",
+      "expected": true,
+      "actual": true,
+      "source": "service scope filter excludes out-of-scope evidence",
+      "passed": true
+    },
+    {
+      "id": "SEM-14",
+      "group": "semantic determinism",
+      "expected": true,
+      "actual": true,
+      "source": "missing neural credentials refuse loudly instead of mixing incompatible vectors",
+      "passed": true
+    },
+    {
+      "id": "HYB-01",
+      "group": "hybrid retrieval metrics",
+      "expected": "20/20 · 0.963",
+      "actual": "20/20 · 0.963",
+      "source": "V3 hybrid dev (RRF k=60 + deterministic rerank)",
+      "passed": true
+    },
+    {
+      "id": "HYB-02",
+      "group": "hybrid retrieval metrics",
+      "expected": "19/20 · 0.95",
+      "actual": "19/20 · 0.95",
+      "source": "V3 hybrid test — improves on V1 by 2 hits; the documented morphological miss persists honestly",
+      "passed": true
+    },
+    {
+      "id": "HYB-03",
+      "group": "hybrid retrieval metrics",
+      "expected": "19/20 · 0.95",
+      "actual": "19/20 · 0.95",
+      "source": "V3 + MMR (λ=0.7) test — diversity selection",
+      "passed": true
+    },
+    {
+      "id": "HYB-04",
+      "group": "hybrid retrieval metrics",
+      "expected": true,
+      "actual": true,
+      "source": "hybrid is at least as good as its best component on both splits",
+      "passed": true
+    },
+    {
+      "id": "HYB-05",
+      "group": "hybrid retrieval metrics",
+      "expected": true,
+      "actual": true,
+      "source": "ladder on test: V1 17/20 → V2 19/20 → V3 19/20",
+      "passed": true
+    },
+    {
+      "id": "HYB-06",
+      "group": "hybrid retrieval metrics",
+      "expected": false,
+      "actual": false,
+      "source": "documented miss persists at hybrid level — the earlier recovery relied on sub-floor noise matches",
+      "passed": true
+    },
+    {
+      "id": "HYB-07",
+      "group": "hybrid pipeline",
+      "expected": true,
+      "actual": true,
+      "source": "identifiers, phones, and dates are redacted before retrieval",
+      "passed": true
+    },
+    {
+      "id": "HYB-08",
+      "group": "hybrid pipeline",
+      "expected": true,
+      "actual": true,
+      "source": "no raw personal data appears anywhere in the retrieval result",
+      "passed": true
+    },
+    {
+      "id": "HYB-09",
+      "group": "hybrid pipeline",
+      "expected": true,
+      "actual": true,
+      "source": "pipeline stages are recorded for auditability",
+      "passed": true
+    },
+    {
+      "id": "HYB-10",
+      "group": "hybrid pipeline",
+      "expected": true,
+      "actual": true,
+      "source": "compound query detects both lost-passport and gd intents",
+      "passed": true
+    },
+    {
+      "id": "HYB-11",
+      "group": "hybrid pipeline",
+      "expected": true,
+      "actual": true,
+      "source": "language detection surfaces the query language",
+      "passed": true
+    },
+    {
+      "id": "HYB-12",
+      "group": "hybrid determinism",
+      "expected": "validation",
+      "actual": "validation",
+      "source": "whitespace query stops at validation",
+      "passed": true
+    },
+    {
+      "id": "HYB-13",
+      "group": "hybrid determinism",
+      "expected": "validation",
+      "actual": "validation",
+      "source": "oversized query stops at validation",
+      "passed": true
+    },
+    {
+      "id": "HYB-14",
+      "group": "hybrid determinism",
+      "expected": true,
+      "actual": true,
+      "source": "identical queries produce identical rankings",
+      "passed": true
+    },
+    {
+      "id": "HYB-15",
+      "group": "hybrid determinism",
+      "expected": true,
+      "actual": true,
+      "source": "RRF score equals Σ 1/(k + rank) over the two retrievers",
+      "passed": true
+    },
+    {
+      "id": "HYB-16",
+      "group": "hybrid determinism",
+      "expected": true,
+      "actual": true,
+      "source": "MMR selection returns distinct chunks",
+      "passed": true
+    },
+    {
+      "id": "CMP-01",
+      "group": "intent detection",
+      "expected": true,
+      "actual": true,
+      "source": "Bengali",
+      "passed": true
+    },
+    {
+      "id": "CMP-02",
+      "group": "intent detection",
+      "expected": true,
+      "actual": true,
+      "source": "English",
+      "passed": true
+    },
+    {
+      "id": "CMP-03",
+      "group": "intent detection",
+      "expected": true,
+      "actual": true,
+      "source": "Banglish",
+      "passed": true
+    },
+    {
+      "id": "CMP-04",
+      "group": "intent detection",
+      "expected": true,
+      "actual": true,
+      "source": "correction intent",
+      "passed": true
+    },
+    {
+      "id": "CMP-05",
+      "group": "intent detection",
+      "expected": true,
+      "actual": true,
+      "source": "timeline intent",
+      "passed": true
+    },
+    {
+      "id": "CMP-06",
+      "group": "intent detection",
+      "expected": true,
+      "actual": true,
+      "source": "handwritten intent",
+      "passed": true
+    },
+    {
+      "id": "CMP-07",
+      "group": "intent detection",
+      "expected": true,
+      "actual": true,
+      "source": "Banglish timeline",
+      "passed": true
+    },
+    {
+      "id": "CMP-08",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "Bengali compound query decomposes into lost-passport + correction",
+      "passed": true
+    },
+    {
+      "id": "CMP-09",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "lost-passport group carries the GD evidence",
+      "passed": true
+    },
+    {
+      "id": "CMP-10",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "correction group carries the correction-circular evidence",
+      "passed": true
+    },
+    {
+      "id": "CMP-11",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "Banglish compound query decomposes",
+      "passed": true
+    },
+    {
+      "id": "CMP-12",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "gd + marriage compound",
+      "passed": true
+    },
+    {
+      "id": "CMP-13",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "grievance + gd compound",
+      "passed": true
+    },
+    {
+      "id": "CMP-14",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "single-intent query is not split",
+      "passed": true
+    },
+    {
+      "id": "CMP-15",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "single-intent group carries the lost-passport evidence",
+      "passed": true
+    },
+    {
+      "id": "CMP-16-lost-passport",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "no duplicated evidence inside a group",
+      "passed": true
+    },
+    {
+      "id": "CMP-16-correction",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "no duplicated evidence inside a group",
+      "passed": true
+    },
+    {
+      "id": "CMP-17",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "invalid query yields empty groups",
+      "passed": true
+    },
+    {
+      "id": "CMP-18",
+      "group": "compound queries",
+      "expected": true,
+      "actual": true,
+      "source": "compound path redacts personal data before retrieval",
+      "passed": true
+    },
+    {
+      "id": "AI-01",
+      "group": "ai assistant modes",
+      "expected": "offline",
+      "actual": "offline",
+      "source": "no provider configured → labeled offline mode",
+      "passed": true
+    },
+    {
+      "id": "AI-02",
+      "group": "ai assistant modes",
+      "expected": true,
+      "actual": true,
+      "source": "offline answer quotes retrieved evidence with valid citations",
+      "passed": true
+    },
+    {
+      "id": "AI-03",
+      "group": "ai assistant gates",
+      "expected": "gated",
+      "actual": "gated",
+      "source": "uncertain query abstains deterministically",
+      "passed": true
+    },
+    {
+      "id": "AI-04",
+      "group": "ai assistant gates",
+      "expected": "uncertain-query",
+      "actual": "uncertain-query",
+      "source": "gate reason recorded",
+      "passed": true
+    },
+    {
+      "id": "AI-05",
+      "group": "ai assistant gates",
+      "expected": "gated",
+      "actual": "gated",
+      "source": "empty query gated",
+      "passed": true
+    },
+    {
+      "id": "AI-06",
+      "group": "ai assistant gates",
+      "expected": "gated",
+      "actual": "gated",
+      "source": "oversized query gated",
+      "passed": true
+    },
+    {
+      "id": "AI-07",
+      "group": "ai assistant gates",
+      "expected": "no-evidence",
+      "actual": "no-evidence",
+      "source": "nothing retrieved → explicit no-evidence gate",
+      "passed": true
+    },
+    {
+      "id": "AI-08",
+      "group": "ai claim validation",
+      "expected": "live",
+      "actual": "live",
+      "source": "canned provider output is processed as live structured output",
+      "passed": true
+    },
+    {
+      "id": "AI-09",
+      "group": "ai claim validation",
+      "expected": true,
+      "actual": true,
+      "source": "a grounded claim with real citation passes validation",
+      "passed": true
+    },
+    {
+      "id": "AI-10",
+      "group": "ai claim validation",
+      "expected": true,
+      "actual": true,
+      "source": "fabricated citations are detected and excluded",
+      "passed": true
+    },
+    {
+      "id": "AI-11",
+      "group": "ai claim validation",
+      "expected": true,
+      "actual": true,
+      "source": "a claim with no lexical grounding in the cited passage is flagged",
+      "passed": true
+    },
+    {
+      "id": "AI-12",
+      "group": "ai deterministic authority",
+      "expected": "gated",
+      "actual": "gated",
+      "source": "engine abstention cannot be overridden by the model",
+      "passed": true
+    },
+    {
+      "id": "AI-13",
+      "group": "ai deterministic authority",
+      "expected": "engine-authority",
+      "actual": "engine-authority",
+      "source": "authority gate recorded",
+      "passed": true
+    },
+    {
+      "id": "AI-14",
+      "group": "ai structured output",
+      "expected": "offline",
+      "actual": "offline",
+      "source": "unparseable output falls back deterministically",
+      "passed": true
+    },
+    {
+      "id": "AI-15",
+      "group": "ai structured output",
+      "expected": 2,
+      "actual": 2,
+      "source": "exactly one retry before fallback",
+      "passed": true
+    },
+    {
+      "id": "AI-16",
+      "group": "ai privacy",
+      "expected": true,
+      "actual": true,
+      "source": "identifiers and dates never reach the provider prompt",
+      "passed": true
+    },
+    {
+      "id": "AI-17",
+      "group": "ai structured output",
+      "expected": {
+        "a": 1
+      },
+      "actual": {
+        "a": 1
+      },
+      "source": "code fences stripped",
+      "passed": true
+    },
+    {
+      "id": "AI-18",
+      "group": "ai structured output",
+      "expected": true,
+      "actual": true,
+      "source": "garbage rejected",
+      "passed": true
+    },
+    {
+      "id": "AI-19",
+      "group": "ai claim validation",
+      "expected": "invalid-citation",
+      "actual": "invalid-citation",
+      "source": "citation outside the provided context is rejected",
+      "passed": true
+    },
+    {
+      "id": "AI-20",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "session limit blocks the third request",
+      "passed": true
+    },
+    {
+      "id": "AI-21",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "daily budget blocks after exhaustion",
+      "passed": true
+    },
+    {
+      "id": "AI-22",
+      "group": "ai live smoke",
+      "expected": true,
+      "actual": true,
+      "source": "real provider inference runs when available, labeled offline otherwise (no mock is ever used)",
+      "passed": true
+    },
+    {
+      "id": "AI-23",
+      "group": "ai live smoke",
+      "expected": true,
+      "actual": true,
+      "source": "LIVE inference: provider=zai model=glm-4-plus",
+      "passed": true
+    },
+    {
+      "id": "AI-24",
+      "group": "ai live smoke",
+      "expected": true,
+      "actual": true,
+      "source": "live claims cite only evidence actually retrieved",
+      "passed": true
+    },
+    {
+      "id": "AI-25",
+      "group": "ai live smoke",
+      "expected": true,
+      "actual": true,
+      "source": "deterministic engine status ships alongside the live answer",
+      "passed": true
+    },
+    {
+      "id": "LTR-en-01",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "letter cites at least one evidence record",
+      "passed": true
+    },
+    {
+      "id": "LTR-en-02",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "every quoted passage is verbatim from a registered evidence record (no invented text)",
+      "passed": true
+    },
+    {
+      "id": "LTR-en-03",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "official source URLs are attached",
+      "passed": true
+    },
+    {
+      "id": "LTR-en-04",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "the letter is explicitly marked as an unsent draft",
+      "passed": true
+    },
+    {
+      "id": "LTR-en-05",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "no allegation language; the non-allegation disclaimer is present",
+      "passed": true
+    },
+    {
+      "id": "LTR-bn-01",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "letter cites at least one evidence record",
+      "passed": true
+    },
+    {
+      "id": "LTR-bn-02",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "every quoted passage is verbatim from a registered evidence record (no invented text)",
+      "passed": true
+    },
+    {
+      "id": "LTR-bn-03",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "official source URLs are attached",
+      "passed": true
+    },
+    {
+      "id": "LTR-bn-04",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "the letter is explicitly marked as an unsent draft",
+      "passed": true
+    },
+    {
+      "id": "LTR-bn-05",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "no allegation language; the non-allegation disclaimer is present",
+      "passed": true
+    },
+    {
+      "id": "LTR-06",
+      "group": "clarification letters",
+      "expected": true,
+      "actual": true,
+      "source": "no sources attached → honest fallback, no fabricated citations",
       "passed": true
     }
   ]

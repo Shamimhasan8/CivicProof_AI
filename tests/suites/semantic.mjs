@@ -8,7 +8,7 @@ import { evidenceIndex, rules, sources } from '../../lib/civic/engine.mjs';
 import { searchRequirements } from '../../lib/civic/engine.mjs';
 import {
   buildSemanticIndex, semanticSearch, semanticManifest, localEmbed,
-  LOCAL_PROVIDER, OPENAI_PROVIDER, cosine,
+  OPENAI_PROVIDER, cosine,
 } from '../../lib/civic/retrieval/semantic.mjs';
 
 const dev = JSON.parse(readFileSync(new URL('../../tests/fixtures/retrieval-dev.json', import.meta.url)));

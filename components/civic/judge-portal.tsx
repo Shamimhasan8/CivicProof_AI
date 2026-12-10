@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
+  Shield,
   Activity,
   Layers,
   LockKeyhole,
@@ -304,6 +305,68 @@ export function EvaluationPortal() {
               normalizing Unicode, spacing, case and Bangla numerals without ever treating a similar spelling
               as the same identity.
             </p>
+          </section>
+
+          <section className="panel doc-section">
+            <div className="panel-title">
+              <div>
+                <span className="eyebrow">PRIORITY 2 — MEASURED RETRIEVAL</span>
+                <h3>Multilingual retrieval ladder (labeled dev/test fixtures)</h3>
+              </div>
+              <Badge tone="green">hit@5 / MRR on held-out test</Badge>
+            </div>
+            <div className="diagram-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>System</th>
+                    <th>Test hit@5</th>
+                    <th>Test MRR</th>
+                    <th>What it is</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ['V1 keyword (baseline)', '17/20', '0.775', 'single highest-scoring keyword match over rule mappings'],
+                    ['V2 BM25', '19/20', '0.95', 'BM25 (k1=1.2, b=0.75) over 28 evidence chunks, multilingual normalization + controlled Banglish alias expansion'],
+                    ['V2.5 semantic fallback', '19/20', '0.95', 'deterministic hashed n-gram vectors (labeled local fallback, 1024-dim), cosine with 0.1 noise floor'],
+                    ['V3 hybrid (deployed)', '19/20', '0.95', 'RRF fusion (k=60) + scope/conflict checks + deterministic rerank; optional MMR λ=0.7'],
+                  ].map(([system, hit, mrr, what]) => (
+                    <tr key={system}>
+                      <td><strong>{system}</strong></td>
+                      <td>{hit}</td>
+                      <td>{mrr}</td>
+                      <td>{what}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              20 development queries tuned the BM25 parameters and alias dictionary; the 20 test queries were
+              never used for tuning. One documented miss persists at every level (a Bengali morphological
+              variant, “নাম ঠিক করার নিয়ম”) — fixing it on the test split would violate the split discipline, so
+              it is recorded instead. The grievance-channel query (no rule mapping) is retrievable only by the
+              evidence-corpus systems, not by rule-only V1.
+            </p>
+          </section>
+
+          <section className="panel doc-section">
+            <div className="panel-title">
+              <div>
+                <span className="eyebrow">PRIORITY 2 — AI EVALUATION</span>
+                <h3>Grounded-generation validation (what is actually verified)</h3>
+              </div>
+              <Badge tone="green">live + deterministic doubles</Badge>
+            </div>
+            <ul>
+              <li>Structured output is schema-validated; malformed model JSON gets exactly one retry, then a labeled deterministic fallback.</li>
+              <li>Every claim is validated against the provided evidence: fabricated citations are excluded, ungrounded claims are flagged, and negation mismatches are caught.</li>
+              <li>The deterministic engine result always ships; a model answer that contradicts an engine abstention is discarded (engine-authority gate).</li>
+              <li>Personal data (names, identifiers, dates, phones) is redacted before any external call; the provider prompt is captured in tests to prove it.</li>
+              <li>A live smoke case exercises the real provider when one initializes in the running environment (verified live on glm-4-plus in the sandbox build) and is skipped — labeled offline — otherwise. Canned outputs are used only as clearly-labeled test doubles for the validation machinery.</li>
+              <li>What is NOT measured: faithfulness and helpfulness of generated prose beyond citation validity — that requires human review and is listed in the report&apos;s unmeasured section.</li>
+            </ul>
           </section>
 
           <section className="panel doc-section">
@@ -640,47 +703,59 @@ export function ArchitecturePortal() {
       <section className="panel doc-section">
         <div className="panel-title">
           <div>
-            <span className="eyebrow">PROPOSED FUTURE DESIGN</span>
-            <h3>Multilingual RAG &amp; LLM engine — planned, not deployed</h3>
+            <span className="eyebrow">DEPLOYED IN THIS RELEASE</span>
+            <h3>Multilingual hybrid-RAG retrieval &amp; evidence-grounded assistant</h3>
           </div>
-          <Badge tone="warning">Planned</Badge>
+          <Badge tone="green">Implemented &amp; measured</Badge>
         </div>
         <div className="architecture">
           <div>
             <Database size={20} />
-            <strong>Official corpus</strong>
-            <small>curated gov sources</small>
+            <strong>Evidence registry</strong>
+            <small>28 hashed clause chunks · 12 sources · Zod-validated</small>
           </div>
           <ArrowRightHint />
           <div>
             <Layers size={20} />
-            <strong>Embeddings + pgvector</strong>
-            <small>semantic retrieval</small>
+            <strong>BM25 + semantic</strong>
+            <small>RRF fusion (k=60) · rerank · optional MMR</small>
           </div>
           <ArrowRightHint />
           <div>
             <FileSearch size={20} />
-            <strong>Evidence-grounded LLM</strong>
-            <small>cited answers only</small>
+            <strong>Gated generation</strong>
+            <small>structured output · claim/citation validation</small>
           </div>
           <ArrowRightHint />
           <div>
             <UserCheck size={20} />
-            <strong>Uncertainty gate + human review</strong>
-            <small>abstain on doubt</small>
+            <strong>Human decides</strong>
+            <small>engine stays authoritative · offline fallback</small>
           </div>
         </div>
         <p>
-          Nothing in the row above is running today. The proposed pipeline would keep the same philosophy —
-          retrieval before generation, citations mandatory, abstention on unsupported requests — and would add
-          authenticated case storage (Supabase/PostgreSQL with row-level security and append-only audit logs)
-          plus specialist rule review before any mapping is promoted from draft. Deploying any part of it
-          requires a data-protection review, since today&apos;s privacy posture depends on nothing sensitive
-          leaving the browser.
+          A citizen question (Bengali, English, Banglish, or mixed) is normalized with a versioned passport-domain
+          alias dictionary, redacted of personal data, and matched to intents. Hybrid retrieval runs BM25 (k1=1.2,
+          b=0.75, tuned on the dev split only) and semantic search over the evidence corpus, fuses the two
+          rankings with Reciprocal Rank Fusion, applies scope/conflict checks and a deterministic reranker, and
+          optionally diversifies with MMR. Generation only happens behind three gates — uncertain requests
+          abstain deterministically (no model call), missing evidence abstains explicitly, and the deterministic
+          engine result always ships alongside the answer; the model can never upgrade an engine abstention.
         </p>
         <p>
-          The deterministic engine, comparison rules and letter templates already deployed would remain the
-          fallback path if a model is unavailable, so reliability never depends on an external AI provider.
+          Semantic search uses a clearly labeled local fallback embedder (deterministic hashed word +
+          character-trigram vectors, 1024 dimensions — <em>not</em> a neural multilingual model) because no
+          embedding provider is available in this environment; an OpenAI-compatible embeddings path exists for
+          deployments with credentials, and incompatible vector dimensions are never mixed. Live model inference
+          runs when a provider is configured (sandbox: verified live on glm-4-plus through the zai provider;
+          production: any OpenAI-compatible endpoint). Without credentials the assistant stays in a labeled
+          offline mode that quotes retrieved evidence directly — reliability never depends on an external AI
+          provider, and no mock is ever presented as runtime AI.
+        </p>
+        <p className="microcopy">
+          Measured on 20 labeled dev + 20 labeled test queries across all four input modes: V1 keyword 17/20
+          hit@5 (MRR 0.775) → V2 BM25 19/20 (0.95) → V3 hybrid 19/20 (0.95) on the held-out test split; full
+          numbers and methodology live in EVALUATION.md and the build-time evaluation report.
         </p>
       </section>
     </>
@@ -812,6 +887,24 @@ export function SecurityPortal() {
           integrity review, and an independent security assessment before any real-document capability is
           considered.
         </p>
+      </section>
+      <section className="panel doc-section">
+        <div className="panel-title">
+          <div>
+            <span className="eyebrow">PRIORITY 2 — AI PRIVACY &amp; ABUSE CONTROLS</span>
+            <h3>What the AI layer actually enforces</h3>
+          </div>
+          <Shield size={20} />
+        </div>
+        <ul>
+          <li><strong>Redaction before external inference.</strong> Names after labels, NID/BRC and passport-style identifiers, dates of birth, phone numbers, emails, and URLs are stripped from every question before anything leaves the pipeline. Tests capture the provider prompt and prove the raw values never appear.</li>
+          <li><strong>No logging, no storage.</strong> Raw questions and redaction originals are never logged or stored server-side; rate-limit keys are hashed identifiers only, and the assistant API is no-store.</li>
+          <li><strong>Credentials stay server-side.</strong> Provider configuration is read only on the server; nothing model-related is ever exposed through NEXT_PUBLIC_*, client bundles, or API responses (the status endpoint reports only provider name and mode).</li>
+          <li><strong>Bounded inference.</strong> Per-session, per-IP, and daily-budget counters (hashed in-memory windows) cap model calls; oversized or malformed requests are rejected at the route boundary.</li>
+          <li><strong>Deterministic authority.</strong> The model cannot override an engine abstention, convert an unknown condition into a confirmed fact, or have an unvalidated claim shipped: claims failing citation or grounding checks are marked or dropped, and the response always carries the engine status.</li>
+          <li><strong>Honest degradation.</strong> Without credentials the assistant stays in a clearly labeled offline mode; no mock output is ever presented as runtime AI.</li>
+          <li><strong>Known limitation (stated plainly):</strong> the in-memory limit windows are per-instance on serverless platforms — durable global quotas would require a shared store, which this deployment deliberately avoids to keep the privacy posture &ldquo;nothing persisted&rdquo;.</li>
+        </ul>
       </section>
       <section className="panel doc-section">
         <div className="panel-title">
