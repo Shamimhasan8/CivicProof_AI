@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-11-15T05:38:27.565Z",
+  "runDate": "2026-12-10T09:51:36.385Z",
   "total": 60,
   "passed": 60,
   "failed": 0,
@@ -13,7 +13,7 @@
     "baselineExactStringAccuracy": 0.55
   },
   "timing": {
-    "suiteMilliseconds": 13.93,
+    "suiteMilliseconds": 6.357,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [
