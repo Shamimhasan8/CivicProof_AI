@@ -1,0 +1,22 @@
+[
+  {"id": "test-01", "query": "পাসপোর্ট হারিয়ে গেছে জিডি লাগবে", "language": "bn", "goldRules": ["R13"], "goldEvidence": ["EV-D08"]},
+  {"id": "test-02", "query": "my passport is lost what do I need", "language": "en", "goldRules": ["R13"], "goldEvidence": ["EV-D08"]},
+  {"id": "test-03", "query": "passport harano hole ki dokument lagbe", "language": "banglish", "goldRules": ["R13"], "goldEvidence": ["EV-D08"]},
+  {"id": "test-04", "query": "নামে গড়মিল আছে", "language": "bn", "goldRules": ["R14", "R15"], "goldEvidence": ["EV-D10"]},
+  {"id": "test-05", "query": "name correction process", "language": "en", "goldRules": ["R14"], "goldEvidence": ["EV-D10"]},
+  {"id": "test-06", "query": "নাম ঠিক করার নিয়ম", "language": "bn", "goldRules": ["R14"], "goldEvidence": ["EV-D10"]},
+  {"id": "test-07", "query": "তথ্য পরিবর্তনের পরিপত্র", "language": "bn", "goldRules": ["R14"], "goldEvidence": ["EV-D10"]},
+  {"id": "test-08", "query": "MRP কত দিনে পাওয়া যায়", "language": "mixed", "goldRules": ["R18"], "goldEvidence": ["EV-D11"]},
+  {"id": "test-09", "query": "delivery time working days", "language": "en", "goldRules": ["R18"], "goldEvidence": ["EV-D11"]},
+  {"id": "test-10", "query": "সরকারি কর্মচারীর অনাপত্তিসনদ", "language": "bn", "goldRules": ["R17"], "goldEvidence": ["EV-D05"]},
+  {"id": "test-11", "query": "৬ বছরের নিচে শিশুর 3R ছবি", "language": "bn", "goldRules": ["R08"], "goldEvidence": ["EV-D09"]},
+  {"id": "test-12", "query": "under six child 3R photo requirement", "language": "en", "goldRules": ["R08"], "goldEvidence": ["EV-D09"]},
+  {"id": "test-13", "query": "এনআইডি আর জন্ম নিবন্ধন কোনটা লাগবে", "language": "bn", "goldRules": ["R03"], "goldEvidence": ["EV-D02"]},
+  {"id": "test-14", "query": "nid brc age boundary", "language": "en", "goldRules": ["R03"], "goldEvidence": ["EV-D02"]},
+  {"id": "test-15", "query": "বিবাহবিচ্ছেদের পর কী সনদ", "language": "bn", "goldRules": ["R12"], "goldEvidence": ["EV-I12"]},
+  {"id": "test-16", "query": "divorce certificate talaq nama", "language": "en", "goldRules": ["R12"], "goldEvidence": ["EV-I12"]},
+  {"id": "test-17", "query": "দত্তক গ্রহণের আদেশ", "language": "bn", "goldRules": ["R05"], "goldEvidence": ["EV-D06"]},
+  {"id": "test-18", "query": "handwritten application accepted", "language": "en", "goldRules": ["R19"], "goldEvidence": ["EV-D01"]},
+  {"id": "test-19", "query": "হাতে লেখা আবেদন চলবে কি", "language": "bn", "goldRules": ["R19"], "goldEvidence": ["EV-D01"]},
+  {"id": "test-20", "query": "কোথায় অভিযোগ করা যায়", "language": "bn", "goldRules": [], "goldEvidence": ["EV-G01"]}
+]

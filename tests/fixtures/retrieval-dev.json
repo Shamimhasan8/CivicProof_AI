@@ -1,0 +1,22 @@
+[
+  {"id": "dev-01", "query": "হারানো পাসপোর্টের জন্য কী কাগজ লাগবে", "language": "bn", "goldRules": ["R13"], "goldEvidence": ["EV-D08"]},
+  {"id": "dev-02", "query": "passport harai gese ki lagbe", "language": "banglish", "goldRules": ["R13"], "goldEvidence": ["EV-D08"]},
+  {"id": "dev-03", "query": "lost passport documents", "language": "en", "goldRules": ["R13", "R07"], "goldEvidence": ["EV-D08"]},
+  {"id": "dev-04", "query": "amar passport hariye geche", "language": "banglish", "goldRules": ["R13"], "goldEvidence": ["EV-D08"]},
+  {"id": "dev-05", "query": "নাম সংশোধন করতে চাই", "language": "bn", "goldRules": ["R14", "R15"], "goldEvidence": ["EV-D10"]},
+  {"id": "dev-06", "query": "NID er nam mile na ki korbo", "language": "banglish", "goldRules": ["R14"], "goldEvidence": ["EV-D10"]},
+  {"id": "dev-07", "query": "dob mismatch on my passport", "language": "en", "goldRules": ["R14", "R15"], "goldEvidence": ["EV-D10"]},
+  {"id": "dev-08", "query": "জন্মতারিখে ভুল আছে", "language": "bn", "goldRules": ["R14"], "goldEvidence": ["EV-D10"]},
+  {"id": "dev-09", "query": "how long does the passport take", "language": "en", "goldRules": ["R18"], "goldEvidence": ["EV-D11"]},
+  {"id": "dev-10", "query": "কত দিন লাগবে পাসপোর্ট", "language": "bn", "goldRules": ["R18"], "goldEvidence": ["EV-D11"]},
+  {"id": "dev-11", "query": "government employee noc requirements", "language": "en", "goldRules": ["R17"], "goldEvidence": ["EV-D05"]},
+  {"id": "dev-12", "query": "ছোট শিশুর ছবি লাগবে কি", "language": "bn", "goldRules": ["R08"], "goldEvidence": ["EV-D09"]},
+  {"id": "dev-13", "query": "child photo for passport", "language": "en", "goldRules": ["R08"], "goldEvidence": ["EV-D09"]},
+  {"id": "dev-14", "query": "এনআইডি না থাকলে কী হবে", "language": "bn", "goldRules": ["R03", "R09"], "goldEvidence": ["EV-D02", "EV-D03"]},
+  {"id": "dev-15", "query": "nid or brc for age 19", "language": "en", "goldRules": ["R03"], "goldEvidence": ["EV-D02"]},
+  {"id": "dev-16", "query": "বিবাহ সনদ লাগবে", "language": "bn", "goldRules": ["R11"], "goldEvidence": ["EV-I11"]},
+  {"id": "dev-17", "query": "biometric missing medical certificate", "language": "en", "goldRules": ["R10"], "goldEvidence": ["EV-I10"]},
+  {"id": "dev-18", "query": "present address proof utility bill", "language": "en", "goldRules": ["R04"], "goldEvidence": ["EV-I04"]},
+  {"id": "dev-19", "query": "দ্বৈত নাগরিকত্বের সনদ", "language": "bn", "goldRules": ["R16"], "goldEvidence": ["EV-I16"]},
+  {"id": "dev-20", "query": "রি-ইস্যু ফরমের কোন পৃষ্ঠা পূরণ করতে হয়", "language": "bn", "goldRules": ["R15", "R07"], "goldEvidence": ["EV-D07"]}
+]
