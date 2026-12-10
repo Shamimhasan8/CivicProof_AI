@@ -52,6 +52,8 @@ import {
   evaluateRequirements,
   makeLetter,
   normalize,
+  registryStats,
+  RETRIEVED,
   VERSION,
 } from '@/lib/civic/engine.mjs';
 import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL } from '@/lib/civic/release.mjs';
@@ -360,8 +362,12 @@ export default function CivicApp() {
       const s = sessionStorage.getItem('civicproof-v1');
       if (s) {
         const p = JSON.parse(s);
-        if (p && p.context && p.fields?.nid && p.fields?.passport && Array.isArray(p.events))
-          setState({ ...initial, ...p });
+        if (p && p.context && p.fields?.nid && p.fields?.passport && Array.isArray(p.events)) {
+          const restored = { ...p };
+          // Data minimization: raw extraction text is deliberately not restored.
+          delete restored.rawTexts;
+          setState({ ...initial, ...restored });
+        }
       }
       const l = localStorage.getItem('civicproof-language');
       if (l === 'en' || l === 'bn') setLang(l);
@@ -379,7 +385,11 @@ export default function CivicApp() {
   useEffect(() => {
     if (!ready) return;
     try {
-      sessionStorage.setItem('civicproof-v1', JSON.stringify(state));
+      // Data minimization: the persisted working case excludes raw OCR /
+      // extraction text, which is not needed after the fields are extracted.
+      const persisted: Partial<State> = { ...state };
+      delete persisted.rawTexts;
+      sessionStorage.setItem('civicproof-v1', JSON.stringify(persisted));
       setStorageError(false);
     } catch {
       setStorageError(true);
@@ -445,6 +455,7 @@ export default function CivicApp() {
   const requirementRows = evaluateRequirements(state.context, state.documents);
   const activeRows = requirementRows.filter((r) => r.applicable !== false);
   const completed = activeRows.filter((r) => r.status === 'Requirement satisfied').length;
+  const registry = registryStats();
   const page = pages[route] || pages['/dashboard'];
 
   const startDemo = () => {
@@ -539,6 +550,19 @@ export default function CivicApp() {
               ? String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-'
               : true;
       if (!valid) throw new Error('The file content does not match its declared type.');
+      if (file.type === 'image/png' || file.type === 'image/jpeg') {
+        // Decode dimensions in the browser: rejects corrupt images, degenerate
+        // tiny images and oversized images before any OCR work.
+        const bitmap = await createImageBitmap(file);
+        try {
+          if (bitmap.width * bitmap.height > 40_000_000)
+            throw new Error('Image is too large for local processing (over 40 megapixels).');
+          if (bitmap.width < 50 || bitmap.height < 50)
+            throw new Error('Image is too small to contain a readable synthetic document.');
+        } finally {
+          bitmap.close();
+        }
+      }
       let text = '';
       if (file.type === 'text/plain') text = await file.text();
       else {
@@ -994,10 +1018,7 @@ export default function CivicApp() {
                 />
                 <Stat
                   icon={Database}
-                  value={sources
-                    .filter((s) => s.id !== 'SRC-05')
-                    .length.toString()
-                    .padStart(2, '0')}
+                  value={registry.retrieved.toString().padStart(2, '0')}
                   label={t('Official source records', 'সরকারি উৎসের রেকর্ড')}
                   foot={rules.length + ' ' + t('draft rule mappings', 'খসড়া নিয়মের মানচিত্র')}
                 />
@@ -1306,8 +1327,10 @@ export default function CivicApp() {
                 <Info size={18} />
                 <span>
                   {t(
-                    'Source-backed demonstration, not legal clearance. All 16 mappings await specialist review. The 2024 checklist may have later changes; correction cases are held for clarification.',
-                    'এটি সরকারি উৎসভিত্তিক ডেমো, আইনি অনুমোদন নয়। ১৬টি নিয়ম বিশেষজ্ঞ পর্যালোচনার অপেক্ষায়। ২০২৪-এর তালিকা বদলাতে পারে; সংশোধনে ব্যাখ্যা প্রয়োজন।'
+                    'Source-backed demonstration, not legal clearance. All ' +
+                      rules.length +
+                      ' mappings await specialist review. The 2024 checklist may have later changes; correction cases are held for clarification.',
+                    'এটি সরকারি উৎসভিত্তিক ডেমো, আইনি অনুমোদন নয়। সব নিয়ম বিশেষজ্ঞ পর্যালোচনার অপেক্ষায়। ২০২৪-এর তালিকা বদলাতে পারে; সংশোধনে ব্যাখ্যা প্রয়োজন।'
                   )}
                 </span>
               </div>
@@ -1926,9 +1949,16 @@ export default function CivicApp() {
               <div className="section-toolbar">
                 <div className="inline-meta">
                   <Badge tone="green">
-                    {sources.length} {t('registry entries', 'উৎসের তথ্য')}
+                    {registry.registered} {t('registry entries', 'উৎসের তথ্য')}
                   </Badge>
-                  <span>{t('Retrieved 15 November 2026', 'তথ্য সংগ্রহ: ১৫ নভেম্বর ২০২৬')}</span>
+                  <span>
+                    {t('Retrieved ', 'তথ্য সংগ্রহ: ') +
+                      new Date(RETRIEVED).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                  </span>
                 </div>
                 <label className="search-box">
                   <Search size={16} />
@@ -1939,6 +1969,32 @@ export default function CivicApp() {
                     onChange={(e) => setSourceSearch(e.target.value)}
                   />
                 </label>
+              </div>
+              <div className="registry-summary">
+                <span>
+                  <strong>{registry.registered}</strong>
+                  {t('registered', 'নিবন্ধিত')}
+                </span>
+                <span>
+                  <strong>{registry.retrieved}</strong>
+                  {t('retrieved with evidence', 'প্রাপ্ত তথ্য')}
+                </span>
+                <span>
+                  <strong>{registry.withEvidencePassages}</strong>
+                  {t('with rule-linked passages', 'নিয়ম-সংযুক্ত বক্তব্য')}
+                </span>
+                <span>
+                  <strong>{registry.discoveryOnly}</strong>
+                  {t('discovery-only', 'শুধু আবিষ্কার-সূচক')}
+                </span>
+                <span>
+                  <strong>{registry.specialistReviewed}</strong>
+                  {t('specialist-reviewed', 'বিশেষজ্ঞ-পর্যালোচিত')}
+                </span>
+                <span>
+                  <strong>{registry.rules}</strong>
+                  {t('draft rule mappings', 'খসড়া নিয়ম')}
+                </span>
               </div>
               <div className="notice amber">
                 <Info size={18} />
@@ -1963,8 +2019,19 @@ export default function CivicApp() {
                         <p>{s.authority}</p>
                         <dl>
                           <div>
-                            <dt>{t('Published / updated', 'প্রকাশ / হালনাগাদ')}</dt>
-                            <dd>{s.published || t('Not established', 'জানা যায়নি')}</dd>
+                            <dt>{t('Publication date', 'প্রকাশের তারিখ')}</dt>
+                            <dd>
+                              {s.published ||
+                                t('Publication date not verified', 'প্রকাশের তারিখ যাচাই হয়নি')}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>{t('Last update', 'সর্বশেষ হালনাগাদ')}</dt>
+                            <dd>{s.lastUpdate || t('Not verified', 'যাচাই হয়নি')}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Jurisdiction', 'এখতিয়ার')}</dt>
+                            <dd>{s.jurisdiction}</dd>
                           </div>
                           <div>
                             <dt>{t('Retrieved', 'সংগৃহীত')}</dt>
@@ -2151,7 +2218,8 @@ export default function CivicApp() {
                       Cloudflare build remains an optional separate deployment path. The evidence endpoint serves a
                       versioned source registry and deterministic evaluation. Browser sessionStorage holds only the
                       fictional working case. Case state expires when the tab session ends; browser restore behavior
-                      can preserve a session. Use Delete all records for explicit deletion.
+                      can preserve a session. The explicit session clear action in Settings removes the working
+                      case; raw extraction text is never written to storage.
                     </p>
                     <p>
                       Original file → local OCR or PDF text extraction → editable fields → explicit confirmation →
@@ -2190,7 +2258,7 @@ export default function CivicApp() {
                         </tr>
                         <tr>
                           <td>Retrieval</td>
-                          <td>Bilingual keyword scoring over 16 clause-level mappings</td>
+                          <td>Bilingual keyword scoring over {rules.length} clause-level mappings</td>
                           <td>Tested</td>
                         </tr>
                         <tr>
@@ -2415,13 +2483,16 @@ export default function CivicApp() {
                   <p>{t('Download your fictional fields, checklist, events, and draft as JSON.', 'কাল্পনিক তথ্য, তালিকা, ঘটনা ও খসড়া JSON হিসেবে নিন।')}</p>
                   <button
                     className="button secondary"
-                    onClick={() =>
+                    onClick={() => {
+                      const exported: Partial<State> = { ...state };
+                      // Raw extraction text is excluded from exports (data minimization).
+                      delete exported.rawTexts;
                       saveFile(
                         'civicproof-demo-records.json',
-                        JSON.stringify({ version: VERSION, synthetic: true, ...state }, null, 2),
+                        JSON.stringify({ version: VERSION, synthetic: true, ...exported }, null, 2),
                         'application/json'
-                      )
-                    }
+                      );
+                    }}
                   >
                     <Download size={16} />
                     {t('Export demo records', 'ডেমোর তথ্য এক্সপোর্ট')}
@@ -2434,29 +2505,31 @@ export default function CivicApp() {
                   <Shield size={20} />
                 </div>
                 <div className="form-content">
-                  <h4>{t('Delete all case records', 'সব কেসের তথ্য মুছুন')}</h4>
+                  <h4>{t('Clear this tab’s session data', 'এই ট্যাবের সেশনের তথ্য মুছুন')}</h4>
                   <p>
                     {t(
-                      'Removes fictional fields, checklist selections, timeline events, and the saved draft from this tab. Downloaded exports are separate files.',
-                      'এই ট্যাব থেকে কাল্পনিক তথ্য, তালিকা, ঘটনা ও খসড়া মুছে যাবে। ডাউনলোড করা ফাইল আলাদা।'
+                      'Removes the fictional fields, checklist selections, timeline events and the saved draft from this browser tab. This prototype keeps no administrative case records or audit history on any server, so clearing this tab removes every record that exists. Downloaded exports are separate files.',
+                      'এই ব্রাউজার ট্যাব থেকে কাল্পনিক তথ্য, তালিকা, ঘটনা ও খসড়া মুছে যাবে। এই প্রোটোটাইপে কোনো সার্ভারে প্রশাসনিক কেস রেকর্ড বা অডিট ইতিহাস নেই, তাই ট্যাব মুছলেই সব রেকর্ড শেষ। ডাউনলোড করা ফাইল আলাদা।'
                     )}
                   </p>
                   {resetOpen ? (
                     <div className="delete-confirm">
-                      <p>{t('Delete this tab’s records now?', 'এই ট্যাবের সব তথ্য এখন মুছবেন?')}</p>
+                      <p>{t('Clear this tab’s records now?', 'এই ট্যাবের সব তথ্য এখন মুছবেন?')}</p>
                       <div className="button-row">
                         <button
                           className="button danger-button"
                           onClick={() => {
                             setState({ ...initial, context: { ...defaultContext } });
                             setTexts({ nid: '', passport: '' });
+                            setTextOrigin({ nid: '', passport: '' });
                             setDemandResult(null);
+                            setDemoStep(0);
                             setResetOpen(false);
-                            setToast(t('All case records deleted from this tab.', 'এই ট্যাবের সব কেসের তথ্য মুছে গেছে।'));
+                            setToast(t('Session data cleared from this tab.', 'এই ট্যাবের সেশনের তথ্য মুছে গেছে।'));
                           }}
                         >
                           {' '}
-                          {t('Delete records', 'তথ্য মুছুন')}
+                          {t('Clear records', 'তথ্য মুছুন')}
                         </button>
                         <button className="button secondary" onClick={() => setResetOpen(false)}>
                           {t('Cancel', 'বাতিল')}
@@ -2466,15 +2539,15 @@ export default function CivicApp() {
                   ) : (
                     <button className="button danger-button" onClick={() => setResetOpen(true)}>
                       <Trash2 size={16} />
-                      {t('Delete all records', 'সব তথ্য মুছুন')}
+                      {t('Clear session data', 'সেশনের তথ্য মুছুন')}
                     </button>
                   )}
                   <hr />
                   <Badge>{t('Administrative editing disabled', 'প্রশাসনিক সম্পাদনা বন্ধ')}</Badge>
                   <p className="microcopy">
                     {t(
-                      'Source and rule changes require reviewed code changes. No public rule editor is exposed.',
-                      'উৎস ও নিয়ম পরিবর্তনে কোড পর্যালোচনা প্রয়োজন। উন্মুক্ত সম্পাদনা নেই।'
+                      'Source and rule changes require reviewed code changes. No public rule editor, administrative route or authentication facade is exposed.',
+                      'উৎস ও নিয়ম পরিবর্তনে কোড পর্যালোচনা প্রয়োজন। কোনো উন্মুক্ত সম্পাদনা, প্রশাসনিক পথ বা প্রমাণীকরণ নেই।'
                     )}
                   </p>
                 </div>
