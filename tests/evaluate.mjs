@@ -5,7 +5,9 @@ import {execSync} from 'node:child_process';
 import {compareFields,evaluateRequirements,checkDemand,extractFields,defaultContext,makeLetter,sources,rules,dateKey,registryStats} from '../lib/civic/engine.mjs';
 const git={commit:'',dirty:false};
 try{git.commit=execSync('git rev-parse --short=7 HEAD',{stdio:['ignore','pipe','ignore']}).toString().trim()}catch{}
-try{git.dirty=execSync('git status --porcelain --untracked-files=no',{stdio:['ignore','pipe','ignore']}).toString().trim().length>0}catch{}
+// Only source directories count as "dirty": build environments legitimately
+// touch lockfiles or metadata, which must not mark the tested tree as modified.
+try{git.dirty=execSync('git status --porcelain --untracked-files=no -- lib components app tests public scripts docs',{stdio:['ignore','pipe','ignore']}).toString().trim().length>0}catch{}
 const cases=[];const add=(id,group,expected,actual,source)=>cases.push({id,group,expected,actual,source,passed:JSON.stringify(expected)===JSON.stringify(actual)});
 const base={name:'Amina Rahman',dob:'1998-04-12'};
 let tp=0,fp=0,fn=0,baselineCorrect=0;const start=performance.now();
