@@ -1,5 +1,8 @@
 {
-  "runDate": "2026-12-10T09:51:36.385Z",
+  "runDate": "2026-12-10T09:59:53.414Z",
+  "gitCommit": "fe989f0",
+  "gitDirty": true,
+  "generatedBy": "node tests/evaluate.mjs",
   "total": 60,
   "passed": 60,
   "failed": 0,
@@ -13,7 +16,7 @@
     "baselineExactStringAccuracy": 0.55
   },
   "timing": {
-    "suiteMilliseconds": 6.357,
+    "suiteMilliseconds": 6.562,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [

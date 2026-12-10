@@ -55,6 +55,7 @@ import {
   VERSION,
 } from '@/lib/civic/engine.mjs';
 import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL } from '@/lib/civic/release.mjs';
+import { JudgeStrip, EvaluationPortal, ArchitecturePortal, SecurityPortal } from '@/components/civic/judge-portal';
 
 type Context = typeof defaultContext;
 type Fields = { name: string; dob: string; type?: string; synthetic?: boolean };
@@ -138,6 +139,11 @@ const secondary: readonly NavEntry[] = [
   ['/docs', 'Technical docs', 'প্রযুক্তিগত তথ্য', BookOpen],
   ['/settings', 'Settings & privacy', 'সেটিংস ও গোপনীয়তা', Settings],
 ] as const;
+const judgeNav: readonly NavEntry[] = [
+  ['/evaluation', 'Judge evaluation', 'জজ মূল্যায়ন', ClipboardCheck],
+  ['/architecture', 'System architecture', 'সিস্টেম আর্কিটেকচার', Layers],
+  ['/security', 'Security & responsible AI', 'নিরাপত্তা ও দায়িত্বশীল AI', Shield],
+] as const;
 const pages: Record<string, [string, string, string, string]> = {
   '/dashboard': [
     'Your service, with clarity.',
@@ -198,6 +204,24 @@ const pages: Record<string, [string, string, string, string]> = {
     'একটি সেবা, যত্নের সঙ্গে।',
     'Focused support for Bangladesh e-Passport re-issue.',
     'বাংলাদেশ ই-পাসপোর্ট রি-ইস্যুর প্রস্তুতিতে সহায়তা।',
+  ],
+  '/evaluation': [
+    'Judge evaluation results',
+    'জজ মূল্যায়নের ফলাফল',
+    'Machine-generated benchmark results, failures first.',
+    'সরাসরি তৈরি হওয়া বেঞ্চমার্ক ফলাফল, ব্যর্থতা সবার আগে।',
+  ],
+  '/architecture': [
+    'System architecture',
+    'সিস্টেম আর্কিটেকচার',
+    'What is implemented and tested today — and what remains planned.',
+    'আজ কী বাস্তবায়িত ও পরীক্ষিত, আর কী পরিকল্পিত তা দেখুন।',
+  ],
+  '/security': [
+    'Security & responsible AI',
+    'নিরাপত্তা ও দায়িত্বশীল AI',
+    'Which controls exist, which do not, and what the boundaries are.',
+    'কোন নিয়ন্ত্রণ আছে, কোনটি নেই এবং সীমাগুলো কী।',
   ],
 };
 
@@ -558,6 +582,20 @@ export default function CivicApp() {
             </Link>
           ))}
         </nav>
+        <div className="nav-label resources-label">{t('JUDGE EVIDENCE PORTAL', 'জজ এভিডেন্স পোর্টাল')}</div>
+        <nav>
+          {judgeNav.map(([path, en, bn, Icon]) => (
+            <Link
+              href={path}
+              key={path}
+              className={'nav-item ' + (route === path ? 'active' : '')}
+              onClick={(e) => { e.preventDefault(); go(path); }}
+            >
+              <Icon size={18} />
+              <span>{t(en, bn)}</span>
+            </Link>
+          ))}
+        </nav>
         <div className="sidebar-bottom">
           <div className="privacy-note">
             <LockKeyhole size={18} />
@@ -744,6 +782,7 @@ export default function CivicApp() {
                   </div>
                 </div>
               </section>
+              <JudgeStrip />
               <div className="stats">
                 <Stat
                   icon={Files}
@@ -1863,6 +1902,20 @@ export default function CivicApp() {
                         <ArrowUpRight size={14} />
                       </a>
                     </div>
+                    <div className="button-row">
+                      <Link className="text-button" href="/evaluation">
+                        Judge evaluation results
+                        <ArrowUpRight size={14} />
+                      </Link>
+                      <Link className="text-button" href="/architecture">
+                        System architecture
+                        <ArrowUpRight size={14} />
+                      </Link>
+                      <Link className="text-button" href="/security">
+                        Security &amp; responsible AI
+                        <ArrowUpRight size={14} />
+                      </Link>
+                    </div>
                   </section>
                   <section className="panel doc-section" id="architecture">
                     <Badge tone="green">Implemented</Badge>
@@ -2128,6 +2181,9 @@ export default function CivicApp() {
               </div>
             </>
           )}
+          {route === '/evaluation' && <EvaluationPortal />}
+          {route === '/architecture' && <ArchitecturePortal />}
+          {route === '/security' && <SecurityPortal />}
           {route === '/settings' && (
             <div className="settings-grid">
               <section className="panel">
