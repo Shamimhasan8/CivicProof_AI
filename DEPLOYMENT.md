@@ -11,7 +11,7 @@ Canonical production deployment: https://civic-ten-nu.vercel.app/. The GitHub re
 - Node.js: 22.x
 - Root directory: repository root
 
-`vercel.json` declares the framework, build command and output directory. The Node major is pinned in package.json and the lockfile. The catch-all app page restores the dashboard and all citizen routes omitted from the GitHub upload. PDF.js external loading is marked for both the Next.js and Vite bundlers.
+`vercel.json` declares the framework, build command and output directory. The build command runs the deterministic test suite (`node tests/evaluate.mjs`) before `next build`, so the served evaluation report is always generated from the exact deploying tree, recording its commit — and a failing test blocks the deployment instead of shipping. The Node major is pinned in package.json and the lockfile. The catch-all app page restores the dashboard and all citizen routes omitted from the GitHub upload. PDF.js external loading is marked for both the Next.js and Vite bundlers.
 
 The production build, all 14 routes (11 citizen views + the 3-page Judge Evidence Portal), genuine 404 responses for unknown routes, the static artifacts and the real API handler passed locally on 10 December 2026 through `npm run test:production`. Remote Vercel deployment must be verified after these changes reach main; local success is not a claim that the remote deployment has completed.
 

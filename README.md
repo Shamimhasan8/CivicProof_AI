@@ -11,7 +11,7 @@ Use Node 22.x. Install the locked dependencies with `npm ci`, then `npm run dev`
 - `npm test` — 60 synthetic benchmark cases plus safety/provenance regressions; creates `public/reports/evaluation.json`.
 - `npm run typecheck` — TypeScript validation.
 - `npm run test:production` — verify the built Next.js server, all 14 routes (11 citizen views + the 3-page Judge Evidence Portal), genuine 404s for unknown routes, static artifacts, and the request-checker API. Run after `npm run build`.
-- `npm run build` — native Next.js production build for Vercel.
+- `npm run build` — runs the deterministic test suite, then the native Next.js production build for Vercel; the served evaluation report is always generated from the exact deploying tree, and a failing test blocks the build.
 
 ## Working features
 
