@@ -13,6 +13,7 @@ import * as semanticSuite from './suites/semantic.mjs';
 import * as hybridSuite from './suites/hybrid.mjs';
 import * as compoundSuite from './suites/compound.mjs';
 import * as aiSuite from './suites/ai.mjs';
+import * as lettersSuite from './suites/letters.mjs';
 const git={commit:'',dirty:false};
 try{git.commit=execSync('git rev-parse --short=7 HEAD',{stdio:['ignore','pipe','ignore']}).toString().trim()}catch{}
 // Only source directories count as "dirty": build environments legitimately
@@ -38,6 +39,7 @@ await semanticSuite.run(add);
 hybridSuite.run(add);
 compoundSuite.run(add);
 await aiSuite.run(add);
+lettersSuite.run(add);
 const evidence=evidenceIndex();
 const elapsed=performance.now()-start;
 const report={runDate:new Date().toISOString(),gitCommit:git.commit,gitDirty:git.dirty,generatedBy:'node tests/evaluate.mjs',total:cases.length,passed:cases.filter(r=>r.passed).length,failed:cases.filter(r=>!r.passed).length,metrics:{mismatchPrecision:tp/(tp+fp),mismatchRecall:tp/(tp+fn),comparisonAccuracy:cases.filter(r=>r.group==='document consistency'&&r.passed).length/20,conditionalAccuracy:cases.filter(r=>r.group==='conditional requirement'&&r.passed).length/15,abstentionRate:abstained/15,fieldExtractionAccuracy:cases.filter(r=>r.group==='noisy text extraction'&&r.passed).length/10,baselineExactStringAccuracy:baselineCorrect/20},timing:{suiteMilliseconds:+elapsed.toFixed(3),note:'Single local Node run; not production or OCR latency.'},unmeasured:['Raw-image OCR accuracy','Independent retrieval and citation correctness','LLM token usage and cost','Real citizen case generalization'],labelProvenance:'Developer-authored expectations; not independent expert review',cases};
