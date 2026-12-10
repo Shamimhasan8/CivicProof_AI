@@ -144,6 +144,71 @@ const judgeNav: readonly NavEntry[] = [
   ['/architecture', 'System architecture', 'সিস্টেম আর্কিটেকচার', Layers],
   ['/security', 'Security & responsible AI', 'নিরাপত্তা ও দায়িত্বশীল AI', Shield],
 ] as const;
+
+/**
+ * Guided demonstration: a complete, clearly synthetic scenario (NID "Amina
+ * Rahman" vs passport "Amina Rahaman", DOB 1998-04-12, information changing)
+ * walked through in seven labelled steps. Steps describe the flow; nothing is
+ * ever auto-confirmed or auto-completed for the judge.
+ */
+const DEMO_STEPS = [
+  {
+    step: 1,
+    route: '/document-check',
+    title: 'Document intelligence',
+    titleBn: 'ডকুমেন্ট ইন্টেলিজেন্স',
+    hint: 'Two synthetic documents are preloaded as typed samples — not live OCR. Inspect the extracted text panel below each field, or run live OCR on the watermarked sample image.',
+    hintBn: 'দুটি কাল্পনিক কাগজ টাইপ করা নমুনা হিসেবে লোড হয়েছে — লাইভ OCR নয়। প্রতিটি তথ্যের নিচে পড়া লেখাটি দেখুন, অথবা ওয়াটারমার্কযুক্ত নমুনায় লাইভ OCR চালান।',
+  },
+  {
+    step: 2,
+    route: '/document-check',
+    title: 'Extracted field confirmation',
+    titleBn: 'তথ্য নিশ্চিতকরণ',
+    hint: 'Review both extracted fields, then press Confirm & compare. Nothing is ever confirmed automatically — the human is the final check.',
+    hintBn: 'দুটি তথ্য যাচাই করে নিশ্চিত করুন। কিছুই স্বয়ংক্রিয়ভাবে নিশ্চিত হয় না — চূড়ান্ত যাচাই মানুষের।',
+  },
+  {
+    step: 3,
+    route: '/document-check',
+    title: 'Discrepancy detection',
+    titleBn: 'অসঙ্গতি শনাক্তকরণ',
+    hint: 'The names differ by one letter: Amina Rahman vs Amina Rahaman. Open “Inspect evidence” to compare original and normalized values. The date of birth is consistent.',
+    hintBn: 'নামে এক অক্ষরের পার্থক্য: Amina Rahman বনাম Amina Rahaman। “প্রমাণের বিস্তারিত” খুলে মূল ও স্বাভাবিকীকৃত মান দেখুন। জন্মতারিখ সঙ্গতিপূর্ণ।',
+  },
+  {
+    step: 4,
+    route: '/requirements',
+    title: 'Conditional checklist',
+    titleBn: 'শর্তসাপেক্ষ তালিকা',
+    hint: '“Information is changing” is enabled for this scenario, so the correction rules (R14/R15) apply. Mark readiness yourself — statuses stay citizen-reported, never authenticated.',
+    hintBn: 'এই দৃশ্যে “তথ্য পরিবর্তন” চালু, তাই সংশোধনের নিয়ম (R14/R15) প্রযোজ্য। প্রস্তুতি নিজে চিহ্নিত করুন — সবই নাগরিকের বর্ণনা, প্রমাণিত নয়।',
+  },
+  {
+    step: 5,
+    route: '/sources',
+    title: 'Official evidence inspection',
+    titleBn: 'সরকারি উৎস পরীক্ষা',
+    hint: 'Open SRC-01 and read the original clause passages behind the checklist. Note each source’s publication date and review status — some are only search-index passages.',
+    hintBn: 'SRC-01 খুলে তালিকার পেছনের মূল বক্তব্যগুলো পড়ুন। প্রতিটি উৎসের প্রকাশকাল ও পর্যালোচনার অবস্থা লক্ষ করুন — কিছু উৎস কেবল সার্চ-ইনডেক্স বক্তব্য।',
+  },
+  {
+    step: 6,
+    route: '/requirement-checker',
+    title: 'Unsupported-request handling',
+    titleBn: 'অসমর্থিত চাহিদা মোকাবিলা',
+    hint: 'The demo preloads “A bank statement”. Run Check available guidance: no passage supports it, so the engine abstains — a collection limitation, not proof the request is invalid.',
+    hintBn: 'ডেমোতে “ব্যাংক স্ট্যাটমেন্ট” লোড করা আছে। “প্রকাশিত তথ্য যাচাই করুন” চাপুন: কোনো তথ্য নেই, তাই ইঞ্জিন বিরত থাকে — এটি সংগ্রহের সীমাবদ্ধতা, চাহিদা অবৈধ হওয়ার প্রমাণ নয়।',
+  },
+  {
+    step: 7,
+    route: '/clarification',
+    title: 'Clarification letter',
+    titleBn: 'ব্যাখ্যার চিঠি',
+    hint: 'Create the editable bilingual draft that respectfully asks which published instruction applies to the request. Nothing is sent anywhere.',
+    hintBn: 'সম্পাদনাযোগ্য দুই-ভাষার খসড়া তৈরি করুন, যা বিনয়ের সঙ্গে জিজ্ঞাসা করে কোন প্রকাশিত নির্দেশনা প্রযোজ্য। কোথাও কিছু পাঠানো হয় না।',
+  },
+];
 const pages: Record<string, [string, string, string, string]> = {
   '/dashboard': [
     'Your service, with clarity.',
@@ -282,6 +347,9 @@ export default function CivicApp() {
   const [letterLang, setLetterLang] = useState<'en' | 'bn'>('bn');
   const [evalReport, setEvalReport] = useState<EvalReport | null>(null);
   const [storageError, setStorageError] = useState(false);
+  const [demoStep, setDemoStep] = useState(0);
+  const [demoConfirmOpen, setDemoConfirmOpen] = useState(false);
+  const [textOrigin, setTextOrigin] = useState<{ nid: string; passport: string }>({ nid: '', passport: '' });
 
   /* eslint-disable react-hooks/set-state-in-effect -- One-time, mount-time
      synchronization with browser sessionStorage. Server rendering cannot read
@@ -381,6 +449,7 @@ export default function CivicApp() {
 
   const startDemo = () => {
     setTexts({ ...sampleTexts });
+    setTextOrigin({ nid: 'typed-sample', passport: 'typed-sample' });
     update({
       fields: { nid: extractFields(sampleTexts.nid), passport: extractFields(sampleTexts.passport) },
       confirmed: false,
@@ -389,6 +458,64 @@ export default function CivicApp() {
     go('/document-check');
     setToast(t('Fictional sample loaded. Review the extracted fields.', 'কাল্পনিক নমুনা প্রস্তুত। তথ্য যাচাই করুন।'));
   };
+
+  /** Full guided demonstration: never silently replaces an active session. */
+  const launchDemo = () => {
+    const activeSession =
+      state.fields.nid.name || state.fields.passport.name || state.events.length || state.letter || state.request;
+    if (activeSession) {
+      setDemoConfirmOpen(true);
+      return;
+    }
+    startGuidedDemo();
+  };
+  const startGuidedDemo = () => {
+    setDemoConfirmOpen(false);
+    setTexts({ ...sampleTexts });
+    setTextOrigin({ nid: 'typed-sample', passport: 'typed-sample' });
+    update({
+      fields: { nid: extractFields(sampleTexts.nid), passport: extractFields(sampleTexts.passport) },
+      confirmed: false,
+      context: { ...defaultContext, changes: true },
+      request: 'A bank statement',
+      letter: '',
+      sourceIds: [],
+    });
+    setDemoStep(1);
+    go('/document-check');
+    setToast(t('Guided demo started. All values are synthetic.', 'গাইডেড ডেমো শুরু। সব তথ্য কাল্পনিক।'));
+  };
+  const exitDemo = () => {
+    setDemoStep(0);
+    setDemoConfirmOpen(false);
+  };
+  const demoNext = () => {
+    const next = DEMO_STEPS[demoStep];
+    if (!next) {
+      exitDemo();
+      return;
+    }
+    setDemoStep(next.step);
+    go(next.route);
+  };
+  /** Live OCR on the existing watermarked sample image, honestly labeled. */
+  async function runSampleOcr(kind: 'nid' | 'passport') {
+    try {
+      const res = await fetch('/samples/synthetic-' + kind + '.png');
+      if (!res.ok) throw new Error('sample unavailable');
+      const blob = await res.blob();
+      const file = new File([blob], 'synthetic-' + kind + '.png', { type: blob.type || 'image/png' });
+      setTextOrigin((o) => ({ ...o, [kind]: 'ocr' }));
+      await recognize(file, kind);
+    } catch {
+      setError(
+        t(
+          'Live OCR could not run (the OCR library downloads from a CDN and needs internet). The preloaded typed sample remains available as an honest fallback.',
+          'লাইভ OCR চালানো যায়নি (OCR লাইব্রেরি ইন্টারনেট থেকে আসে)। প্রি-লোড করা টাইপ করা নমুনা সত্যতার সঙ্গে উপলব্ধ আছে।'
+        )
+      );
+    }
+  }
 
   async function recognize(file: File, kind: 'nid' | 'passport') {
     setError('');
@@ -462,6 +589,7 @@ export default function CivicApp() {
         }
       }
       const fields = extractFields(text);
+      setTextOrigin((o) => ({ ...o, [kind]: 'ocr' }));
       setTexts((s) => ({ ...s, [kind]: text }));
       setState((s) => ({ ...s, fields: { ...s.fields, [kind]: fields }, confirmed: false }));
     } catch (e) {
@@ -677,6 +805,65 @@ export default function CivicApp() {
               <ChevronDown size={14} />
             </Link>
           </div>
+          {demoStep > 0 && (
+            <section className="panel demo-banner" data-testid="guided-demo-banner">
+              <div className="demo-progress" aria-hidden="true">
+                {DEMO_STEPS.map((d) => (
+                  <span key={d.step} className={d.step < demoStep ? 'done' : d.step === demoStep ? 'current' : ''} />
+                ))}
+              </div>
+              <div>
+                <Badge tone="green">
+                  {t('GUIDED DEMO · STEP ' + demoStep + ' OF ' + DEMO_STEPS.length, 'গাইডেড ডেমো · ধাপ ' + demoStep + ' / ' + DEMO_STEPS.length)}
+                </Badge>
+                <h3>{t(DEMO_STEPS[demoStep - 1].title, DEMO_STEPS[demoStep - 1].titleBn)}</h3>
+                <p>{t(DEMO_STEPS[demoStep - 1].hint, DEMO_STEPS[demoStep - 1].hintBn)}</p>
+              </div>
+              <div className="button-row">
+                {demoStep < DEMO_STEPS.length ? (
+                  <button className="button primary small" onClick={demoNext}>
+                    {t('Next step', 'পরবর্তী ধাপ')}
+                    <ArrowRight size={14} />
+                  </button>
+                ) : (
+                  <button className="button primary small" onClick={exitDemo}>
+                    <CheckCircle2 size={14} />
+                    {t('Finish demo', 'ডেমো শেষ করুন')}
+                  </button>
+                )}
+                <button className="button secondary small" onClick={exitDemo}>
+                  {t('Exit demo', 'ডেমো বন্ধ করুন')}
+                </button>
+              </div>
+              <p className="microcopy">
+                {t(
+                  'Every value in this scenario is synthetic (Amina Rahman / Amina Rahaman, 1998-04-12). Statistics on the dashboard come from the actual loaded state; nothing is confirmed for you.',
+                  'এই দৃশ্যের সব তথ্য কাল্পনিক (Amina Rahman / Amina Rahaman, 1998-04-12)। ড্যাশবোর্ডের পরিসংখ্যান প্রকৃত লোড হওয়া অবস্থা থেকে আসে; কিছুই আপনার হয়ে নিশ্চিত করা হয় না।'
+                )}
+              </p>
+            </section>
+          )}
+          {demoConfirmOpen && (
+            <section className="panel demo-confirm">
+              <div>
+                <h3>{t('Replace the current session with the guided demo?', 'বর্তমান সেশন মুছে গাইডেড ডেমো চালু করবেন?')}</h3>
+                <p>
+                  {t(
+                    'This tab already has a working case (documents, events or a draft). Starting the guided demo replaces it with the synthetic demo scenario. Export your records first if you need them.',
+                    'এই ট্যাবে একটি চলমান কেস আছে। গাইডেড ডেমো শুরু করলে তা কাল্পনিক ডেমো দৃশ্য দিয়ে প্রতিস্থাপিত হবে। দরকার হলে আগে এক্সপোর্ট করুন।'
+                  )}
+                </p>
+              </div>
+              <div className="button-row">
+                <button className="button primary small" onClick={startGuidedDemo}>
+                  {t('Start guided demo', 'গাইডেড ডেমো শুরু করুন')}
+                </button>
+                <button className="button secondary small" onClick={() => setDemoConfirmOpen(false)}>
+                  {t('Keep my session', 'আমার সেশন রাখুন')}
+                </button>
+              </div>
+            </section>
+          )}
           {storageError && (
             <div className="notice amber">
               <AlertTriangle size={18} />
@@ -720,8 +907,8 @@ export default function CivicApp() {
                       {t('Start document check', 'কাগজপত্র যাচাই করুন')}
                       <ArrowRight size={16} />
                     </button>
-                    <button className="text-button" onClick={startDemo}>
-                      {t('Try a guided example', 'নমুনা দিয়ে দেখুন')}
+                    <button className="text-button" onClick={launchDemo}>
+                      {t('Launch guided demo', 'গাইডেড ডেমো শুরু করুন')}
                       <ArrowUpRight size={16} />
                     </button>
                   </div>
@@ -782,7 +969,7 @@ export default function CivicApp() {
                   </div>
                 </div>
               </section>
-              <JudgeStrip />
+              <JudgeStrip onLaunchDemo={launchDemo} />
               <div className="stats">
                 <Stat
                   icon={Files}
@@ -994,6 +1181,13 @@ export default function CivicApp() {
                         <Download size={12} />
                       </button>
                     </div>
+                    <div className="sample-downloads">
+                      <span>{t('Actual OCR demonstration', 'প্রকৃত OCR প্রদর্শন')}</span>
+                      <button className="button secondary small" disabled={!!busy} onClick={() => runSampleOcr(kind)}>
+                        <ScanLine size={13} />
+                        {t('Run live OCR on the watermarked sample', 'ওয়াটারমার্কযুক্ত নমুনায় লাইভ OCR চালান')}
+                      </button>
+                    </div>
                     <div className="field-editor">
                       <label>
                         {t('Name as printed', 'কাগজে লেখা নাম')}
@@ -1030,6 +1224,13 @@ export default function CivicApp() {
                           {t('Extracted text & original values', 'পড়া লেখা ও মূল তথ্য')}
                           <ChevronDown size={12} />
                         </summary>
+                        {texts[kind] && (
+                          <span className="ocr-origin">
+                            {textOrigin[kind] === 'ocr'
+                              ? t('Live OCR output from the watermarked sample image', 'ওয়াটারমার্কযুক্ত নমুনা ছবি থেকে লাইভ OCR ফলাফল')
+                              : t('Preloaded typed sample — not live OCR', 'প্রি-লোড করা টাইপ করা নমুনা — লাইভ OCR নয়')}
+                          </span>
+                        )}
                         <pre className="ocr-text">
                           {texts[kind] ||
                             t(
@@ -2099,8 +2300,8 @@ export default function CivicApp() {
                     <h2>Three judge-facing scenarios</h2>
                     <ol>
                       <li>
-                        <strong>Document discrepancy:</strong> use the guided example. Confirm “Amina Rahman” vs “Amina
-                        Rahaman”; inspect original and normalized values. Save the finding.
+                        <strong>Document discrepancy:</strong> press “Launch guided demo” on the dashboard. Confirm
+                        “Amina Rahman” vs “Amina Rahaman”; inspect original and normalized values. Save the finding.
                       </li>
                       <li>
                         <strong>Conditional requirement:</strong> set “Passport lost or stolen” in Requirements. R13

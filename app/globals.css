@@ -29,3 +29,12 @@ p{color:#65735f}.page-heading p,.hero-copy>p,.step p,.callout p{color:#6e7b63}.n
 .diagram-scroll{overflow-x:auto;border:1px solid #e6eddb;border-radius:10px;background:#fcfef8;padding:8px;margin:12px 0}
 .diagram-scroll svg{display:block;min-width:760px;width:100%;height:auto}
 .chevron-hint{margin-left:6px;color:#8c978e;font-size:9px}
+.demo-banner{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:1px solid #cfe0c0;background:linear-gradient(120deg,#eef5e4,#fbfdf8);border-radius:12px;padding:16px 20px;margin-bottom:4px}
+.demo-banner h3{margin:4px 0 5px;font-size:15px}
+.demo-banner p{font-size:11px;max-width:620px;line-height:1.7}
+.demo-banner .microcopy{width:100%;font-size:9px}
+.demo-progress{display:flex;gap:5px;width:100%}
+.demo-progress span{height:4px;flex:1;border-radius:3px;background:#dde7d0}
+.demo-progress span.done{background:#64854d}.demo-progress span.current{background:#2f6b4f}
+.demo-confirm{border-color:#a96a26;background:#fdf6ee}
+.ocr-origin{display:block;font-size:9px;color:#8c978e;margin:6px 0 8px}
