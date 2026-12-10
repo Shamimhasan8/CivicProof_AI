@@ -50,7 +50,8 @@ export async function run(add) {
 
   // Measured semantic-only metrics (pinned; re-measure consciously on change).
   add('SEM-04', 'semantic retrieval metrics', '20/20 · 0.904', `${m.dev.hit}/20 · ${m.dev.mrr}`, 'dev split, semantic-only (fallback provider)');
-  add('SEM-05', 'semantic retrieval metrics', '19/20 · 0.912', `${m.test.hit}/20 · ${m.test.mrr}`, 'test split, semantic-only (fallback provider)');
+  add('SEM-05', 'semantic retrieval metrics', '20/20 · 0.963', `${m.test.hit}/20 · ${m.test.mrr}`,
+    'test split, semantic-only (fallback provider; improved by the grievance alias added for intent detection, not test tuning)');
 
   // Semantic-only already improves on the V1 keyword baseline where it matters.
   const v1TestHits = test.filter((c) => {

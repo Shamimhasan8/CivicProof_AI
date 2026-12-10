@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { searchRequirements, evidenceIndex, rules, sources } from '../lib/civic/engine.mjs';
 import { buildBM25Index, bm25Search } from '../lib/civic/retrieval/bm25.mjs';
 import { buildSemanticIndex, semanticSearch } from '../lib/civic/retrieval/semantic.mjs';
+import { buildHybridIndex, hybridRetrieve } from '../lib/civic/retrieval/hybrid.mjs';
 
 const dev = JSON.parse(readFileSync(new URL('../tests/fixtures/retrieval-dev.json', import.meta.url)));
 const test = JSON.parse(readFileSync(new URL('../tests/fixtures/retrieval-test.json', import.meta.url)));
@@ -47,13 +48,29 @@ function metrics(runner, data, index) {
   };
 }
 
+function hyb(caseItem, index) {
+  const retrieved = hybridRetrieve(index, caseItem.query, { topK: 5 }).results.map((s) => s.chunk);
+  const goldEvidence = new Set(caseItem.goldEvidence);
+  const covers = (chunk) => goldEvidence.has(chunk.evidenceId) || chunk.ruleIds.some((rid) => caseItem.goldRules.includes(rid));
+  const hitIdx = retrieved.findIndex(covers);
+  return { hit: hitIdx >= 0, rr: hitIdx >= 0 ? 1 / (hitIdx + 1) : 0, retrieved: retrieved.map((c) => c.evidenceId) };
+}
+
 const baseIndex = buildBM25Index(chunks, rules, sources);
 const semIndex = buildSemanticIndex(chunks, rules, sources);
-console.log('=== V1 vs V2 (k1=1.2, b=0.75) vs V2.5 (semantic fallback) ===');
-const v1Dev = metrics(v1, dev); const v2Dev = metrics(v2, dev, baseIndex); const semDev = metrics(sem, dev, semIndex);
-const v1Test = metrics(v1, test); const v2Test = metrics(v2, test, baseIndex); const semTest = metrics(sem, test, semIndex);
-console.log('dev :', JSON.stringify({ v1: v1Dev, v2: v2Dev, semantic: semDev }));
-console.log('test:', JSON.stringify({ v1: v1Test, v2: v2Test, semantic: semTest }));
+const hybIndex = buildHybridIndex(chunks, rules, sources);
+console.log('=== V1 vs V2 vs V2.5 vs V3(hybrid) ===');
+const v1Dev = metrics(v1, dev); const v2Dev = metrics(v2, dev, baseIndex); const semDev = metrics(sem, dev, semIndex); const hybDev = metrics(hyb, dev, hybIndex);
+const v1Test = metrics(v1, test); const v2Test = metrics(v2, test, baseIndex); const semTest = metrics(sem, test, semIndex); const hybTest = metrics(hyb, test, hybIndex);
+console.log('dev :', JSON.stringify({ v1: v1Dev, v2: v2Dev, semantic: semDev, hybrid: hybDev }));
+console.log('test:', JSON.stringify({ v1: v1Test, v2: v2Test, semantic: semTest, hybrid: hybTest }));
+const hybMmr = (c) => {
+  const r = hybridRetrieve(hybIndex, c.query, { topK: 5, mmr: true }).results;
+  const i = r.findIndex((s) => c.goldEvidence.includes(s.evidenceId) || s.chunk.ruleIds.some((x) => c.goldRules.includes(x)));
+  return { hit: i >= 0, rr: i >= 0 ? 1 / (i + 1) : 0 };
+};
+const hybMmrTest = metrics(hybMmr, test);
+console.log('hybrid+MMR test:', JSON.stringify(hybMmrTest));
 console.log('\nsemantic provider:', semIndex.provider.id, 'dims', semIndex.provider.dimensions);
 
 console.log('\n=== k1/b sweep (DEV ONLY) ===');
