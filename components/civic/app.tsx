@@ -83,6 +83,7 @@ import { assessImageQuality, luminanceGrid } from '@/lib/civic/documents/quality
 import { maskNid, maskPassport } from '@/lib/civic/documents/mask.mjs';
 import { recognizeImage, terminateOcr } from '@/lib/civic/documents/ocr.mjs';
 import { compareDocuments } from '@/lib/civic/documents/compare.mjs';
+import ReviewRequest from '@/components/civic/review-request';
 import { JudgeStrip, EvaluationPortal, ArchitecturePortal, SecurityPortal } from '@/components/civic/judge-portal';
 
 type Context = Partial<typeof defaultContext>;
@@ -1522,6 +1523,33 @@ export default function CivicApp() {
                     )}
                   </p>
                 </section>
+              )}
+              {state.confirmed && docMeta.nid && docMeta.passport && ['DISCREPANCY', 'NEEDS_REVIEW', 'MISSING'].includes(
+                compareDocuments(
+                  {
+                    fields: {
+                      name: { value: state.fields.nid.name, confirmed: true, candidates: [] },
+                      dob: { value: state.fields.nid.dob, confirmed: true, candidates: [] },
+                    },
+                    confirmed: true,
+                  },
+                  {
+                    fields: {
+                      name: { value: state.fields.passport.name, confirmed: true, candidates: [] },
+                      dob: { value: state.fields.passport.dob, confirmed: true, candidates: [] },
+                    },
+                    confirmed: true,
+                  }
+                ).summary
+              ) && (
+                <ReviewRequest
+                  findings={[
+                    { type: 'NAME_COMPARISON', status: state.fields.nid.name && state.fields.passport.name && state.fields.nid.name !== state.fields.passport.name ? 'DISCREPANCY' : 'CONSISTENT', confirmed: true },
+                    { type: 'DOB_COMPARISON', status: state.fields.nid.dob && state.fields.passport.dob ? (state.fields.nid.dob === state.fields.passport.dob ? 'CONSISTENT' : 'DISCREPANCY') : 'MISSING', confirmed: true },
+                  ]}
+                  evidenceIds={(assistantResult?.evidence || []).map((e) => e.evidenceId).slice(0, 5)}
+                  lang={lang}
+                />
               )}
               <section className="panel confirmation">
                 <div>

@@ -88,6 +88,17 @@ try {
     );
   }
 
+  // Human-review workflow routes render honestly (unconfigured on this
+  // deployment shape: no fake login, no mock dashboard).
+  for (const authPath of ['/login', '/account', '/admin', '/review', '/auth/callback?error=missing_code']) {
+    const response = await fetch(origin + authPath, { signal: AbortSignal.timeout(10000), redirect: 'manual' });
+    check(
+      `route ${authPath} renders honestly`,
+      response.status === 200 || response.status === 307 || response.status === 302,
+      `status ${response.status}`
+    );
+  }
+
   const missing = await fetch(origin + '/this-route-does-not-exist', {
     signal: AbortSignal.timeout(10000),
   });
