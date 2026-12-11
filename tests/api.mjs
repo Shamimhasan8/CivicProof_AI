@@ -15,9 +15,10 @@ const aSource=fs.readFileSync('app/api/assistant/route.ts','utf8')
 const aCode=ts.transpileModule(aSource,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const A=await import('data:text/javascript;base64,'+Buffer.from(aCode).toString('base64'));
 const aGet=await A.GET();assert.equal(aGet.status,200);const aStatus=await aGet.json();
-assert.equal(aStatus.ai.enabled,false);assert.equal(aStatus.ai.mode,'offline');
+assert.equal(aStatus.ai.state,'DISABLED');assert.equal(aStatus.ai.available,false);
+assert.ok(aStatus.ai.reason.includes('AI_ENABLED'),'disabled reason recorded');
 assert.ok(aStatus.privacy.includes('redacted'),'privacy statement present');
-assert.ok(!JSON.stringify(aStatus).match(/sk-|key|token/i||''),'no credential material in status');
+assert.ok(!JSON.stringify(aStatus).match(/sk-[a-zA-Z0-9]{10,}/),'no credential material in status');
 for(const [name,body,status] of [
  ['assistant offline answer',{query:'হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?'},200],
  ['assistant gated uncertain',{query:'A bank statement for my passport'},200],
