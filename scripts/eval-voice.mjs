@@ -128,7 +128,7 @@ async function main() {
         failures.push({ id, lang, error: String(err?.message || err).slice(0, 100) });
         results[lang].push({ id, phrase, transcript: null, error: String(err?.message || err).slice(0, 80) });
       }
-      await sleep(400); // be gentle with the free sandbox provider
+      await sleep(10000); // the free sandbox provider hard-throttles bursts; pace each utterance
     }
   }
 
