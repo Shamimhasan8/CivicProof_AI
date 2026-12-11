@@ -22,12 +22,16 @@
     "test:safety": "node tests/evaluate.mjs",
     "test:privacy": "node scripts/eval-privacy.mjs",
     "eval:privacy": "node scripts/eval-privacy.mjs",
-    "test:ai:live": "node tests/live.mjs"
+    "test:ai:live": "node tests/live.mjs",
+    "test:rls": "python3 -m pytest supabase/tests/test_rls.py -q",
+    "test:supabase": "python3 -m pytest supabase/tests/test_rls.py -q"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@hookform/resolvers": "^5.7.1",
     "@shadcn/react": "^0.3.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "^1.1.1",
