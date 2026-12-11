@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T12:15:57.377Z",
+  "generatedAt": "2026-12-11T12:46:16.293Z",
   "stats": {
     "registered": 12,
     "directlyRetrieved": 3,
@@ -55,12 +55,12 @@
     ]
   },
   "embeddingManifest": {
-    "provider": "local-hashed-ngram-v1",
-    "providerKind": "fallback",
-    "providerLabel": "Deterministic hashed word + character-trigram vectors (lexical-semantic fallback; NOT neural multilingual embeddings)",
+    "modelIdentifier": "local-hashed-ngram-v1",
+    "embedderKind": "fallback",
+    "embedderLabel": "Deterministic hashed word + character-trigram vectors (lexical-semantic fallback; NOT neural multilingual embeddings)",
     "modelRevision": "v1",
     "dimensions": 1024,
-    "corpusHash": "EV-D01b7ce4527b737b71b911e9c3d4388eca0d1290fdc73f6862cdd089422e193f7b0|EV-D029683d90b1c13845d230d0f4cee772c8c1a82a8341b05c95933ffc49874d58993|EV-D03624499fe03ea4c17e823463f7c14f419047bce2c7acf5667879e825f8a44e4ef|EV-D047c934c03f1269b09fce62d0a05409d3a11ef283e7637dadd9031599b1afcf0f0|EV-D056509eb5c4efa051246632fd5f88cd8bc6624aaa875cb50a8f787a75699524271|EV-D06dc5afd271140eced7a46398fb795bec053da3b542238371eda00e6c8ec7029ac|EV-D07bb59ecc51bd250e81a5eb97e4c646705b8709bdc52f0a19fe9f1173ee2aa75e9|EV-D08c0949b8f27728f87b1ea422da6c4b01fe4dd8fdc70debf2cee114b50ab55440c|EV-D096a53f26186aca9ad71d3345afd22b986bd40b692e7d23608f9362fa5c450c949|EV-D10b62287935204793cb9954f7cbaf4075407fc5dc4acd09f9aae4f24ed2a51800b|EV-D11937d7f75a9f64e52f3d7e37c5e2a5a1eb77d73cf5b2f0800a2ef1ba37e8eda91|EV-G01df83e971ba5a4cabd3b833f0802b72fffeb1d64c025438fc606fd8ffdc006837|EV-I010b52a99ac07bcc9dd42ba8022c9815f3358f41c3d06cd8f8d87d311026476b5a|EV-I02d8a656f5b7efcb14dc42c228bfbee8398bd549a6fd60a38634dd99279670411c|EV-I03f79fa0b75309d23fe92a352dfdf7293399fcce5bf08a7e3b6f65b234f61a6797|EV-I04dea377af0f626314b08bfe4656168056625cabcdd3bd7343dfa87e266b0c28d6|EV-I05a08103b9c30529a1918aa8350c4c654a6360ddfefab41321492a002e69286601|EV-I066f9b7b80e84a5c889fb4bd7c398c785fcd5cbd6bc6dce00dede06fc67df3001c|EV-I0791e8454a399ae6538525b3cb21d9fecf5b2f7d45d025cab8ff230fb7ed605ec3|EV-I0877c556d92119df9726b5c60a870a571f98dd251ddff5b80a810220fd407a7bf1|EV-I095577088a6b617c54dce0d14df3fcd22df0f1103178a020a99cf646b00442977c|EV-I10f5ceb543220dca0bcc7dc4a8f6bd5e62bfa43f72f63ea98579e8d6bd06803b7b|EV-I110a86a9ce3b0695c60be07e6ce816e644a90a302cb159db3a10adbeb3962468cc|EV-I12484aafc044d40af83ac652433063ffe8ac7e01432cf79416953285e28e35793c|EV-I13f8314862ae048b8cfbc1f84b1d54a6c4cf79502a3ab7b7254251f5a50690de3c|EV-I15fe1e1a9e5db3f2b89799eb3b3cad741985ae79c08c5c7755b8c6ee66df8be5c7|EV-I1662a961debfcac3340d945c0beae750f5a70c19d359e46c8eb9c94d7552181f5b|EV-P01a540077e14a0ad99fa4346834dd0ee18d9f188b6c80c0c4ade1bead61b6c7bc1",
+    "corpusHash": "028fccec20bd2367a75fadb00f862b40deb790ee0bdcbf19b5056e517d94817e",
     "chunkCount": 28,
     "chunkIds": [
       "EV-D01",
@@ -92,9 +92,10 @@
       "EV-I16",
       "EV-P01"
     ],
-    "normalization": "NFKC + Bengali numeral folding + zero-width removal + controlled Banglish alias expansion (query side only)",
-    "similarity": "cosine",
-    "generatedAt": "2026-12-10T12:15:57.377Z"
+    "vectorNormalization": "L2 (unit length); cosine similarity",
+    "preprocessingVersion": "NFKC + Bengali numeral folding + zero-width removal + alias dictionary v0.1 (query side only)",
+    "generatedAt": "2026-12-11T12:46:16.293Z",
+    "similarity": "cosine"
   },
   "evidence": [
     {

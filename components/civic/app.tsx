@@ -886,10 +886,10 @@ export default function CivicApp() {
             <strong>{t('Citizen workspace', 'নাগরিকের কর্মপরিসর')}</strong>
             <small>{t('Synthetic demonstration', 'কাল্পনিক তথ্যের ডেমো')}</small>
           </div>
-          <ChevronDown size={14} />
         </div>
+        <div className="nav-scroll">
         <div className="nav-label">{t('YOUR WORKSPACE', 'আপনার কাজ')}</div>
-        <nav>
+        <nav aria-label={t('Workspace navigation', 'কর্মপরিসর নেভিগেশন')}>
           {nav.map(([path, en, bn, Icon]) => (
             <Link
               href={path}
@@ -904,7 +904,7 @@ export default function CivicApp() {
           ))}
         </nav>
         <div className="nav-label resources-label">{t('RESOURCES', 'তথ্য ও সহায়তা')}</div>
-        <nav>
+        <nav aria-label={t('Resources and support', 'তথ্য ও সহায়তা')}>
           {secondary.map(([path, en, bn, Icon]) => (
             <Link
               href={path}
@@ -918,7 +918,7 @@ export default function CivicApp() {
           ))}
         </nav>
         <div className="nav-label resources-label">{t('JUDGE EVIDENCE PORTAL', 'জজ এভিডেন্স পোর্টাল')}</div>
-        <nav>
+        <nav aria-label={t('Judge evidence portal', 'জজ এভিডেন্স পোর্টাল')}>
           {judgeNav.map(([path, en, bn, Icon]) => (
             <Link
               href={path}
@@ -931,6 +931,7 @@ export default function CivicApp() {
             </Link>
           ))}
         </nav>
+        </div>
         <div className="sidebar-bottom">
           <div className="privacy-note">
             <LockKeyhole size={18} />
@@ -966,7 +967,9 @@ export default function CivicApp() {
             >
               <Menu size={21} />
             </button>
-            <span>{t('Workspace', 'কর্মপরিসর')}</span>
+            <Link href="/dashboard" onClick={(e) => { e.preventDefault(); go('/dashboard'); }}>
+              {t('Workspace', 'কর্মপরিসর')}
+            </Link>
             <ChevronRight size={14} />
             <strong>{route === '/dashboard' ? t('Overview', 'ওভারভিউ') : t(page[0], page[1])}</strong>
           </div>
@@ -1009,7 +1012,6 @@ export default function CivicApp() {
                 <small>{t('CURRENT SERVICE', 'বর্তমান সেবা')}</small>
                 <strong>{t('e-Passport re-issue', 'ই-পাসপোর্ট রি-ইস্যু')}</strong>
               </div>
-              <ChevronDown size={14} />
             </Link>
           </div>
           {demoStep > 0 && (

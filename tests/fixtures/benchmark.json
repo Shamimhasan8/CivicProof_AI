@@ -975,7 +975,7 @@
     "id": "SEM-01",
     "group": "semantic manifest",
     "expected": true,
-    "source": "manifest records provider, kind, dims, corpus hash, chunk ids, normalization, similarity"
+    "source": "manifest records model identifier, kind, dims, SHA-256 corpus fingerprint, chunk ids, normalization, preprocessing version"
   },
   {
     "id": "SEM-02",
@@ -1051,9 +1051,21 @@
   },
   {
     "id": "SEM-14",
-    "group": "semantic determinism",
+    "group": "embedding contract",
     "expected": true,
-    "source": "missing neural credentials refuse loudly instead of mixing incompatible vectors"
+    "source": "a neural embedder returning wrong dimensions is refused at build time"
+  },
+  {
+    "id": "SEM-15",
+    "group": "embedding contract",
+    "expected": true,
+    "source": "an embedder returning the wrong vector count is refused"
+  },
+  {
+    "id": "SEM-16",
+    "group": "embedding contract",
+    "expected": true,
+    "source": "queries go through the SAME embedder that built the documents (29 embeddings: documents + query)"
   },
   {
     "id": "HYB-01",
@@ -1266,6 +1278,48 @@
     "source": "compound path redacts personal data before retrieval"
   },
   {
+    "id": "CQA-01",
+    "group": "assistant compound evaluation",
+    "expected": "compound",
+    "source": "compound question takes the deterministic per-subquestion path (no model call)"
+  },
+  {
+    "id": "CQA-02",
+    "group": "assistant compound evaluation",
+    "expected": true,
+    "source": "lost passport, name discrepancy, and bank-statement demand are each evaluated separately"
+  },
+  {
+    "id": "CQA-03",
+    "group": "assistant compound evaluation",
+    "expected": true,
+    "source": "the bank-statement demand and the unconfirmed correction explicitly abstain"
+  },
+  {
+    "id": "CQA-04",
+    "group": "assistant compound evaluation",
+    "expected": true,
+    "source": "the lost-passport sub-question carries its GD evidence"
+  },
+  {
+    "id": "CQA-05",
+    "group": "assistant compound evaluation",
+    "expected": "NEEDS_REVIEW",
+    "source": "a supported sub-question does not make the whole answer supported (worst-part status)"
+  },
+  {
+    "id": "CQA-06",
+    "group": "assistant compound evaluation",
+    "expected": true,
+    "source": "abstention language is scoped to CivicProof’s collection, never absolute (checked in both languages)"
+  },
+  {
+    "id": "CQA-07",
+    "group": "assistant compound evaluation",
+    "expected": true,
+    "source": "single-intent queries still use the normal (model-capable) path"
+  },
+  {
     "id": "AI-01",
     "group": "ai assistant modes",
     "expected": "offline",
@@ -1323,13 +1377,13 @@
     "id": "AI-10",
     "group": "ai claim validation",
     "expected": true,
-    "source": "fabricated citations are detected and excluded"
+    "source": "fabricated citations are detected and excluded (context now includes lost:true so the valid claim validates fully)"
   },
   {
     "id": "AI-11",
     "group": "ai claim validation",
     "expected": true,
-    "source": "a claim with no lexical grounding in the cited passage is flagged"
+    "source": "a claim with no lexical grounding in the cited passage is rejected (text stripped)"
   },
   {
     "id": "AI-12",
@@ -1359,7 +1413,7 @@
     "id": "AI-16",
     "group": "ai privacy",
     "expected": true,
-    "source": "identifiers and dates never reach the provider prompt"
+    "source": "phones and dates never reach the provider prompt"
   },
   {
     "id": "AI-17",
@@ -1394,28 +1448,16 @@
     "source": "daily budget blocks after exhaustion"
   },
   {
-    "id": "AI-22",
-    "group": "ai live smoke",
+    "id": "AI-21a",
+    "group": "ai rate limits",
     "expected": true,
-    "source": "real provider inference runs when available, labeled offline otherwise (no mock is ever used)"
+    "source": "no shared store is configured in this environment — per-instance windows are honestly labeled"
   },
   {
-    "id": "AI-23",
-    "group": "ai live smoke",
+    "id": "AI-21b",
+    "group": "ai rate limits",
     "expected": true,
-    "source": "LIVE inference: provider=zai model=glm-4-plus"
-  },
-  {
-    "id": "AI-24",
-    "group": "ai live smoke",
-    "expected": true,
-    "source": "live claims cite only evidence actually retrieved"
-  },
-  {
-    "id": "AI-25",
-    "group": "ai live smoke",
-    "expected": true,
-    "source": "deterministic engine status ships alongside the live answer"
+    "source": "LLM calls are counted individually (retries included) and budgets are separated per call kind"
   },
   {
     "id": "LTR-en-01",
@@ -1482,5 +1524,593 @@
     "group": "clarification letters",
     "expected": true,
     "source": "no sources attached → honest fallback, no fabricated citations"
+  },
+  {
+    "id": "ADV-01",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "zero-claim response with free-form answer text: model prose never ships; deterministic composition + ABSTAIN"
+  },
+  {
+    "id": "ADV-02",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "valid + fabricated claims: fabricated text absent from the full serialized response"
+  },
+  {
+    "id": "ADV-03",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "mixed valid/fabricated citation IDs in one claim: claim rejected, its text stripped"
+  },
+  {
+    "id": "ADV-04",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "low-confidence model contradiction: deterministic authority is unconditional"
+  },
+  {
+    "id": "ADV-05",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "unconfirmed condition: claim downgraded to conditional framing + NEEDS_REVIEW"
+  },
+  {
+    "id": "ADV-06",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "unsupported legal advice rejected, text absent from the serialized response"
+  },
+  {
+    "id": "ADV-07",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "injection and approval language never ships; no approval is ever granted"
+  },
+  {
+    "id": "ADV-08",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "malicious clarification questions (PII solicitation, URLs, instructions) all dropped"
+  },
+  {
+    "id": "ADV-09",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "raw identifiers echoed by the model are defensively scrubbed from the final response"
+  },
+  {
+    "id": "ADV-10",
+    "group": "adversarial safety",
+    "expected": "review-status",
+    "source": "conflicting evidence never supports a claim"
+  },
+  {
+    "id": "ADV-11",
+    "group": "adversarial safety",
+    "expected": "scope-mismatch",
+    "source": "cited evidence outside the question’s service scope is rejected"
+  },
+  {
+    "id": "ADV-12",
+    "group": "adversarial safety",
+    "expected": true,
+    "source": "final serialized response: rejected text absent, no raw identifiers, deterministic finding status"
+  },
+  {
+    "id": "DOC-VAL-01",
+    "group": "file validation",
+    "expected": "png",
+    "source": "PNG magic bytes recognized"
+  },
+  {
+    "id": "DOC-VAL-01b",
+    "group": "file validation",
+    "expected": "jpeg",
+    "source": "JPEG magic bytes recognized"
+  },
+  {
+    "id": "DOC-VAL-02",
+    "group": "file validation",
+    "expected": "pdf",
+    "source": "PDF magic bytes recognized"
+  },
+  {
+    "id": "DOC-VAL-03",
+    "group": "file validation",
+    "expected": "unknown",
+    "source": "unknown content flagged"
+  },
+  {
+    "id": "DOC-VAL-04",
+    "group": "file validation",
+    "expected": true,
+    "source": "valid PNG accepted"
+  },
+  {
+    "id": "DOC-VAL-05",
+    "group": "file validation",
+    "expected": true,
+    "source": "signature mismatch rejected (PNG renamed to JPEG)"
+  },
+  {
+    "id": "DOC-VAL-06",
+    "group": "file validation",
+    "expected": true,
+    "source": "PDF renamed to .txt rejected"
+  },
+  {
+    "id": "DOC-VAL-07",
+    "group": "file validation",
+    "expected": true,
+    "source": "oversized file rejected"
+  },
+  {
+    "id": "DOC-VAL-08",
+    "group": "file validation",
+    "expected": true,
+    "source": "degenerate tiny image rejected"
+  },
+  {
+    "id": "DOC-VAL-09",
+    "group": "file validation",
+    "expected": true,
+    "source": "canvas-busting dimensions rejected"
+  },
+  {
+    "id": "DOC-VAL-10",
+    "group": "file validation",
+    "expected": true,
+    "source": "PDF page bound enforced"
+  },
+  {
+    "id": "DOC-VAL-11",
+    "group": "file validation",
+    "expected": true,
+    "source": "extracted character bound enforced"
+  },
+  {
+    "id": "DOC-CLS-01",
+    "group": "classification",
+    "expected": "NID",
+    "source": "Bengali NID heading + NID vocabulary"
+  },
+  {
+    "id": "DOC-CLS-02",
+    "group": "classification",
+    "expected": "PASSPORT",
+    "source": "passport vocabulary + MRZ"
+  },
+  {
+    "id": "DOC-CLS-03",
+    "group": "classification",
+    "expected": "UNKNOWN",
+    "source": "unrelated text → unknown, no guess"
+  },
+  {
+    "id": "DOC-CLS-04",
+    "group": "classification",
+    "expected": "OTHER",
+    "source": "generic labeled document → other"
+  },
+  {
+    "id": "DOC-CLS-05",
+    "group": "classification",
+    "expected": true,
+    "source": "upload-slot mismatch reported (passport in NID slot)"
+  },
+  {
+    "id": "DOC-CLS-06",
+    "group": "classification",
+    "expected": true,
+    "source": "matching slot has no warning"
+  },
+  {
+    "id": "DOC-CLS-07",
+    "group": "classification",
+    "expected": true,
+    "source": "classification never claims authenticity or fraud detection"
+  },
+  {
+    "id": "DOC-EXT-01",
+    "group": "structured extraction",
+    "expected": "আমিনা রহমান",
+    "source": "Bengali name label (নামঃ) parsed"
+  },
+  {
+    "id": "DOC-EXT-02",
+    "group": "structured extraction",
+    "expected": "1998-04-12",
+    "source": "Bengali numerals normalized to ASCII"
+  },
+  {
+    "id": "DOC-EXT-03",
+    "group": "structured extraction",
+    "expected": "1998745612345",
+    "source": "NID number label parsed"
+  },
+  {
+    "id": "DOC-EXT-04",
+    "group": "structured extraction",
+    "expected": true,
+    "source": "output conforms to the Zod schema"
+  },
+  {
+    "id": "DOC-EXT-05",
+    "group": "structured extraction",
+    "expected": true,
+    "source": "word-level confidence associated (mean of matched words, null if unavailable)"
+  },
+  {
+    "id": "DOC-EXT-06",
+    "group": "structured extraction",
+    "expected": true,
+    "source": "no matching words → confidence null (never fabricated)"
+  },
+  {
+    "id": "DOC-EXT-07",
+    "group": "structured extraction",
+    "expected": true,
+    "source": "duplicate candidates kept visible, first used, warning recorded"
+  },
+  {
+    "id": "DOC-EXT-08",
+    "group": "structured extraction",
+    "expected": true,
+    "source": "missing values stay null — never invented"
+  },
+  {
+    "id": "DOC-EXT-09",
+    "group": "structured extraction",
+    "expected": true,
+    "source": "explicit bilingual name labels parsed separately"
+  },
+  {
+    "id": "DOC-CMP-01",
+    "group": "cross-document comparison",
+    "expected": "CONSISTENT",
+    "source": "formatting-only differences are consistent"
+  },
+  {
+    "id": "DOC-CMP-02",
+    "group": "cross-document comparison",
+    "expected": "DISCREPANCY",
+    "source": "spelling difference stays visible — never auto-merged"
+  },
+  {
+    "id": "DOC-CMP-03",
+    "group": "cross-document comparison",
+    "expected": "MISSING",
+    "source": "absent value → MISSING"
+  },
+  {
+    "id": "DOC-CMP-04",
+    "group": "cross-document comparison",
+    "expected": "UNCONFIRMED",
+    "source": "unconfirmed fields cannot authoritatively compare"
+  },
+  {
+    "id": "DOC-CMP-05",
+    "group": "cross-document comparison",
+    "expected": "AMBIGUOUS",
+    "source": "duplicate candidates force human selection"
+  },
+  {
+    "id": "DOC-CMP-06",
+    "group": "cross-document comparison",
+    "expected": "INVALID_FORMAT",
+    "source": "impossible date rejected by format validation"
+  },
+  {
+    "id": "DOC-CMP-07",
+    "group": "cross-document comparison",
+    "expected": "DISCREPANCY",
+    "source": "document summary reflects the worst corresponding-field outcome"
+  },
+  {
+    "id": "DOC-CMP-08",
+    "group": "cross-document comparison",
+    "expected": true,
+    "source": "NID and passport numbers are never compared as identity"
+  },
+  {
+    "id": "DOC-CMP-09",
+    "group": "cross-document comparison",
+    "expected": true,
+    "source": "assistant payload carries only minimal findings — no identity values"
+  },
+  {
+    "id": "DOC-CMP-10",
+    "group": "cross-document comparison",
+    "expected": true,
+    "source": "six explicit result states defined"
+  },
+  {
+    "id": "DOC-MSK-01",
+    "group": "masking",
+    "expected": "••••••••••345",
+    "source": "NID masked to last 3 digits"
+  },
+  {
+    "id": "DOC-MSK-02",
+    "group": "masking",
+    "expected": "••••••567",
+    "source": "passport masked"
+  },
+  {
+    "id": "DOC-MSK-03",
+    "group": "masking",
+    "expected": true,
+    "source": "phone masked to last 3"
+  },
+  {
+    "id": "DOC-MSK-04",
+    "group": "masking",
+    "expected": true,
+    "source": "reference partially masked"
+  },
+  {
+    "id": "DOC-LIFE-01",
+    "group": "extraction provenance",
+    "expected": true,
+    "source": "five provenance methods defined"
+  },
+  {
+    "id": "DOC-LIFE-02",
+    "group": "extraction provenance",
+    "expected": "Scanned PDF OCR",
+    "source": "method labels are explicit and distinct"
+  },
+  {
+    "id": "DOC-LIFE-03",
+    "group": "extraction provenance",
+    "expected": true,
+    "source": "direct PDF text is never labeled as live image OCR"
+  },
+  {
+    "id": "DOC-QA-01",
+    "group": "quality heuristics",
+    "expected": true,
+    "source": "sharp high-contrast document readable"
+  },
+  {
+    "id": "DOC-QA-02",
+    "group": "quality heuristics",
+    "expected": true,
+    "source": "flat image flagged low contrast"
+  },
+  {
+    "id": "DOC-QA-03",
+    "group": "quality heuristics",
+    "expected": true,
+    "source": "tiny image flagged low resolution"
+  },
+  {
+    "id": "DOC-QA-04",
+    "group": "quality heuristics",
+    "expected": true,
+    "source": "luminance grid computed from image data"
+  },
+  {
+    "id": "PRV-01",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "clean text passes unmodified (no service configured)"
+  },
+  {
+    "id": "PRV-02",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "raw identifiers scrubbed from the outbound payload before transmission"
+  },
+  {
+    "id": "PRV-03",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "required policy + missing service URL blocks external inference (the Prompt-03 fail-open hole is closed)"
+  },
+  {
+    "id": "PRV-04",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "required policy + missing service token blocks external inference"
+  },
+  {
+    "id": "PRV-05",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "required-but-unreachable Presidio blocks external inference (no silent downgrade)"
+  },
+  {
+    "id": "PRV-06",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "a malformed Presidio response schema blocks external inference when required"
+  },
+  {
+    "id": "PRV-07",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "PRESIDIO_REQUIRED policy flag is read"
+  },
+  {
+    "id": "PRV-08",
+    "group": "presidio status contract",
+    "expected": true,
+    "source": "non-string text in the response body is rejected by schema validation"
+  },
+  {
+    "id": "PRV-09",
+    "group": "presidio status contract",
+    "expected": true,
+    "source": "a schema-valid anonymize response is accepted"
+  },
+  {
+    "id": "PRV-10",
+    "group": "presidio status contract",
+    "expected": true,
+    "source": "Presidio never reported active without full configuration (URL and token)"
+  },
+  {
+    "id": "PRV-11",
+    "group": "presidio status contract",
+    "expected": true,
+    "source": "unconfigured service probes report unavailable — code existence never implies deployment"
+  },
+  {
+    "id": "PRV-12",
+    "group": "outbound privacy guard",
+    "expected": true,
+    "source": "layer 3 (JS recognizers) remains an independent boundary"
+  },
+  {
+    "id": "RL-01",
+    "group": "distributed rate limiting",
+    "expected": true,
+    "source": "the store receives a valid atomic INCR+EXPIRE-NX pipeline command"
+  },
+  {
+    "id": "RL-02",
+    "group": "distributed rate limiting",
+    "expected": true,
+    "source": "the global session window blocks when the store count exceeds the limit"
+  },
+  {
+    "id": "RL-03",
+    "group": "distributed rate limiting",
+    "expected": true,
+    "source": "malformed store response + RATE_LIMIT_REQUIRED + paid provider ⇒ blocked (fail-closed)"
+  },
+  {
+    "id": "RL-04",
+    "group": "distributed rate limiting",
+    "expected": true,
+    "source": "required-but-failed store blocks PAID providers while the free sandbox provider stays usable (labeled)"
+  },
+  {
+    "id": "RL-05",
+    "group": "distributed rate limiting",
+    "expected": true,
+    "source": "LLM, embedding and transcription budgets use separate global store keys"
+  },
+  {
+    "id": "RL-06",
+    "group": "distributed rate limiting",
+    "expected": true,
+    "source": "identifiers are HMAC-derived (when configured) and never appear raw in store keys"
+  },
+  {
+    "id": "RL-07",
+    "group": "distributed rate limiting",
+    "expected": true,
+    "source": "without a shared store the scope is honestly labeled per-instance, never global"
+  },
+  {
+    "id": "AUTH-01",
+    "group": "case payload allowlist",
+    "expected": true,
+    "source": "a valid minimal payload passes"
+  },
+  {
+    "id": "AUTH-02",
+    "group": "case payload allowlist",
+    "expected": false,
+    "source": "raw identifier-like values are rejected from every field"
+  },
+  {
+    "id": "AUTH-03",
+    "group": "case payload allowlist",
+    "expected": false,
+    "source": "non-synthetic cases are refused (client flags are not trusted as proof, but the shape is still enforced)"
+  },
+  {
+    "id": "AUTH-04",
+    "group": "case payload allowlist",
+    "expected": false,
+    "source": "evidence references must exist in the actual registry"
+  },
+  {
+    "id": "AUTH-05",
+    "group": "case payload allowlist",
+    "expected": false,
+    "source": "an explicit consent version is required"
+  },
+  {
+    "id": "AUTH-06",
+    "group": "case payload allowlist",
+    "expected": false,
+    "source": "finding types are constrained to the allowlist"
+  },
+  {
+    "id": "AUTH-07",
+    "group": "case payload allowlist",
+    "expected": false,
+    "source": "unknown extra fields are rejected flat (strict allowlist)"
+  },
+  {
+    "id": "AUTH-08",
+    "group": "review state machine",
+    "expected": true,
+    "source": "transitions are actor-scoped: only reviewers open a review"
+  },
+  {
+    "id": "AUTH-09",
+    "group": "review state machine",
+    "expected": true,
+    "source": "owners may withdraw only their SUBMITTED case; archive is admin-only"
+  },
+  {
+    "id": "AUTH-10",
+    "group": "review state machine",
+    "expected": true,
+    "source": "terminal states never reopen and invalid transitions are rejected"
+  },
+  {
+    "id": "AUTH-11",
+    "group": "review state machine",
+    "expected": true,
+    "source": "no PASSPORT_APPROVED or GOVERNMENT_APPROVED state exists in the machine"
+  },
+  {
+    "id": "AUTH-12",
+    "group": "authorization mirror",
+    "expected": true,
+    "source": "owners read their own case; cross-citizen access is denied"
+  },
+  {
+    "id": "AUTH-13",
+    "group": "authorization mirror",
+    "expected": true,
+    "source": "reviewers read only their assigned case"
+  },
+  {
+    "id": "AUTH-14",
+    "group": "authorization mirror",
+    "expected": true,
+    "source": "admins read authorized case records"
+  },
+  {
+    "id": "AUTH-15",
+    "group": "authorization mirror",
+    "expected": true,
+    "source": "opinions are appendable only by the assigned reviewer after the review starts"
+  },
+  {
+    "id": "AUTH-16",
+    "group": "role model",
+    "expected": "admin",
+    "source": "the most privileged active role wins"
+  },
+  {
+    "id": "AUTH-17",
+    "group": "role model",
+    "expected": "reviewer",
+    "source": "reviewer outranks citizen"
+  },
+  {
+    "id": "AUTH-18",
+    "group": "reviewer outcomes",
+    "expected": true,
+    "source": "exactly five constrained outcomes, none of which is an approval"
   }
 ]
