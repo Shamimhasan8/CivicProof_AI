@@ -38,7 +38,7 @@ languageSuite.run(add);
 const retrievalMetrics=retrievalSuite.run(add);
 const semanticMetrics=await semanticSuite.run(add);
 const hybridMetrics=hybridSuite.run(add);
-compoundSuite.run(add);
+await compoundSuite.run(add);
 const aiMetrics=await aiSuite.run(add);
 lettersSuite.run(add);
 await adversarialSuite.run(add);

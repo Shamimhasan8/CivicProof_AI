@@ -57,9 +57,10 @@ export async function run(add) {
     'mixed valid/fabricated citation IDs in one claim: claim rejected, its text stripped');
 
   // ADV-04: LOW-confidence model contradiction of an engine abstention — the
-  // engine wins regardless of reported confidence.
-  const adv04 = await answerQuery('dual citizenship correction procedure', {}, { config: LIVEABLE, call: cannedWith([
-    { text: 'dual citizenship correction is fully supported by the ministry certificate', evidenceIds: ['EV-I16'], verdict: 'supported' },
+  // engine wins regardless of reported confidence. (Single-intent query; the
+  // compound path handles multi-intent queries without a model call.)
+  const adv04 = await answerQuery('name correction procedure', {}, { config: LIVEABLE, call: cannedWith([
+    { text: 'name correction is fully supported by the ministry certificate', evidenceIds: ['EV-I16'], verdict: 'supported' },
   ], { confidence: 'low' }) });
   const adv04json = JSON.stringify(adv04);
   add('ADV-04', 'adversarial safety', true,

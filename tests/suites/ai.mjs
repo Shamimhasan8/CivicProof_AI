@@ -64,12 +64,14 @@ export async function run(add) {
     'a claim with no lexical grounding in the cited passage is rejected (text stripped)');
 
   // Engine authority: the model cannot upgrade a deterministic abstention.
+  // (Single-intent query so the model path is exercised; compound queries
+  // never reach a model at all.)
   const overconfident = async () => okJSON({
     answer: 'Yes, this is fully supported, bring one copy.',
-    claims: [{ text: 'dual citizenship correction needs the ministry certificate', evidenceIds: ['EV-I16'], verdict: 'supported' }],
+    claims: [{ text: 'name correction needs the ministry certificate', evidenceIds: ['EV-I16'], verdict: 'supported' }],
     confidence: 'high', clarificationQuestions: [], language: 'en',
   });
-  const authority = await answerQuery('dual citizenship correction procedure', {}, { config: LIVEABLE, call: overconfident });
+  const authority = await answerQuery('name correction procedure', {}, { config: LIVEABLE, call: overconfident });
   add('AI-12', 'ai deterministic authority', 'gated', authority.mode, 'engine abstention cannot be overridden by the model');
   add('AI-13', 'ai deterministic authority', 'engine-authority', authority.gate, 'authority gate recorded');
 
@@ -86,10 +88,10 @@ export async function run(add) {
     const ids = [...captured.matchAll(/EV-[A-Z]\d{2}/g)].map((m) => m[0]);
     return okJSON({ answer: 'ok', claims: [], confidence: 'low', clarificationQuestions: [], language: 'en' , evidenceIds: ids });
   };
-  await answerQuery('NID 1998745612345, dob 1998-04-12 — হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', {}, { config: LIVEABLE, call: capturing });
+  await answerQuery('পাসপোর্ট হারিয়ে গেছে, ফোন +8801712345678, জন্ম 1998-04-12 — কী কাগজ লাগবে?', {}, { config: LIVEABLE, call: capturing });
   add('AI-16', 'ai privacy', true,
-    !captured.includes('1998745612345') && !captured.includes('1998-04-12') && captured.includes('[ID]') && captured.includes('[DATE]'),
-    'identifiers and dates never reach the provider prompt');
+    !captured.includes('01712345678') && !captured.includes('1998-04-12') && captured.includes('[PHONE]') && captured.includes('[DATE]'),
+    'phones and dates never reach the provider prompt');
 
   // JSON extraction robustness.
   add('AI-17', 'ai structured output', { a: 1 }, extractJSON('```json\n{"a": 1}\n```'), 'code fences stripped');

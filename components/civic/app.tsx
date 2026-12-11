@@ -126,11 +126,22 @@ type AssistantEvidence = {
   passage: string;
   contentHash: string;
 };
+type SubFinding = {
+  intent: string;
+  engineStatus: string;
+  findingStatus: 'SUPPORTED' | 'NEEDS_REVIEW' | 'ABSTAIN';
+  evidenceIds: string[];
+  excerpt?: { evidenceId: string; passage: string } | null;
+  note?: string;
+};
 type AssistantResult = {
-  mode: 'live' | 'offline' | 'gated';
+  mode: 'live' | 'offline' | 'gated' | 'compound';
   gate?: string;
+  findingStatus?: 'SUPPORTED' | 'NEEDS_REVIEW' | 'ABSTAIN';
   answer: string;
   claims: AssistantClaim[];
+  subFindings?: SubFinding[];
+  rejectedClaims?: { reason: string; detail?: string; evidenceIds?: string[] }[];
   evidence: AssistantEvidence[];
   clarificationQuestions: string[];
   language: string;
@@ -139,7 +150,7 @@ type AssistantResult = {
   provider?: string;
   chatModel?: string;
   redactionCounts?: Record<string, number>;
-  validation?: { supported: number; invalid: number; invalidCitations: string[] };
+  validation?: { supported: number; conditional?: number; invalid: number; invalidCitations: string[] };
   note?: string;
   error?: string;
 };
@@ -1585,14 +1596,18 @@ export default function CivicApp() {
                           ? t('Live AI answer', 'লাইভ AI উত্তর')
                           : assistantResult.mode === 'gated'
                             ? t('Gated — no answer assumed', 'গেটেড — কোনো অনুমান নয়')
-                            : t('Offline evidence summary', 'অফলাইন প্রমাণ-সারাংশ')}
+                            : assistantResult.mode === 'compound'
+                              ? t('Compound question — parts evaluated separately', 'যৌগিক প্রশ্ন — প্রতিটি অংশ আলাদাভাবে যাচাই')
+                              : t('Offline evidence summary', 'অফলাইন প্রমাণ-সারাংশ')}
                       </h3>
                       <Badge tone={assistantResult.mode === 'live' ? 'sage' : 'neutral'}>
                         {assistantResult.mode === 'live'
                           ? `live · ${assistantResult.provider} · ${assistantResult.chatModel}`
                           : assistantResult.mode === 'gated'
                             ? `gated: ${assistantResult.gate}`
-                            : 'offline'}
+                            : assistantResult.mode === 'compound'
+                              ? `compound · ${assistantResult.findingStatus || ''}`
+                              : 'offline'}
                       </Badge>
                     </div>
                     <p className="microcopy">
@@ -1600,9 +1615,38 @@ export default function CivicApp() {
                       <strong>{assistantResult.engineStatus || '—'}</strong> · {t('confidence', 'আত্মবিশ্বাস')}:{' '}
                       <strong>{assistantResult.confidence}</strong> · {t('query language', 'প্রশ্নের ভাষা')}:{' '}
                       <strong>{assistantResult.language}</strong>
+                      {assistantResult.findingStatus && (
+                        <> · {t('finding status', 'সামগ্রিক ফলাফল')}: <strong>{assistantResult.findingStatus}</strong></>
+                      )}
                     </p>
                     <p style={{ whiteSpace: 'pre-wrap' }}>{assistantResult.answer}</p>
                     {assistantResult.note && <p className="microcopy">{assistantResult.note}</p>}
+                    {assistantResult.subFindings && assistantResult.subFindings.length > 0 && (
+                      <div>
+                        <h4>{t('Per-part findings', 'প্রতি অংশের ফলাফল')}</h4>
+                        {assistantResult.subFindings.map((f) => (
+                          <div className="finding" key={f.intent}>
+                            <div className={'iconbox ' + (f.findingStatus === 'SUPPORTED' ? 'sage' : f.findingStatus === 'NEEDS_REVIEW' ? 'amber' : 'neutral')}>
+                              {f.findingStatus === 'SUPPORTED' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+                            </div>
+                            <div>
+                              <strong>{f.intent}</strong> — {f.findingStatus}
+                              <p className="microcopy">
+                                {f.engineStatus}
+                                {f.evidenceIds.length ? ' · ' + f.evidenceIds.join(', ') : ''}
+                                {f.note ? ' · ' + f.note : ''}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {assistantResult.rejectedClaims && assistantResult.rejectedClaims.length > 0 && (
+                      <p className="microcopy">
+                        {t('Rejected by validation (content removed)', 'যাচাইয়ে বাদ')}:{' '}
+                        {assistantResult.rejectedClaims.map((r) => r.reason).join(', ')}
+                      </p>
+                    )}
                     {assistantResult.claims.length > 0 && (
                       <div>
                         <h4>{t('Validated claims', 'যাচাইকৃত দাবি')}</h4>
