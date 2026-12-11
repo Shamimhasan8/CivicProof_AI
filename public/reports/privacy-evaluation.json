@@ -1,34 +1,32 @@
 {
-  "runDate": "2026-12-11T06:18:08.267Z",
+  "runDate": "2026-12-11T13:23:57.493Z",
   "presidioService": {
     "available": true,
     "version": "1.0.0"
   },
   "systems": {
     "A_regex": {
-      "leak": 20,
+      "leak": 13,
       "fp": 2,
       "byType": {
         "NID": 2,
         "BD_PASSPORT_NUMBER": 3,
-        "DATE_OF_BIRTH": 4,
-        "BD_ADDRESS": 5,
+        "DATE_OF_BIRTH": 2,
         "APPLICATION_REFERENCE": 5,
-        "PERSON": 2
+        "PERSON": 1
       },
       "latencyMs": 0.02,
       "ran": 100
     },
     "B_guardScrub": {
-      "leak": 20,
+      "leak": 13,
       "fp": 2,
       "byType": {
         "NID": 2,
         "BD_PASSPORT_NUMBER": 3,
-        "DATE_OF_BIRTH": 4,
-        "BD_ADDRESS": 5,
+        "DATE_OF_BIRTH": 2,
         "APPLICATION_REFERENCE": 5,
-        "PERSON": 2
+        "PERSON": 1
       },
       "latencyMs": 0.01,
       "ran": 100
@@ -40,14 +38,14 @@
         "NID": 1,
         "BD_PHONE_NUMBER": 3
       },
-      "latencyMs": 2.33,
+      "latencyMs": 2.12,
       "ran": 100
     },
     "D_defenseInDepth": {
       "leak": 0,
       "fp": 2,
       "byType": {},
-      "latencyMs": 2.19,
+      "latencyMs": 2.4,
       "ran": 100
     }
   },

@@ -1,10 +1,10 @@
 {
-  "runDate": "2026-12-11T12:46:16.293Z",
-  "gitCommit": "0524822",
+  "runDate": "2026-12-11T13:41:03.598Z",
+  "gitCommit": "c822722",
   "gitDirty": true,
   "generatedBy": "node tests/evaluate.mjs",
-  "total": 352,
-  "passed": 352,
+  "total": 372,
+  "passed": 372,
   "failed": 0,
   "metrics": {
     "mismatchPrecision": 1,
@@ -52,7 +52,7 @@
     }
   },
   "timing": {
-    "suiteMilliseconds": 305.944,
+    "suiteMilliseconds": 286.583,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [
@@ -2013,6 +2013,54 @@
       "passed": true
     },
     {
+      "id": "AI-21c",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "shared store posts flat INCR/EXPIRE NX pipelines to /pipeline (3 windows: session, ip, daily)",
+      "passed": true
+    },
+    {
+      "id": "AI-21d",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "store count above the window limit refuses the request globally",
+      "passed": true
+    },
+    {
+      "id": "AI-21e-malformed",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "malformed store (malformed) never bypasses limits and fail-closes paid providers",
+      "passed": true
+    },
+    {
+      "id": "AI-21e-command-error",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "malformed store (command-error) never bypasses limits and fail-closes paid providers",
+      "passed": true
+    },
+    {
+      "id": "AI-21e-http-error",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "malformed store (http-error) never bypasses limits and fail-closes paid providers",
+      "passed": true
+    },
+    {
+      "id": "AI-21e-unreachable",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "malformed store (unreachable) never bypasses limits and fail-closes paid providers",
+      "passed": true
+    },
+    {
       "id": "LTR-en-01",
       "group": "clarification letters",
       "expected": true,
@@ -2689,7 +2737,7 @@
       "group": "distributed rate limiting",
       "expected": true,
       "actual": true,
-      "source": "the store receives a valid atomic INCR+EXPIRE-NX pipeline command",
+      "source": "the store receives the documented flat INCR+EXPIRE-NX pipeline at the /pipeline endpoint",
       "passed": true
     },
     {
@@ -2882,6 +2930,118 @@
       "expected": true,
       "actual": true,
       "source": "exactly five constrained outcomes, none of which is an approval",
+      "passed": true
+    },
+    {
+      "id": "CAP-01",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "capability ids are unique",
+      "passed": true
+    },
+    {
+      "id": "CAP-02",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "every capability carries a valid implementation status",
+      "passed": true
+    },
+    {
+      "id": "CAP-03",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "every capability carries at least one honest limitation",
+      "passed": true
+    },
+    {
+      "id": "CAP-04",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "every runtime-verified capability records its verification date and environment",
+      "passed": true
+    },
+    {
+      "id": "CAP-05",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "planned capabilities never claim tests, deployment or runtime verification",
+      "passed": true
+    },
+    {
+      "id": "CAP-06",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "neural embeddings are planned, never claimed as implemented",
+      "passed": true
+    },
+    {
+      "id": "CAP-07",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "hashed-vector retrieval is implemented and explicitly labeled NOT neural",
+      "passed": true
+    },
+    {
+      "id": "CAP-08",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "LLM generation is implemented with honest runtime-availability limitations",
+      "passed": true
+    },
+    {
+      "id": "CAP-09",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "Supabase verification is local-only and never presented as hosted authentication",
+      "passed": true
+    },
+    {
+      "id": "CAP-10",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "Presidio local tests are never presented as production deployment",
+      "passed": true
+    },
+    {
+      "id": "CAP-11",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "voice limitations state the measured Bengali failure honestly",
+      "passed": true
+    },
+    {
+      "id": "CAP-12",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "badges distinguish verified / not-configured / local-only",
+      "passed": true
+    },
+    {
+      "id": "CAP-13",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "unknown capability ids throw (silent unknowns hide lies)",
+      "passed": true
+    },
+    {
+      "id": "CAP-14",
+      "group": "capability registry",
+      "expected": true,
+      "actual": true,
+      "source": "capabilityMatrix counts are internally consistent",
       "passed": true
     }
   ]

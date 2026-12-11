@@ -56,10 +56,10 @@ import {
   makeLetter,
   normalize,
   registryStats,
-  RETRIEVED,
   VERSION,
 } from '@/lib/civic/engine.mjs';
 import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL } from '@/lib/civic/release.mjs';
+import { capabilityMatrix } from '@/lib/civic/capabilities/registry.mjs';
 import { validateFileInput } from '@/lib/civic/documents/validation.mjs';
 import { classifyDocument } from '@/lib/civic/documents/classify.mjs';
 import { extractStructuredFields } from '@/lib/civic/documents/fields.mjs';
@@ -2437,12 +2437,19 @@ export default function CivicApp() {
                     {registry.registered} {t('registry entries', 'উৎসের তথ্য')}
                   </Badge>
                   <span>
-                    {t('Retrieved ', 'তথ্য সংগ্রহ: ') +
-                      new Date(RETRIEVED).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
+                    {t('Snapshot range: ', 'তথ্য সংগ্রহ: ') +
+                      new Date('2026-11-15').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric',
-                      })}
+                      }) +
+                      t(' – ', ' – ') +
+                      new Date('2026-12-10').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      }) +
+                      t(' (per-source date below)', ' (প্রতিটি উৎসের নিজস্ব তারিখ নিচে)')}
                   </span>
                 </div>
                 <label className="search-box">
@@ -2455,37 +2462,39 @@ export default function CivicApp() {
                   />
                 </label>
               </div>
-              <div className="registry-summary">
-                <span>
+              <div className="registry-stats" role="list" aria-label={t('Source registry statistics', 'উৎস রেজিস্ট্রির পরিসংখ্যান')}>
+                <div className="registry-stat" role="listitem">
                   <strong>{registry.registered}</strong>
-                  {t('registered', 'নিবন্ধিত')}
-                </span>
-                <span>
+                  <span>{t('registered sources', 'নিবন্ধিত উৎস')}</span>
+                </div>
+                <div className="registry-stat" role="listitem">
                   <strong>{registry.retrieved}</strong>
-                  {t('retrieved with evidence', 'প্রাপ্ত তথ্য')}
-                </span>
-                <span>
+                  <span>{t('retrieved with content', 'বিষয়বস্তুসহ প্রাপ্ত')}</span>
+                </div>
+                <div className="registry-stat" role="listitem">
                   <strong>{registry.withEvidencePassages}</strong>
-                  {t('with rule-linked passages', 'নিয়ম-সংযুক্ত বক্তব্য')}
-                </span>
-                <span>
+                  <span>{t('with rule-linked passages', 'নিয়ম-সংযুক্ত অংশ')}</span>
+                </div>
+                <div className="registry-stat" role="listitem">
                   <strong>{registry.discoveryOnly}</strong>
-                  {t('discovery-only', 'শুধু আবিষ্কার-সূচক')}
-                </span>
-                <span>
-                  <strong>{registry.specialistReviewed}</strong>
-                  {t('specialist-reviewed', 'বিশেষজ্ঞ-পর্যালোচিত')}
-                </span>
-                <span>
+                  <span>{t('discovery-only (not evidence)', 'শুধু আবিষ্কার-সূচক (প্রমাণ নয়)')}</span>
+                </div>
+                <div className="registry-stat" role="listitem">
+                  <strong>
+                    {registry.specialistReviewed}/{registry.evidenceRecords}
+                  </strong>
+                  <span>{t('specialist-reviewed clause records', 'বিশেষজ্ঞ-পর্যালোচিত দফা')}</span>
+                </div>
+                <div className="registry-stat" role="listitem">
                   <strong>{registry.rules}</strong>
-                  {t('draft rule mappings', 'খসড়া নিয়ম')}
-                </span>
+                  <span>{t('draft rule mappings', 'খসড়া নিয়ম-মিলন')}</span>
+                </div>
               </div>
               <div className="notice amber">
                 <Info size={18} />
                 {t(
-                  'Registry records are not government endorsements. Some pages were available only through indexed passages. Specialist review and ongoing source monitoring are pending.',
-                  'উৎসের তালিকা সরকারি অনুমোদন নয়। কিছু তথ্য সার্চ ইনডেক্স থেকে পাওয়া। বিশেষজ্ঞ যাচাই এবং নিয়মিত হালনাগাদ বাকি।'
+                  'Registry records are not government endorsements. Some pages were available only through indexed passages; five were unreachable from the retrieval environment. Specialist review and ongoing source monitoring are pending. A missing publication date means the date was not verified — never that a source is unpublished.',
+                  'উৎসের তালিকা সরকারি অনুমোদন নয়। কিছু তথ্য সার্চ ইনডেক্স থেকে পাওয়া; পাঁচটি উৎস সংগ্রহ-পরিবেশ থেকে পাওয়া যায়নি। বিশেষজ্ঞ যাচাই এবং নিয়মিত হালনাগাদ বাকি। প্রকাশের তারিখ অনুপস্থিত মানে তারিখটি যাচাই হয়নি — উৎসটি অপ্রকাশিত নয়।'
                 )}
               </div>
               <div className="source-grid">
@@ -2722,57 +2731,51 @@ export default function CivicApp() {
                   <section className="panel doc-section" id="ai">
                     <Badge tone="warning">Limited integration</Badge>
                     <h2>AI inventory, retrieval &amp; prompts</h2>
+                    <p>
+                      Every row below is generated from the centralized capability registry
+                      (<code>lib/civic/capabilities/registry.mjs</code>) — the same source of truth the judge portal
+                      and submission documents use. Implementation status, local tests, deployment configuration and
+                      runtime verification are reported as SEPARATE facts; no single global “implemented” badge exists.
+                    </p>
                     <table>
                       <thead>
                         <tr>
-                          <th>Component</th>
-                          <th>Actual implementation</th>
-                          <th>Status</th>
+                          <th>Capability</th>
+                          <th>Actual technique</th>
+                          <th>Implementation</th>
+                          <th>Runtime verification</th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
-                          <td>OCR</td>
-                          <td>Tesseract.js 5.1.1, eng + ben; local browser inference</td>
-                          <td>Implemented · network-dependent</td>
-                        </tr>
-                        <tr>
-                          <td>PDF extraction</td>
-                          <td>PDF.js 4.10.38; text or first-page OCR fallback</td>
-                          <td>Implemented · max 5 pages</td>
-                        </tr>
-                        <tr>
-                          <td>Retrieval</td>
-                          <td>Bilingual keyword scoring over {rules.length} clause-level mappings</td>
-                          <td>Tested</td>
-                        </tr>
-                        <tr>
-                          <td>Validation</td>
-                          <td>Conditional checks, field confirmation, date validation</td>
-                          <td>Tested</td>
-                        </tr>
-                        <tr>
-                          <td>Clarification</td>
-                          <td>Deterministic bilingual editable templates</td>
-                          <td>Tested · no LLM</td>
-                        </tr>
-                        <tr>
-                          <td>LLM / embeddings</td>
-                          <td>No provider credentials configured</td>
-                          <td>Planned</td>
-                        </tr>
-                        <tr>
-                          <td>MCP / agents / fine-tuning</td>
-                          <td>No runtime server or model training</td>
-                          <td>Planned / not required for MVP</td>
-                        </tr>
+                        {capabilityMatrix().capabilities.map((c) => (
+                          <tr key={c.id}>
+                            <td>{c.title}</td>
+                            <td>{c.algorithm}</td>
+                            <td>
+                              {c.implementation === 'implemented'
+                                ? c.localTested ? 'Implemented · locally tested' : 'Implemented'
+                                : 'Planned — not implemented'}
+                            </td>
+                            <td>
+                              {c.runtime === 'runtime-verified'
+                                ? `Verified ${c.verifiedAt} (${c.verifiedEnv})`
+                                : c.runtime === 'local-verification-only'
+                                  ? 'Local verification only — not deployed'
+                                  : c.runtime === 'not-configured'
+                                    ? 'Not configured on this deployment'
+                                    : 'Unverified'}
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                     <p>
-                      No semantic, hybrid, graph, or agentic RAG is claimed. Retrieval has a fixed source allowlist;
-                      unknown, negated, and sensitive requests abstain. Context is bounded to four passages;
-                      deterministic checks avoid model calls. Token savings, provider cost, and model quality have not
-                      been measured.
+                      Known limitations are carried per capability and never dropped for marketing. BM25 and
+                      hashed-vector RRF retrieval are implemented and measured; neural embeddings are NOT implemented
+                      and never claimed. LLM integration code exists and was live-verified once on the sandbox
+                      provider; production availability depends on runtime credentials. Presidio local tests are not
+                      production deployment. PostgreSQL RLS tests use an auth shim, not hosted Supabase. Voice
+                      integration is not proof of Bengali speech accuracy.
                     </p>
                     <p>
                       The prompt registry includes future source-grounded extraction and explanation contracts with
@@ -2906,8 +2909,12 @@ export default function CivicApp() {
                           <td>Pending</td>
                         </tr>
                         <tr>
-                          <td>LLM, embeddings, authenticated source monitoring</td>
-                          <td>Planned</td>
+                          <td>LLM generation (gated, evidence-bound)</td>
+                          <td>Implemented · live-verified once on the sandbox provider; production availability depends on runtime credentials</td>
+                        </tr>
+                        <tr>
+                          <td>Neural embeddings and authenticated source monitoring</td>
+                          <td>Planned — never claimed as implemented</td>
                         </tr>
                         <tr>
                           <td>GitHub publication</td>

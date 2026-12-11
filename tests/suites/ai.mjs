@@ -133,6 +133,67 @@ export async function run(add) {
     'LLM calls are counted individually (retries included) and budgets are separated per call kind');
   resetLimitsForTest();
 
+  // Shared-store transport contract (Prompt 06 Phase 1.5): a validated fake
+  // Upstash REST endpoint verifies the exact wire format — pipeline endpoint,
+  // flat command array, per-command result objects — and the fail-closed
+  // policy for paid providers when the store misbehaves. A transport double
+  // is a TEST SEAM, never presented as real Upstash verification.
+  const capturedCalls = [];
+  const makeStoreTransport = (behavior) => ({
+    fetch: async (url, init) => {
+      capturedCalls.push({ url, body: JSON.parse(init.body) });
+      if (behavior === 'ok') {
+        return { ok: true, json: async () => [{ result: 1 }, { result: 1 }] };
+      }
+      if (behavior === 'http-error') return { ok: false, status: 500 };
+      if (behavior === 'malformed') return { ok: true, json: async () => ({ result: [1, 1] }) };
+      if (behavior === 'command-error') return { ok: true, json: async () => [{ error: 'WRONGTYPE' }, { result: 1 }] };
+      throw new Error('network unreachable');
+    },
+  });
+  const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const prevToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const prevRequired = process.env.RATE_LIMIT_REQUIRED;
+  try {
+    process.env.UPSTASH_REDIS_REST_URL = 'https://demo-ratelimit.upstash.io';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+
+    // Wire format: ONE flat array per pipeline POST to the /pipeline endpoint.
+    capturedCalls.length = 0;
+    const storeLimits = { maxRequestsPerSession: 5, maxRequestsPerIp: 5, dailyBudget: 10 };
+    const g = await consumeAIRequest({ sessionId: 'sX', ip: 'ipX', provider: 'zai', limits: storeLimits, transport: makeStoreTransport('ok') });
+    add('AI-21c', 'ai rate limits', true,
+      g.allowed && g.scope === 'global' && capturedCalls.length === 3
+        && capturedCalls[0].url.endsWith('/pipeline')
+        && Array.isArray(capturedCalls[0].body) && capturedCalls[0].body[0] === 'INCR'
+        && typeof capturedCalls[0].body[1] === 'string' && capturedCalls[0].body[2] === 'EXPIRE'
+        && capturedCalls[0].body[4] === '3600' && capturedCalls[0].body[5] === 'NX',
+      'shared store posts flat INCR/EXPIRE NX pipelines to /pipeline (3 windows: session, ip, daily)');
+
+    // Global enforcement from the store count.
+    const over = await consumeAIRequest({ sessionId: 'sY', ip: 'ipY', provider: 'zai', limits: { maxRequestsPerSession: 1, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: { fetch: async () => ({ ok: true, json: async () => [{ result: 2 }, { result: 1 }] }) } });
+    add('AI-21d', 'ai rate limits', true, !over.allowed && over.scope === 'global' && over.reason === 'session-limit',
+      'store count above the window limit refuses the request globally');
+
+    // Malformed store responses are failures, never bypasses; paid providers
+    // fail CLOSED whenever RATE_LIMIT_REQUIRED is set.
+    for (const behavior of ['malformed', 'command-error', 'http-error', 'unreachable']) {
+      resetLimitsForTest();
+      const free = await consumeAIRequest({ sessionId: 'sZ', provider: 'zai', limits: storeLimits, transport: makeStoreTransport(behavior) });
+      process.env.RATE_LIMIT_REQUIRED = 'true';
+      const paid = await consumeAIRequest({ sessionId: 'sP', provider: 'openai', limits: storeLimits, transport: makeStoreTransport(behavior) });
+      delete process.env.RATE_LIMIT_REQUIRED;
+      add('AI-21e-' + behavior, 'ai rate limits', true,
+        free.allowed === true && paid.allowed === false && paid.reason === 'distributed-protection-required',
+        `malformed store (${behavior}) never bypasses limits and fail-closes paid providers`);
+    }
+  } finally {
+    if (prevUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = prevUrl;
+    if (prevToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = prevToken;
+    if (prevRequired === undefined) delete process.env.RATE_LIMIT_REQUIRED; else process.env.RATE_LIMIT_REQUIRED = prevRequired;
+    resetLimitsForTest();
+  }
+
   // Phase 21: the live-provider smoke cases moved to tests/live.mjs
   // (npm run test:ai:live) — the mandatory build suite is strictly
   // deterministic and offline-compatible. Canned test doubles remain for the

@@ -8,12 +8,13 @@ Citizen Service Evidence & Accountability Platform · Team AGI
 
 Use Node 22.x. Install the locked dependencies with `npm ci`, then `npm run dev`. `npm run build` and `npm start` use native Next.js. Vercel configuration is in `vercel.json`; see DEPLOYMENT.md. The original Sites build is preserved separately as `npm run build:sites` and requires its original manifest.
 
-- `npm test` — 352 deterministic cases (60 historical + 292 across 14 suites, now including authorization + workflow contracts); the build-path suite is strictly offline-compatible.
+- `npm test` — 372 deterministic cases (60 historical + 312 across 15 suites, including authorization, workflow contracts and the capability registry); the build-path suite is strictly offline-compatible.
 - `npm run typecheck` — TypeScript validation.
 - `npm run test:ai:live` — opt-in live-provider verification (bounded to 3 model calls; honest SKIP when unconfigured).
 - `npm run test:privacy` — the measured 100-case privacy benchmark (regex → Presidio → defense-in-depth).
 - `python -m pytest services/privacy/tests` — Presidio Bangladesh recognizers + service (23 cases).
-- `npm run test:rls` — the 28-case RLS + workflow permission matrix against REAL PostgreSQL 16 (embedded via pgserver; `pip install pgserver "psycopg[binary]"` first).
+- `node tests/auth-callback.mjs` — 10-case auth-callback regression (cookies on redirect, open-redirect probes).
+- `npm run test:rls` — the 38-case RLS + workflow permission matrix (migrations 0001+0002) against REAL PostgreSQL 16 (embedded via pgserver; `pip install pgserver "psycopg[binary]"` first).
 - `npm run test:ocr` — the measured image OCR benchmark (Bengali + English, tesseract.js, fictional synthesized fixtures).
 - `npm run test:voice` — the speech transcription benchmark (synthesized audio, honestly labeled; measures the sandbox provider's real per-language limits).
 - `/login`, `/account`, `/review`, `/admin` — Supabase-authenticated human-review workflows. Without Supabase credentials these pages show the honest disabled state (no fake login, no mock dashboard).

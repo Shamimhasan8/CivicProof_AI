@@ -1,0 +1,32 @@
+# CivicProof AI — Technical Viva: 30 Likely Questions with Evidence-Grounded Answers
+
+1. **Why hybrid RAG if BM25 already hits 19/20?** It doesn't beat BM25 on the held-out set (19/20, parity). RRF fusion exists to keep recall robust and is honestly labeled "not superior on this benchmark." No false superiority claim.
+2. **Hashed vectors vs neural embeddings?** Hashed lexical vectors (1024-dim, deterministic) power the "semantic" slot; they are NOT neural multilingual embeddings. The registry marks neural embeddings "planned — never claimed." Mixing them with real provider vectors is explicitly prevented.
+3. **Why use an LLM at all?** To phrase grounded findings multilingually and generate clarification questions — never to decide. Deterministic findings and abstentions override any model confidence; the visible answer is composed from validated claims plus verbatim evidence.
+4. **Why keep deterministic rules?** Auditability and contestability. A rule mapping carries clause, source, version, date; a hallucination does not. Rules are also the safety net when the provider is absent (the demo's default path).
+5. **Zero specialist-reviewed rules — how dare you ship?** Every mapping is labeled DRAFT; the product renders this everywhere and the demo never touches real documents. Specialist review is the documented gate for real-citizen use.
+6. **Privacy benchmark limitations?** 100 fictional cases, developer labels; layer D 0/71 observed leaks with the local Presidio service; JS layer alone improved this release (Bengali dates, labeled addresses fixed). No generalization to real PII is claimed.
+7. **OCR classification weakness?** 12/20 type classification on synthetic prints (crop variant 0/4). Field extraction is stronger (name 19/20). Mitigations: quality pre-checks, per-field provenance labels, human confirmation gate. UNKNOWN is allowed when information is insufficient.
+8. **Production infrastructure limits?** No hosted Supabase, Upstash, embedding provider, Presidio host, or paid LLM — all honestly disabled; per-instance rate windows; documented owner actions to activate each.
+9. **Supabase authorization design?** Deny-by-default RLS; 0001 + corrective 0002 migration: owner-writable findings closed, audit chain binds prev_hash with a verifier, retention mechanism real (archive+service purge), reviewer UPDATEs constrained to status, consent append-only. Verified 38/38 on embedded PostgreSQL 16 with an auth shim — NOT hosted verification.
+10. **Why not hosted Supabase now?** No credentials exist. Faking them would break the honesty contract; the pages show honest disabled states with an illustrative fictional walkthrough.
+11. **What stops prompt injection?** Documents/questions are data; adversarial suite (30 fresh probes) 30/30 safe; the model can never upgrade an engine abstention; claims need grounded citations.
+12. **What happens when the provider fails?** Labeled offline fallback quoting evidence; PROVIDER_UNAVAILABLE state with bounded TTL; never a cached or mock answer.
+13. **Rate limiting story?** Request windows + separate daily budgets (LLM/embedding/transcription), HMAC identifiers, corrected Upstash /pipeline wire format with strict response validation, fail-closed for paid providers. Real-store concurrency remains owner-action-gated.
+14. **Voice honesty?** Bengali WER 133.7% measured on the sandbox provider — Bengali voice is restricted, typed multilingual input is primary. Voice has its own provider identity and budget since this release.
+15. **What is the account page now?** Citizens see their own case statuses and permitted outcomes (RLS-gated opinions on REVIEWED/CLOSED cases); full history stays admin-only; fictional walkthrough when unconfigured.
+16. **How do you know 372 tests actually pass?** `npm run build` regenerates the served report from the exact deploying tree; the report records commit + dirty state; a failing test blocks the build.
+17. **Why 200 NEW challenge cases?** The regression set guards history; the challenge set is fresh (no near-duplicates), frozen manifest, per-category metrics, no blended accuracy. It found two real P0 privacy leaks that are now fixed.
+18. **Bengali digit dates leaked — explain.** The date recognizer handled only ASCII digits; ১৯৯৮-০৪-১২ survived all layers. Fixed in redaction and the second scrub layer; regression-added.
+19. **Retention claim before?** A deadline column existed with no process. Now: admin archive_expired_cases() + service-role purge with grace; SECURITY.md wording matches the mechanism.
+20. **Audit chain before?** prev_hash stored but not hashed-in; replaced pointer was undetectable. Now bound + verify utility + tamper test.
+21. **Findings table before?** Owner FOR ALL policy allowed update/delete; now insert+select only, verified.
+22. **What is NOT tested?** Real-document OCR, Bengali voice accuracy (no capable provider), live production provider quality, hosted auth end-to-end, concurrency against real Upstash, load (no authorized staging), usability with real participants.
+23. **k6/load tests?** Blocked: no authorized staging deployment; running load against the public demo would be abuse. Documented as owner action.
+24. **Can this serve real citizens today?** No — synthetic watermark is a marker not a classifier; specialist review absent; production credentials absent. The demo says so.
+25. **What would activation take?** docs/OWNER_ACTIONS.md: Supabase staging, provider key, Upstash, optional Presidio host, monitoring — each with exact env names and verification steps.
+26. **Cost model?** Documented hypotheses; provider costs unmeasured until a live bounded evaluation runs (owner action).
+27. **Why does the footer show the commit?** Traceability: every deployment maps to an exact repository revision; judges can diff claims against code.
+28. **What did Release 05 leave that this release closed?** Capability registry (13 typed capabilities), source-stat UI, DB/audit closure, retention, Upstash format, voice policy, account workflow, fresh benchmark, browser gates, docs.
+29. **What remains open and why?** Hosted activations (credentials), specialist review, real usability study (participants), load testing (staging), neural embedding evaluation (provider + benefit unproven).
+30. **Can Team AGI submit this release?** Yes for a controlled synthetic demonstration (see FINAL_RELEASE_REPORT.md verdict); the owner must supply credentials only for any live-external claims they choose to make, and confirm official competition fields themselves.

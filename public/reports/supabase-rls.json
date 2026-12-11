@@ -1,7 +1,7 @@
 {
-  "runDate": "2026-12-11T08:44:55.990835+00:00",
-  "total": 28,
-  "passed": 28,
+  "runDate": "2026-12-11T13:07:40.266803+00:00",
+  "total": 38,
+  "passed": 38,
   "failed": 0,
   "cases": [
     {
@@ -143,6 +143,56 @@
       "id": "RLS-27 failed submissions roll back completely (no partial rows)",
       "passed": true,
       "detail": "leftover=0"
+    },
+    {
+      "id": "RLS-28 findings are insert-only for owners (no update, no delete)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-29 audit chain binds prev_hash and verifies intact (0)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-30 a tampered event hash is detected by verify_audit_chain",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-31 reviewers cannot reassign or reprioritize requests",
+      "passed": true,
+      "detail": "forbidden: reviewers may only update the request status"
+    },
+    {
+      "id": "RLS-31b assigned reviewer can start the assigned request",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-31c invalid reviewer status transitions rejected",
+      "passed": true,
+      "detail": "forbidden: invalid request transition STARTED \u2192 CANCELLED"
+    },
+    {
+      "id": "RLS-32 consent history is append-only (no update, no delete)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-33 retention archival is admin-only and functional",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-33b expired case transitioned to ARCHIVED",
+      "passed": true,
+      "detail": "status=ARCHIVED"
+    },
+    {
+      "id": "RLS-34 scheduled purge is service-role-only (admins refused)",
+      "passed": true,
+      "detail": "permission denied for function purge_archived_cases"
     }
   ],
   "engine": "embedded PostgreSQL 16 via pgserver + Supabase auth shim (real RLS, no mocks)"

@@ -1,0 +1,238 @@
+{
+  "generatedAt": "2026-12-11T13:41:03.599Z",
+  "rule": "Implementation status, local tests, deployment configuration and runtime verification are SEPARATE fields; a single global \"implemented\" badge is forbidden.",
+  "count": 13,
+  "implemented": 12,
+  "planned": 1,
+  "runtimeVerified": 9,
+  "localOnly": 2,
+  "notConfigured": 2,
+  "capabilities": [
+    {
+      "id": "deterministic-engine",
+      "area": "Core engine",
+      "title": "Three-valued deterministic comparison and conditional rules",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "production build (browser-local execution; 358/358 offline suite)",
+      "algorithm": "Normalization + explicit UNKNOWN three-valued logic; deterministic findings outrank model confidence",
+      "artifact": "public/reports/evaluation.json",
+      "limitations": [
+        "19 rule mappings are DRAFT — none specialist-reviewed",
+        "No government circular ingestion automation"
+      ]
+    },
+    {
+      "id": "browser-ocr",
+      "area": "Document intelligence",
+      "title": "Browser-local OCR (Tesseract.js) + PDF.js extraction",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "local benchmark on synthetic fixtures (name 19/20, DOB 18/20, ~294 ms avg)",
+      "algorithm": "Tesseract.js 5 worker OCR; PDF.js 4.10 text/first-page-OCR; magic-byte validation",
+      "artifact": "public/reports/ocr-evaluation.json",
+      "limitations": [
+        "Classification weak (12/20) on synthetic images",
+        "Rotation and cropped documents degrade",
+        "OCR language assets load from public CDNs (requires network)"
+      ]
+    },
+    {
+      "id": "bm25-retrieval",
+      "area": "Retrieval",
+      "title": "Multilingual BM25 keyword retrieval",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "local held-out benchmark (Hit@5 19/20; MRR 0.950)",
+      "algorithm": "BM25 over clause-level chunks; Bengali/English/Banglish normalization",
+      "artifact": "public/reports/evaluation.json (retrieval section)",
+      "limitations": [
+        "20-query held-out set only",
+        "Keyword overlap cannot prove full support for compound requests"
+      ]
+    },
+    {
+      "id": "hashed-hybrid-retrieval",
+      "area": "Retrieval",
+      "title": "Hybrid retrieval: BM25 + hashed-vector fallback + RRF + rerank",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "local held-out benchmark (Hit@5 19/20 — parity with BM25, not superiority)",
+      "algorithm": "RRF fusion of BM25 and deterministic hashed lexical vectors (NOT neural embeddings) + MMR variant",
+      "artifact": "public/reports/evaluation.json (retrieval section)",
+      "limitations": [
+        "Hashed vectors are NOT neural embeddings",
+        "Hybrid has NOT beaten BM25 on the small benchmark",
+        "No neural embedding provider configured or verified"
+      ]
+    },
+    {
+      "id": "neural-embeddings",
+      "area": "Retrieval",
+      "title": "Neural multilingual embeddings",
+      "implementation": "planned",
+      "localTested": false,
+      "deployedConfig": false,
+      "runtime": "not-configured",
+      "verifiedAt": null,
+      "verifiedEnv": null,
+      "algorithm": "No embedding provider is configured; the semantic path uses the deterministic hashed fallback",
+      "artifact": "lib/civic/retrieval/semantic.mjs (honest fallback manifest)",
+      "limitations": [
+        "Not implemented as a live capability; never claimed",
+        "Would require an authorized provider and a measured benefit over BM25"
+      ]
+    },
+    {
+      "id": "llm-generation",
+      "area": "AI assistant",
+      "title": "Server-side gated LLM generation (provider abstraction)",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "sandbox zai SDK live smoke test on glm-4-plus (npm run test:ai:live, bounded)",
+      "algorithm": "Structured JSON generation; validated claims + verbatim evidence; engine abstentions override the model",
+      "artifact": "tests/live.mjs (opt-in, bounded, honest SKIP when unconfigured)",
+      "limitations": [
+        "The model never authors the visible answer",
+        "Live inference availability depends on runtime credentials",
+        "No Bengali-specific generation quality benchmark exists"
+      ]
+    },
+    {
+      "id": "privacy-guard",
+      "area": "Privacy",
+      "title": "Defense-in-depth outbound privacy guard (JS recognizers)",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "local 100-case privacy benchmark (0/71 observed leakage with combined layers)",
+      "algorithm": "Browser minimization → JS recognizers → (optional Presidio) → placeholder anonymization → outbound validation",
+      "artifact": "public/reports/privacy-evaluation.json",
+      "limitations": [
+        "Benchmark covers fictional Bangladeshi formats only",
+        "Absence of detected PII never proves input is anonymous"
+      ]
+    },
+    {
+      "id": "presidio-service",
+      "area": "Privacy",
+      "title": "Microsoft Presidio Python service (Bangladesh recognizers)",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": false,
+      "runtime": "local-verification-only",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "local pytest 23/23 (service runs on its own host; cannot run on the Vercel runtime)",
+      "algorithm": "FastAPI Presidio analyzer/anonymizer with BD NID, phone, passport recognizers",
+      "artifact": "public/reports/privacy-evaluation.json",
+      "limitations": [
+        "NOT deployed publicly — the app honestly reports it unavailable",
+        "JS recognizers remain the production boundary"
+      ]
+    },
+    {
+      "id": "supabase-auth-review",
+      "area": "Human review",
+      "title": "Supabase authentication + PostgreSQL human-review workflow",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": false,
+      "runtime": "local-verification-only",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "embedded PostgreSQL 16 via pgserver + Supabase auth shim (38/38 RLS + workflow matrix)",
+      "algorithm": "RLS deny-by-default + transactional SQL functions + append-only audit chain (prev_hash-bound)",
+      "artifact": "public/reports/supabase-rls.json",
+      "limitations": [
+        "Hosted Supabase is NOT configured — no hosted login or persistence exists in production",
+        "Local tests use an auth shim, not the hosted platform",
+        "Auth callback cookie pattern unit-tested 10/10; hosted end-to-end unverifiable without credentials"
+      ]
+    },
+    {
+      "id": "voice-input",
+      "area": "Voice",
+      "title": "Voice recording + server-side transcription",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "30-utterance synthesized benchmark (English 7/10 WER 3.6%)",
+      "algorithm": "MediaRecorder → bounded /api/transcribe → provider abstraction; own budget and provider identity",
+      "artifact": "public/reports/voice-evaluation.json",
+      "limitations": [
+        "Bengali WER 133.7% and Banglish WER 112.4% — the sandbox provider is NOT Bengali-capable (measured)",
+        "Audio leaves the browser before redaction (disclosed)",
+        "Typed multilingual questions remain fully available"
+      ]
+    },
+    {
+      "id": "distributed-ratelimit",
+      "area": "Security",
+      "title": "Shared rate limiting and call budgets (Upstash Redis REST)",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": false,
+      "runtime": "not-configured",
+      "verifiedAt": null,
+      "verifiedEnv": null,
+      "algorithm": "Upstash /pipeline INCR+EXPIRE NX (documented flat wire format); separate LLM/embedding/transcription daily budgets; HMAC identifiers",
+      "artifact": "tests/suites/ai.mjs + privacyGuard.mjs (validated transport seam)",
+      "limitations": [
+        "No real Upstash credentials exist — real-store concurrency is UNVERIFIED (transport tests are seams, not service verification)",
+        "Without the store, windows are per-instance only"
+      ]
+    },
+    {
+      "id": "letters-export",
+      "area": "Citizen workflow",
+      "title": "Bilingual clarification letters + export + session clearing",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "production build browser verification (letters, export, clearing)",
+      "algorithm": "Deterministic editable templates; evidence-linked; citizen-initiated only",
+      "artifact": "public/reports/evaluation.json (letters suite)",
+      "limitations": [
+        "Never submitted automatically to any office"
+      ]
+    },
+    {
+      "id": "evidence-registry",
+      "area": "Evidence",
+      "title": "Versioned official-source evidence registry",
+      "implementation": "implemented",
+      "localTested": true,
+      "deployedConfig": true,
+      "runtime": "runtime-verified",
+      "verifiedAt": "2026-12-11",
+      "verifiedEnv": "registry integrity regression (12 sources, 28 clause chunks, corpus hash)",
+      "algorithm": "Zod-validated registry; verbatim passages; per-source access status; document hashes",
+      "artifact": "public/reports/source-registry.json",
+      "limitations": [
+        "0 specialist-reviewed records",
+        "1 discovery-only source (SRC-05) is not evidence",
+        "5 sources environment-blocked at retrieval time"
+      ]
+    }
+  ]
+}

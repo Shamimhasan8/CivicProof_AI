@@ -20,6 +20,7 @@ import psycopg
 import pgserver
 
 MIGRATION = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0001_human_review.sql"
+MIGRATION_0002 = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0002_security_closure.sql"
 
 AUTH_SHIM = """
 create schema if not exists auth;
@@ -60,6 +61,9 @@ class Harness:
         self.admin.execute("grant usage on schema public to public")
         self.admin.execute(AUTH_SHIM)
         self.admin.execute(MIGRATION.read_text())
+        # Corrective security migration (Prompt 06): applied after 0001 on
+        # both fresh and upgrade paths.
+        self.admin.execute(MIGRATION_0002.read_text())
 
     def _role_exists(self):
         return self.admin.execute(
@@ -351,6 +355,83 @@ def test_permission_matrix():
     a.execute("select count(*) from public.cases where idempotency_key = 'tx-bad-1'")
     leftovers = a.execute("select count(*) from public.cases where idempotency_key = 'tx-bad-1'").fetchone()[0]
     record("RLS-27 failed submissions roll back completely (no partial rows)", d and leftovers == 0, f"leftover={leftovers}")
+
+    # ═══ Migration 0002 closure (Prompt 06 Phase 1.2/1.3/1.4) ════════════
+    tx_case_id = None
+    ok, err, cur = try_run(
+        a,
+        "select id from public.cases where idempotency_key = 'tx-ok-1'",
+    )
+    if ok and cur and cur.rowcount:
+        tx_case_id = cur.fetchone()[0]
+
+    # 28 — owner can no longer UPDATE or DELETE findings directly (0001's
+    # findings_owner FOR ALL is narrowed to insert+select).
+    d, err = denied(a, "update public.case_findings set safe_summary = 'rewritten' where case_id = %s", (tx_case_id,))
+    d2, _ = denied(a, "delete from public.case_findings where case_id = %s", (tx_case_id,))
+    record("RLS-28 findings are insert-only for owners (no update, no delete)", d and d2, err or "")
+
+    # 29 — the audit hash chain now BINDS prev_hash: verify_audit_chain
+    # returns 0 (intact) for the freshly created case chains.
+    ok, err, cur = try_run(ad, "select public.verify_audit_chain(%s)", (tx_case_id,))
+    intact = ok and cur and cur.fetchone()[0] == 0
+    record("RLS-29 audit chain binds prev_hash and verifies intact (0)", intact, err or "")
+
+    # 30 — tampering with a stored hash is DETECTED by the verifier.
+    h.admin.execute(
+        "update public.audit_events set event_hash = 'deadbeef' where case_id = %s and seq ="
+        " (select min(seq) from public.audit_events where case_id = %s)",
+        (tx_case_id, tx_case_id),
+    )
+    ok, err, cur = try_run(ad, "select public.verify_audit_chain(%s)", (tx_case_id,))
+    tamper_detected = ok and cur and cur.fetchone()[0] != 0
+    record("RLS-30 a tampered event hash is detected by verify_audit_chain", tamper_detected, err or "")
+
+    # 31 — reviewer UPDATE on review_requests is constrained to status only.
+    # (The reviewer of case_id was revoked at RLS-22, so use a fresh cycle.)
+    a.execute(
+        "insert into public.cases (owner_id, service, idempotency_key) values (%s, 'passport_reissue', 'idem-3') returning id",
+        (alice,),
+    )
+    case3 = a.execute("select id from public.cases where idempotency_key = 'idem-3'").fetchone()[0]
+    a.execute("insert into public.review_requests (case_id, review_reason) values (%s, 'AMBIGUOUS_CONTEXT')", (case3,))
+    a.commit()
+    ad.execute("select public.assign_reviewer(%s, %s, 'high')", (case3, reviewer2))
+    ad.commit()
+    r4 = h.session(reviewer2)
+    d, err = denied(
+        r4,
+        "update public.review_requests set priority = 'low', assigned_reviewer_id = %s where case_id = %s",
+        (reviewer, case3),
+    )
+    record("RLS-31 reviewers cannot reassign or reprioritize requests", d, err or "")
+
+    # 31b — the assigned reviewer CAN still flip status ASSIGNED → STARTED.
+    ok, err = allowed(r4, "update public.review_requests set status = 'STARTED' where case_id = %s", (case3,))
+    record("RLS-31b assigned reviewer can start the assigned request", ok, err)
+
+    # 31c — invalid status jumps are rejected by the guard.
+    d, err = denied(r4, "update public.review_requests set status = 'CANCELLED' where case_id = %s", (case3,))
+    record("RLS-31c invalid reviewer status transitions rejected", d, err or "")
+
+    # 32 — consent events are immutable history: no update, no delete.
+    d, err = denied(a, "update public.consent_events set withdrawn_at = null where case_id = %s", (tx_case_id,))
+    d2, _ = denied(a, "delete from public.consent_events where case_id = %s", (tx_case_id,))
+    record("RLS-32 consent history is append-only (no update, no delete)", d and d2, err or "")
+
+    # 33 — retention: admin archive_expired_cases() transitions expired
+    # cases to ARCHIVED; non-admins are refused.
+    h.admin.execute("update public.cases set retention_until = now() - interval '1 day' where id = %s", (case3,))
+    ok, err, cur = try_run(ad, "select public.archive_expired_cases()")
+    archived = ok and cur is not None
+    d, _ = denied(a, "select public.archive_expired_cases()")
+    record("RLS-33 retention archival is admin-only and functional", archived and d, err or "")
+    status3 = h.admin.execute("select case_status from public.cases where id = %s", (case3,)).fetchone()[0]
+    record("RLS-33b expired case transitioned to ARCHIVED", status3 == "ARCHIVED", f"status={status3}")
+
+    # 34 — the purge helper is NOT callable by authenticated users at all.
+    d, err = denied(ad, "select public.purge_archived_cases(7)")
+    record("RLS-34 scheduled purge is service-role-only (admins refused)", d, err or "")
 
     # Persist the machine-readable report.
     RESULTS["runDate"] = None

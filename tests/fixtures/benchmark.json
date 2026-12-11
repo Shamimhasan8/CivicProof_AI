@@ -1460,6 +1460,42 @@
     "source": "LLM calls are counted individually (retries included) and budgets are separated per call kind"
   },
   {
+    "id": "AI-21c",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "shared store posts flat INCR/EXPIRE NX pipelines to /pipeline (3 windows: session, ip, daily)"
+  },
+  {
+    "id": "AI-21d",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "store count above the window limit refuses the request globally"
+  },
+  {
+    "id": "AI-21e-malformed",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "malformed store (malformed) never bypasses limits and fail-closes paid providers"
+  },
+  {
+    "id": "AI-21e-command-error",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "malformed store (command-error) never bypasses limits and fail-closes paid providers"
+  },
+  {
+    "id": "AI-21e-http-error",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "malformed store (http-error) never bypasses limits and fail-closes paid providers"
+  },
+  {
+    "id": "AI-21e-unreachable",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "malformed store (unreachable) never bypasses limits and fail-closes paid providers"
+  },
+  {
     "id": "LTR-en-01",
     "group": "clarification letters",
     "expected": true,
@@ -1967,7 +2003,7 @@
     "id": "RL-01",
     "group": "distributed rate limiting",
     "expected": true,
-    "source": "the store receives a valid atomic INCR+EXPIRE-NX pipeline command"
+    "source": "the store receives the documented flat INCR+EXPIRE-NX pipeline at the /pipeline endpoint"
   },
   {
     "id": "RL-02",
@@ -2112,5 +2148,89 @@
     "group": "reviewer outcomes",
     "expected": true,
     "source": "exactly five constrained outcomes, none of which is an approval"
+  },
+  {
+    "id": "CAP-01",
+    "group": "capability registry",
+    "expected": true,
+    "source": "capability ids are unique"
+  },
+  {
+    "id": "CAP-02",
+    "group": "capability registry",
+    "expected": true,
+    "source": "every capability carries a valid implementation status"
+  },
+  {
+    "id": "CAP-03",
+    "group": "capability registry",
+    "expected": true,
+    "source": "every capability carries at least one honest limitation"
+  },
+  {
+    "id": "CAP-04",
+    "group": "capability registry",
+    "expected": true,
+    "source": "every runtime-verified capability records its verification date and environment"
+  },
+  {
+    "id": "CAP-05",
+    "group": "capability registry",
+    "expected": true,
+    "source": "planned capabilities never claim tests, deployment or runtime verification"
+  },
+  {
+    "id": "CAP-06",
+    "group": "capability registry",
+    "expected": true,
+    "source": "neural embeddings are planned, never claimed as implemented"
+  },
+  {
+    "id": "CAP-07",
+    "group": "capability registry",
+    "expected": true,
+    "source": "hashed-vector retrieval is implemented and explicitly labeled NOT neural"
+  },
+  {
+    "id": "CAP-08",
+    "group": "capability registry",
+    "expected": true,
+    "source": "LLM generation is implemented with honest runtime-availability limitations"
+  },
+  {
+    "id": "CAP-09",
+    "group": "capability registry",
+    "expected": true,
+    "source": "Supabase verification is local-only and never presented as hosted authentication"
+  },
+  {
+    "id": "CAP-10",
+    "group": "capability registry",
+    "expected": true,
+    "source": "Presidio local tests are never presented as production deployment"
+  },
+  {
+    "id": "CAP-11",
+    "group": "capability registry",
+    "expected": true,
+    "source": "voice limitations state the measured Bengali failure honestly"
+  },
+  {
+    "id": "CAP-12",
+    "group": "capability registry",
+    "expected": true,
+    "source": "badges distinguish verified / not-configured / local-only"
+  },
+  {
+    "id": "CAP-13",
+    "group": "capability registry",
+    "expected": true,
+    "source": "unknown capability ids throw (silent unknowns hide lies)"
+  },
+  {
+    "id": "CAP-14",
+    "group": "capability registry",
+    "expected": true,
+    "source": "capabilityMatrix counts are internally consistent"
   }
 ]

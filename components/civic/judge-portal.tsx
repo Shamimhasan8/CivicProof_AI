@@ -870,21 +870,34 @@ export function ArchitecturePortal() {
               <td>Complete synthetic scenario from the dashboard</td>
             </tr>
             <tr>
-              <td>LLM, embeddings, semantic RAG</td>
+              <td>LLM generation (gated, evidence-bound)</td>
               <td>
-                <Badge>Planned — not deployed</Badge>
+                <Badge tone="amber">Implemented · configuration-dependent</Badge>
               </td>
-              <td>No provider credentials configured; no model inference in this release</td>
+              <td>Integration code exists and was live-verified once on the sandbox provider; production availability depends on runtime credentials</td>
+            </tr>
+            <tr>
+              <td>Neural embeddings</td>
+              <td>
+                <Badge>Planned — never claimed</Badge>
+              </td>
+              <td>Semantic path uses a clearly labeled deterministic hashed fallback; no neural provider configured</td>
             </tr>
             <tr>
               <td>Authenticated case storage, admin review workflows</td>
               <td>
-                <Badge>Planned — not deployed</Badge>
+                <Badge tone="amber">Implemented · local verification only</Badge>
               </td>
-              <td>Proposed SQL schema included (migrations/) but not applied</td>
+              <td>Verified against real PostgreSQL 16 (38/38 RLS matrix) with an auth shim; hosted Supabase is not configured</td>
             </tr>
           </tbody>
         </table>
+        <p>
+          The rows above describe the deterministic core. The centralized capability registry
+          (<code>lib/civic/capabilities/registry.mjs</code>) is the single source of truth for the full matrix —
+          implementation status, local test status, deployment configuration, runtime verification and per-capability
+          limitations are reported as separate facts there, and no global “implemented” badge exists anywhere.
+        </p>
       </section>
 
       <section className="panel doc-section">
@@ -995,8 +1008,8 @@ export function SecurityPortal() {
   ];
   const limits: string[] = [
     'A SYNTHETIC marker is not a sensitive-data classifier: a real document could contain the word. This prototype must not be used for real citizen identity processing.',
-    'There is no user authentication, no role-based access control and no production case database; administrative infrastructure is intentionally absent rather than hidden behind a fake login.',
-    'No distributed rate limiter exists yet; endpoints are stateless and perform bounded work only.',
+    'Hosted authentication is not configured: the Supabase-authenticated review workflow is implemented and verified against real PostgreSQL 16 (38/38 RLS matrix) but runs nowhere in production — those pages show an honest disabled state, not a fake login.',
+    'The distributed rate limiter is implemented against the documented Upstash REST pipeline and validated through transport-level tests, but no real Upstash credentials exist: production windows are per-instance only until a store is configured.',
     'OCR libraries and language models download from public CDNs; subresource integrity and a strict CSP are future work.',
     'Browser storage is accessible to the browser itself (extensions, shared devices, physical access). Session restore can preserve sessionStorage; explicit deletion is provided.',
     'Hosting infrastructure may retain operational request metadata; no platform-level retention guarantee is claimed.',

@@ -19,12 +19,30 @@ const MAX_BYTES = 1_500_000;
 export async function POST(request: NextRequest) {
   try {
     const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
+    // Voice policy closure (Prompt 06 Phase 1.6): transcription is gated and
+    // budgeted under its OWN provider identity — never the chat provider's.
     const config = resolveAIConfig();
-    const gate = await consumeAIRequest({ ip, provider: config.provider, limits: { ...config.limits, maxRequestsPerSession: 5, maxRequestsPerIp: 10 } });
+    const { provider: transcriptionProvider } = transcriptionConfig({
+      provider: process.env.AI_TRANSCRIPTION_PROVIDER || config.provider,
+      transcriptionModel: process.env.AI_TRANSCRIPTION_MODEL,
+    });
+    // Voice may be disabled independently of chat AI (AI_TRANSCRIPTION_ENABLED
+    // =false); unverified Bengali-capable providers stay off until measured.
+    if (/^(false|0|no)$/i.test(process.env.AI_TRANSCRIPTION_ENABLED || '')) {
+      return NextResponse.json(
+        { error: 'Voice transcription is disabled on this deployment. Typed questions remain fully available.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    const gate = await consumeAIRequest({
+      ip,
+      provider: transcriptionProvider,
+      limits: { ...config.limits, maxRequestsPerSession: 5, maxRequestsPerIp: 10 },
+    });
     if (!gate.allowed) {
       return NextResponse.json({ error: 'Too many transcription requests. Try again later.' }, { status: 429, headers: { 'Retry-After': String(gate.retryAfterSeconds || 3600) } });
     }
-    const budget = await consumeBudget({ kind: 'transcription', limits: config.limits, provider: config.provider });
+    const budget = await consumeBudget({ kind: 'transcription', limits: config.limits, provider: transcriptionProvider });
     if (!budget.allowed) {
       return NextResponse.json({ error: 'Daily transcription budget exhausted.' }, { status: 429, headers: { 'Retry-After': '86400' } });
     }
@@ -82,11 +100,13 @@ export async function GET() {
     transcriptionModel: process.env.AI_TRANSCRIPTION_MODEL,
   });
   const available = provider === 'openai' ? Boolean(process.env.OPENAI_API_KEY) : true; // zai availability is probed on use
+  const enabled = !/^(false|0|no)$/i.test(process.env.AI_TRANSCRIPTION_ENABLED || '');
   return NextResponse.json(
     {
       provider,
       model,
       configured: available,
+      enabled,
       maxSeconds: 30,
       note: 'Audio is sent to the transcription provider BEFORE any text redaction — recordings must stay fictional and non-sensitive.',
     },

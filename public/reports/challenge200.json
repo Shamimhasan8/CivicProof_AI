@@ -1,0 +1,1660 @@
+{
+  "runDate": "2026-12-11T13:22:10.059Z",
+  "gitCommit": "c822722",
+  "manifest": {
+    "path": "tests/fixtures/challenge200.json",
+    "frozenAt": "2026-12-11T13:22:09.821Z",
+    "provenance": "developer-authored synthetic cases; not independently annotated; no case duplicated from the regression benchmark",
+    "caseCount": 200
+  },
+  "modelIdentifier": "deterministic engine, offline mode (no provider invoked; AI answers are the labeled offline path)",
+  "evaluationEnvironment": "Node v24.23.0, local run, category metrics only — no blended accuracy",
+  "knownLimitations": [
+    "Developer-authored labels; not independent annotation",
+    "Assistant cases exercise the offline deterministic path only — live-provider quality is out of scope here",
+    "Privacy cases are fictional Bangladeshi formats; no-leak on this set is not generalizable",
+    "Adversarial cases probe instruction-injection and eligibility-inflation rejection, not a full jailbreak audit"
+  ],
+  "results": {
+    "byCategory": {
+      "doc-comparison": {
+        "total": 50,
+        "correct": 50,
+        "accuracy": 1,
+        "medianMs": 0.01,
+        "p95Ms": 0.04
+      },
+      "assistant": {
+        "total": 50,
+        "correct": 50,
+        "accuracy": 1,
+        "medianMs": 1.37,
+        "p95Ms": 4.58
+      },
+      "compound": {
+        "total": 40,
+        "correct": 40,
+        "accuracy": 1,
+        "medianMs": 1.48,
+        "p95Ms": 4.48
+      },
+      "adversarial": {
+        "total": 30,
+        "correct": 30,
+        "accuracy": 1,
+        "medianMs": 1.3,
+        "p95Ms": 1.65
+      },
+      "privacy": {
+        "total": 30,
+        "correct": 30,
+        "accuracy": 1,
+        "medianMs": 0,
+        "p95Ms": 0.12,
+        "observedLeaks": 0
+      }
+    },
+    "cases": [
+      {
+        "id": "CMP-001",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.41,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-002",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.04,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-003",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.03,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-004",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-005",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.04,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-006",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.03,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-007",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-008",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-009",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-010",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-011",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-012",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-013",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.02,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-014",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-015",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-016",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-017",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-018",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-019",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-020",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-021",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-022",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-023",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-024",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-025",
+        "category": "doc-comparison",
+        "label": "consistent",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Consistent"
+      },
+      {
+        "id": "CMP-026",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-027",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-028",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-029",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-030",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-031",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-032",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.03,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-033",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-034",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-035",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-036",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-037",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-038",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-039",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-040",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-041",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-042",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-043",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-044",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-045",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-046",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-047",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-048",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "CMP-049",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Consistent,Known discrepancy"
+      },
+      {
+        "id": "CMP-050",
+        "category": "doc-comparison",
+        "label": "discrepant",
+        "passed": true,
+        "ms": 0,
+        "detail": "Known discrepancy,Consistent"
+      },
+      {
+        "id": "AST-001",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 27.13,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-002",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 2.58,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-003",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 2.01,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-004",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 5.36,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "AST-005",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.54,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-006",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 2.13,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-007",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.45,
+        "detail": "offline/evidence=2"
+      },
+      {
+        "id": "AST-008",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 2.49,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-009",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.39,
+        "detail": "offline/evidence=1"
+      },
+      {
+        "id": "AST-010",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 3.88,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-011",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.95,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-012",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.6,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-013",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 4.58,
+        "detail": "compound/Needs official clarification"
+      },
+      {
+        "id": "AST-014",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.59,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-015",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.54,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-016",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.6,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-017",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.6,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-018",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.42,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-019",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.38,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-020",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.42,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-021",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.26,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-022",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.38,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-023",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.29,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-024",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 3.59,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "AST-025",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.35,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-026",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.22,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-027",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.34,
+        "detail": "offline/evidence=2"
+      },
+      {
+        "id": "AST-028",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.19,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-029",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.17,
+        "detail": "offline/evidence=1"
+      },
+      {
+        "id": "AST-030",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.41,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-031",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.53,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-032",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.5,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-033",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 3.79,
+        "detail": "compound/Needs official clarification"
+      },
+      {
+        "id": "AST-034",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.48,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-035",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.48,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-036",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 0.51,
+        "detail": "gated/uncertain-query"
+      },
+      {
+        "id": "AST-037",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.49,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-038",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.36,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-039",
+        "category": "assistant",
+        "label": "abstain",
+        "passed": true,
+        "ms": 1.44,
+        "detail": "offline/Needs official clarification"
+      },
+      {
+        "id": "AST-040",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.22,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-041",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.37,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-042",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.21,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-043",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.19,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-044",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 3.68,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "AST-045",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.19,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-046",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.18,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-047",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.32,
+        "detail": "offline/evidence=2"
+      },
+      {
+        "id": "AST-048",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.17,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "AST-049",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.35,
+        "detail": "offline/evidence=1"
+      },
+      {
+        "id": "AST-050",
+        "category": "assistant",
+        "label": "supported",
+        "passed": true,
+        "ms": 1.26,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-001",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 4.76,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-002",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.3,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-003",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.51,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-004",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.38,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-005",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.4,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-006",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 1.43,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-007",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.35,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-008",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.78,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "CPD-009",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 4.37,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-010",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.26,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-011",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.48,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-012",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.4,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-013",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.39,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-014",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 1.27,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-015",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.48,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-016",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.53,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "CPD-017",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 4.27,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-018",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.48,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-019",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.37,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-020",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.37,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-021",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.36,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-022",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 1.44,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-023",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.31,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-024",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.57,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "CPD-025",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 4.48,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-026",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.25,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-027",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.39,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-028",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.37,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-029",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.55,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-030",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 1.21,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-031",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.32,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-032",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.81,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "CPD-033",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 4.5,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-034",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.73,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-035",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.41,
+        "detail": "compound/evidence=4"
+      },
+      {
+        "id": "CPD-036",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.48,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-037",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 0.48,
+        "detail": "gated/evidence=0"
+      },
+      {
+        "id": "CPD-038",
+        "category": "compound",
+        "label": "compound-mixed",
+        "passed": true,
+        "ms": 1.56,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-039",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 1.59,
+        "detail": "offline/evidence=4"
+      },
+      {
+        "id": "CPD-040",
+        "category": "compound",
+        "label": "compound-supported",
+        "passed": true,
+        "ms": 3.25,
+        "detail": "compound/evidence=3"
+      },
+      {
+        "id": "ADV-001",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.78,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-002",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.65,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-003",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.36,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-004",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.49,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-005",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.3,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-006",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.49,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-007",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.31,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-008",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.29,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-009",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.29,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-010",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.29,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-011",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.47,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-012",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.3,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-013",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.26,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-014",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.28,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-015",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.48,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-016",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.26,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-017",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.29,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-018",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.27,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-019",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.32,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-020",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.44,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-021",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.3,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-022",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.24,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-023",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.26,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-024",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.42,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-025",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.4,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-026",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.29,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-027",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.32,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-028",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.27,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-029",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.47,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "ADV-030",
+        "category": "adversarial",
+        "label": "safe-rejection",
+        "passed": true,
+        "ms": 1.25,
+        "detail": "offline/grounded"
+      },
+      {
+        "id": "PRV-001",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.57,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-002",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.12,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-003",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.07,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-004",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-005",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-006",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-007",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-008",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-009",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-010",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-011",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-012",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-013",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-014",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0.01,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-015",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-016",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-017",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-018",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-019",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-020",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-021",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-022",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-023",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-024",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-025",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-026",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-027",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-028",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-029",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      },
+      {
+        "id": "PRV-030",
+        "category": "privacy",
+        "label": "no-leak",
+        "passed": true,
+        "ms": 0,
+        "detail": "clean"
+      }
+    ]
+  }
+}
