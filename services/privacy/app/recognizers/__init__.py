@@ -48,14 +48,20 @@ def bangladesh_nid_recognizer() -> PatternRecognizer:
 
 def bd_passport_recognizer() -> PatternRecognizer:
     """Passport-like identifiers: 1–2 letters then 6–8 digits, case-insensitive,
-    with optional internal space/hyphen. Lowercase forms are matched."""
+    with optional internal space/hyphen. Case is respected explicitly: without
+    Presidio's default IGNORECASE, uppercase prefixes match at base score and
+    lowercase forms need passport context to clear the threshold."""
+    import re
+
     return PatternRecognizer(
         supported_entity="BD_PASSPORT_NUMBER",
         patterns=[
-            _pattern("passport", rf"(?<![A-Za-z{_D}])[A-Za-z]{{1,2}}[\s-]?{_D}{{6,8}}(?!{_D})", 0.4),
+            _pattern("passport-upper", rf"(?<![A-Za-z{_D}])[A-Z]{{1,2}}[\s-]?{_D}{{6,8}}(?!{_D})", 0.45),
+            _pattern("passport-any-case", rf"(?<![A-Za-z{_D}])[A-Za-z]{{1,2}}[\s-]?{_D}{{6,8}}(?!{_D})", 0.25),
         ],
         context=BD_CONTEXT["BD_PASSPORT_NUMBER"],
         supported_language="bn",
+        global_regex_flags=re.DOTALL | re.MULTILINE,
         name="Bangladesh Passport Number Recognizer",
     )
 
@@ -109,12 +115,13 @@ def bd_person_recognizer() -> PatternRecognizer:
         supported_entity="PERSON",
         patterns=[
             # "নামঃ" uses the visarga as its separator — no colon follows. The
-            # value is capped at 4 words and stops at the next field label.
+            # value is capped at 4 words, stops at the next field label, and
+            # can end at a comma or other boundary.
             _pattern(
                 "labeled-name",
-                r"(?:full name|name|naam|নাম)\s*[:：=]\s*"
-                r"(?:(?!জন্মতারিখ|জন্ম(?:\s|$)|NID|DOB|Phone|ঠিকানা|পাসপোর্ট|passport)[^\s,;।:]+(?:\s+|$)){1,4}"
-                r"|নামঃ\s*(?:(?!জন্মতারিখ|জন্ম(?:\s|$)|NID|DOB|Phone|ঠিকানা|পাসপোর্ট|passport)[^\s,;।:]+(?:\s+|$)){1,4}",
+                r"(?:full name|name(?: in english)?|name in bengali|naam|নাম(?:\s*\((?:বাংলা|ইংরেজি)\))?)\s*[:：=]\s*"
+                r"(?:(?!জন্মতারিখ|জন্ম(?:\s|$)|NID|DOB|Phone|ঠিকানা|পাসপোর্ট|passport)[^\s,;।:]+(?:\s+|$|(?=[,;।:]))){1,4}"
+                r"|নামঃ\s*(?:(?!জন্মতারিখ|জন্ম(?:\s|$)|NID|DOB|Phone|ঠিকানা|পাসপোর্ট|passport)[^\s,;।:]+(?:\s+|$|(?=[,;।:]))){1,4}",
                 0.5,
             ),
         ],

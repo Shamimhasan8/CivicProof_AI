@@ -17,7 +17,12 @@
     "dev:sites": "node scripts/run-framework.mjs dev",
     "build:sites": "node scripts/run-framework.mjs build",
     "start:sites": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
-    "test:production": "node scripts/verify-production.mjs"
+    "test:production": "node scripts/verify-production.mjs",
+    "test:documents": "node tests/evaluate.mjs",
+    "test:safety": "node tests/evaluate.mjs",
+    "test:privacy": "node scripts/eval-privacy.mjs",
+    "eval:privacy": "node scripts/eval-privacy.mjs",
+    "test:ai:live": "node tests/live.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

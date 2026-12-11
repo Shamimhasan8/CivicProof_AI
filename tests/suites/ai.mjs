@@ -129,27 +129,9 @@ export async function run(add) {
     'model calls are counted individually and the budget blocks further calls');
   resetLimitsForTest();
 
-  // Live inference smoke test: runs only where a provider initializes.
-  let live;
-  try {
-    live = await answerQuery('হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?');
-  } catch (err) {
-    live = { mode: 'error', error: String(err?.message || err).slice(0, 120) };
-  }
-  add('AI-22', 'ai live smoke', true, ['live', 'offline'].includes(live.mode),
-    'real provider inference runs when available, labeled offline otherwise (no mock is ever used)');
-  if (live.mode === 'live') {
-    add('AI-23', 'ai live smoke', true,
-      live.provider === 'zai' && !!live.chatModel && live.answer.length > 20,
-      `LIVE inference: provider=${live.provider} model=${live.chatModel}`);
-    add('AI-24', 'ai live smoke', true,
-      live.evidence.length > 0 && live.claims.every((c) => !c.evidenceIds || c.evidenceIds.every((id) => live.evidence.some((e) => e.evidenceId === id))),
-      'live claims cite only evidence actually retrieved');
-    add('AI-25', 'ai live smoke', true, live.engineStatus === 'Conditionally supported' || live.engineStatus === 'Supported by available official guidance',
-      'deterministic engine status ships alongside the live answer');
-    add('AI-26', 'ai live smoke', true,
-      (live.answer.includes('CivicProof') || live.answer.includes("CivicProof's")) && ['SUPPORTED', 'NEEDS_REVIEW', 'ABSTAIN'].includes(live.findingStatus),
-      'live answers are deterministically composed (never raw model prose) with an application-computed finding status');
-  }
-  return { mode: live.mode, provider: live.provider || null, chatModel: live.chatModel || null, cannedValidationExercised: true };
+  // Phase 21: the live-provider smoke cases moved to tests/live.mjs
+  // (npm run test:ai:live) — the mandatory build suite is strictly
+  // deterministic and offline-compatible. Canned test doubles remain for the
+  // validation machinery, clearly labeled, never presented as runtime AI.
+  return { mode: 'offline-deterministic', provider: null, chatModel: null, cannedValidationExercised: true, liveMoved: 'npm run test:ai:live' };
 }
