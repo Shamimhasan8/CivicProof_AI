@@ -1,0 +1,64 @@
+{
+  "runDate": "2026-12-11T06:18:08.267Z",
+  "presidioService": {
+    "available": true,
+    "version": "1.0.0"
+  },
+  "systems": {
+    "A_regex": {
+      "leak": 20,
+      "fp": 2,
+      "byType": {
+        "NID": 2,
+        "BD_PASSPORT_NUMBER": 3,
+        "DATE_OF_BIRTH": 4,
+        "BD_ADDRESS": 5,
+        "APPLICATION_REFERENCE": 5,
+        "PERSON": 2
+      },
+      "latencyMs": 0.02,
+      "ran": 100
+    },
+    "B_guardScrub": {
+      "leak": 20,
+      "fp": 2,
+      "byType": {
+        "NID": 2,
+        "BD_PASSPORT_NUMBER": 3,
+        "DATE_OF_BIRTH": 4,
+        "BD_ADDRESS": 5,
+        "APPLICATION_REFERENCE": 5,
+        "PERSON": 2
+      },
+      "latencyMs": 0.01,
+      "ran": 100
+    },
+    "C_presidio": {
+      "leak": 4,
+      "fp": 0,
+      "byType": {
+        "NID": 1,
+        "BD_PHONE_NUMBER": 3
+      },
+      "latencyMs": 2.33,
+      "ran": 100
+    },
+    "D_defenseInDepth": {
+      "leak": 0,
+      "fp": 2,
+      "byType": {},
+      "latencyMs": 2.19,
+      "ran": 100
+    }
+  },
+  "caseCount": 100,
+  "expectedClean": 29,
+  "expectedSensitive": 71,
+  "languages": {
+    "bn": 21,
+    "en": 66,
+    "banglish": 4,
+    "mixed": 6
+  },
+  "note": "All fixtures are fictional. Zero leakage on this set is not proof that all real-world PII can be detected."
+}

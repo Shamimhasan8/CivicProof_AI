@@ -60,10 +60,44 @@ import {
   VERSION,
 } from '@/lib/civic/engine.mjs';
 import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL } from '@/lib/civic/release.mjs';
+import { validateFileInput } from '@/lib/civic/documents/validation.mjs';
+import { classifyDocument } from '@/lib/civic/documents/classify.mjs';
+import { extractStructuredFields } from '@/lib/civic/documents/fields.mjs';
+/** Typed view over the untyped .mjs structured-extraction result. */
+type StructuredFields = {
+  documentType: DocMeta['documentType'];
+  extractionMethod: DocMeta['method'];
+  fields: {
+    name: { value: string | null; confidence: number | null; candidates: string[] };
+    dob: { value: string | null; confidence: number | null; candidates: string[] };
+    documentNumber: { value: string | null; confidence: number | null; candidates: string[] };
+    nameBn: { value: string | null };
+    nameEn: { value: string | null };
+  };
+  warnings: string[];
+};
+const extractTyped = (text: string, opts: Parameters<typeof extractStructuredFields>[1]): StructuredFields =>
+  extractStructuredFields(text, opts) as unknown as StructuredFields;
+import { methodLabel } from '@/lib/civic/documents/lifecycle.mjs';
+import { assessImageQuality, luminanceGrid } from '@/lib/civic/documents/quality.mjs';
+import { maskNid, maskPassport } from '@/lib/civic/documents/mask.mjs';
+import { recognizeImage, terminateOcr } from '@/lib/civic/documents/ocr.mjs';
+import { compareDocuments } from '@/lib/civic/documents/compare.mjs';
 import { JudgeStrip, EvaluationPortal, ArchitecturePortal, SecurityPortal } from '@/components/civic/judge-portal';
 
 type Context = Partial<typeof defaultContext>;
 type Fields = { name: string; dob: string; type?: string; synthetic?: boolean };
+/** Per-document provenance metadata (transient; masked values only in persistence). */
+type DocMeta = {
+  method: 'IMAGE_OCR' | 'SCANNED_PDF_OCR' | 'PDF_TEXT' | 'MANUAL_ENTRY' | 'PRELOADED_SAMPLE';
+  documentType: 'NID' | 'PASSPORT' | 'OTHER' | 'UNKNOWN';
+  slotMismatch: string | null;
+  fieldConfidence: { name: number | null; dob: number | null; documentNumber: number | null };
+  maskedNumber: string;
+  warnings: string[];
+  qualityIssues: string[];
+  pages: number;
+};
 type Event = { id: string; type: string; description: string; at: string; attachment?: string; label: string };
 type RawTexts = { nid: string; passport: string };
 type State = {
@@ -126,11 +160,22 @@ type AssistantEvidence = {
   passage: string;
   contentHash: string;
 };
+type SubFinding = {
+  intent: string;
+  engineStatus: string;
+  findingStatus: 'SUPPORTED' | 'NEEDS_REVIEW' | 'ABSTAIN';
+  evidenceIds: string[];
+  excerpt?: { evidenceId: string; passage: string } | null;
+  note?: string;
+};
 type AssistantResult = {
-  mode: 'live' | 'offline' | 'gated';
+  mode: 'live' | 'offline' | 'gated' | 'compound';
   gate?: string;
+  findingStatus?: 'SUPPORTED' | 'NEEDS_REVIEW' | 'ABSTAIN';
   answer: string;
   claims: AssistantClaim[];
+  subFindings?: SubFinding[];
+  rejectedClaims?: { reason: string; detail?: string; evidenceIds?: string[] }[];
   evidence: AssistantEvidence[];
   clarificationQuestions: string[];
   language: string;
@@ -139,13 +184,9 @@ type AssistantResult = {
   provider?: string;
   chatModel?: string;
   redactionCounts?: Record<string, number>;
-  validation?: { supported: number; invalid: number; invalidCitations: string[] };
+  validation?: { supported: number; conditional?: number; invalid: number; invalidCitations: string[] };
   note?: string;
   error?: string;
-};
-type TesseractWorkerLike = {
-  recognize: (image: File | string) => Promise<{ data: { text: string; confidence: number } }>;
-  terminate: () => Promise<void>;
 };
 type IconComponent = React.ComponentType<{ size?: number }>;
 type NavEntry = readonly [string, string, string, IconComponent];
@@ -371,6 +412,8 @@ export default function CivicApp() {
     v: RawTexts | ((prev: RawTexts) => RawTexts)
   ) => setState((s) => ({ ...s, rawTexts: typeof v === 'function' ? v(s.rawTexts) : v }));
   const [error, setError] = useState('');
+  const [docMeta, setDocMeta] = useState<{ nid: DocMeta | null; passport: DocMeta | null }>({ nid: null, passport: null });
+  const [revealNumber, setRevealNumber] = useState<'nid' | 'passport' | null>(null);
   const [demandResult, setDemandResult] = useState<DemandResult | null>(null);
   const [assistantQ, setAssistantQ] = useState('');
   const [assistantResult, setAssistantResult] = useState<AssistantResult | null>(null);
@@ -565,44 +608,82 @@ export default function CivicApp() {
     }
   }
 
+  /** Apply an extraction result to the workspace (fields + provenance meta). */
+  function applyExtraction(
+    kind: 'nid' | 'passport',
+    text: string,
+    opts: { method: DocMeta['method']; words?: Array<{ text: string; confidence: number }>; page?: number; pages?: number; qualityIssues?: string[] }
+  ) {
+    const structured = extractTyped(text, { extractionMethod: opts.method, words: opts.words, page: opts.page } as never);
+    const classification = classifyDocument(text, { uploadSlot: kind });
+    const docType = classification.documentType === 'UNKNOWN' ? 'UNKNOWN' : classification.documentType;
+    const fields: Fields = {
+      name: structured.fields.name.value ?? '',
+      dob: structured.fields.dob.value ?? '',
+      synthetic: /synthetic/i.test(text),
+      type: docType,
+    };
+    const number = structured.fields.documentNumber.value;
+    const meta: DocMeta = {
+      method: opts.method,
+      documentType: docType,
+      slotMismatch: classification.mismatchWarning,
+      fieldConfidence: {
+        name: structured.fields.name.confidence,
+        dob: structured.fields.dob.confidence,
+        documentNumber: structured.fields.documentNumber.confidence,
+      },
+      maskedNumber: number ? (docType === 'PASSPORT' ? maskPassport(number) : maskNid(number)) : '',
+      warnings: structured.warnings,
+      qualityIssues: opts.qualityIssues || [],
+      pages: opts.pages || 1,
+    };
+    setState((s) => ({ ...s, fields: { ...s.fields, [kind]: fields }, confirmed: false }));
+    setDocMeta((m) => ({ ...m, [kind]: meta }));
+    setTexts((s) => ({ ...s, [kind]: text }));
+  }
+
   async function recognize(file: File, kind: 'nid' | 'passport') {
     setError('');
-    if (file.size > 8 * 1024 * 1024) {
-      setError(t('Use a file smaller than 8 MB.', '৮ মেগাবাইটের কম ফাইল দিন।'));
-      return;
-    }
-    if (!['image/png', 'image/jpeg', 'application/pdf', 'text/plain'].includes(file.type)) {
-      setError(t('Supported: PNG, JPEG, PDF, TXT.', 'PNG, JPEG, PDF, TXT ফাইল গ্রহণযোগ্য।'));
-      return;
-    }
     setBusy(kind);
     try {
       const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-      const valid =
-        file.type === 'image/png'
-          ? bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71
-          : file.type === 'image/jpeg'
-            ? bytes[0] === 255 && bytes[1] === 216
-            : file.type === 'application/pdf'
-              ? String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-'
-              : true;
-      if (!valid) throw new Error('The file content does not match its declared type.');
+      let dimensions: { width: number; height: number } | undefined;
+      let qualityIssues: string[] = [];
       if (file.type === 'image/png' || file.type === 'image/jpeg') {
-        // Decode dimensions in the browser: rejects corrupt images, degenerate
-        // tiny images and oversized images before any OCR work.
         const bitmap = await createImageBitmap(file);
         try {
-          if (bitmap.width * bitmap.height > 40_000_000)
-            throw new Error('Image is too large for local processing (over 40 megapixels).');
-          if (bitmap.width < 50 || bitmap.height < 50)
-            throw new Error('Image is too small to contain a readable synthetic document.');
+          dimensions = { width: bitmap.width, height: bitmap.height };
+          // Measured quality pre-check on a downsampled canvas (heuristic).
+          const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const grid = luminanceGrid(ctx.getImageData(0, 0, canvas.width, canvas.height), 1);
+            qualityIssues = assessImageQuality({ width: bitmap.width, height: bitmap.height, luminance: grid }).issues;
+          }
         } finally {
           bitmap.close();
         }
       }
+      const checked = validateFileInput({ mime: file.type, size: file.size, bytes, dimensions });
+      if (!checked.ok) throw new Error(checked.error || 'File rejected by validation.');
+      if (qualityIssues.length > 0) {
+        setToast(qualityIssues[0] + ' ' + t('Proceed, but review every value carefully.', 'এগোন, তবে প্রতিটি তথ্য ভালোভাবে দেখুন।'));
+      }
       let text = '';
-      if (file.type === 'text/plain') text = await file.text();
-      else {
+      let method: DocMeta['method'] = 'IMAGE_OCR';
+      let words: Array<{ text: string; confidence: number }> = [];
+      let ocrConfidence: number | null = null;
+      let pages = 1;
+      let fieldPage: number | undefined;
+      if (file.type === 'text/plain') {
+        text = await file.text();
+        method = 'MANUAL_ENTRY';
+      } else {
         let input: File | string = file;
         if (file.type === 'application/pdf') {
           const pdfUrl = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
@@ -611,48 +692,57 @@ export default function CivicApp() {
             'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
           const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
           if (pdf.numPages > 5) throw new Error('Maximum 5 PDF pages.');
+          pages = pdf.numPages;
+          const pageTexts: string[] = [];
           for (let i = 1; i <= pdf.numPages; i++) {
             const pg = await pdf.getPage(i);
             const content = await pg.getTextContent();
-            text += content.items.map((v: { str: string; hasEOL?: boolean }) => v.str + (v.hasEOL ? '\n' : ' ')).join('') + '\n';
+            pageTexts.push(content.items.map((v: { str: string; hasEOL?: boolean }) => v.str + (v.hasEOL ? '\n' : ' ')).join(''));
           }
-          if (!/\b(?:Name|DOB|Date of Birth)\s*:/i.test(text)) {
-            const pg = await pdf.getPage(1);
-            const vp = pg.getViewport({ scale: 2 });
-            const canvas = document.createElement('canvas');
-            canvas.width = vp.width;
-            canvas.height = vp.height;
-            await pg.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-            input = canvas.toDataURL();
-            text = '';
+          // Extraction quality by field coverage (Bengali OR English labels on
+          // any page), never by English labels alone.
+          const coverage = pageTexts.map((pt) => extractTyped(pt, {}));
+          const namePage = pageTexts.findIndex((_, i) => coverage[i].fields.name.value);
+          const dobPage = pageTexts.findIndex((_, i) => coverage[i].fields.dob.value);
+          if (namePage >= 0 || dobPage >= 0) {
+            method = 'PDF_TEXT';
+            fieldPage = Math.max(namePage, dobPage) + 1 || 1;
+            text = pageTexts.join('\n');
+          } else {
+            // Scanned PDF: OCR pages (bounded to 2) until fields appear.
+            method = 'SCANNED_PDF_OCR';
+            const upTo = Math.min(pdf.numPages, 2);
+            for (let i = 1; i <= upTo; i++) {
+              const pg = await pdf.getPage(i);
+              const vp = pg.getViewport({ scale: 2 });
+              const canvas = document.createElement('canvas');
+              canvas.width = vp.width;
+              canvas.height = vp.height;
+              await pg.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+              const ocr = await recognizeImage(canvas.toDataURL());
+              text += (text ? '\n' : '') + ocr.text;
+              words = words.concat(ocr.words);
+              ocrConfidence = ocr.confidence;
+              fieldPage = i;
+              const found = extractTyped(text, {});
+              if (found.fields.name.value && found.fields.dob.value) break;
+            }
+            input = '';
           }
         }
-        if (!text) {
-          const w = window as unknown as { Tesseract?: { createWorker: (langs: string) => Promise<TesseractWorkerLike> } };
-          if (!w.Tesseract) {
-            await new Promise<void>((resolve, reject) => {
-              const script = document.createElement('script');
-              script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-              script.onload = () => resolve();
-              script.onerror = () =>
-                reject(new Error('OCR download unavailable. Try the sample TXT or enter fields manually.'));
-              document.head.appendChild(script);
-            });
-          }
-          const worker = await w.Tesseract!.createWorker('eng+ben');
-          try {
-            const result = await worker.recognize(input);
-            text = result.data.text;
-            setToast('OCR confidence: ' + Math.round(result.data.confidence) + '% · please review all values');
-          } finally {
-            await worker.terminate();
-          }
+        if (!text && input) {
+          const ocr = await recognizeImage(input);
+          text = ocr.text;
+          words = ocr.words;
+          ocrConfidence = ocr.confidence;
+          fieldPage = 1;
         }
       }
-      const fields = extractFields(text);
+      if (ocrConfidence != null) {
+        setToast(`OCR recognition confidence ${Math.round(ocrConfidence)}% — ${t('review every value', 'প্রতিটি তথ্য যাচাই করুন')}`);
+      }
+      applyExtraction(kind, text, { method, words, page: fieldPage, pages, qualityIssues });
       setTextOrigin((o) => ({ ...o, [kind]: 'ocr' }));
-      setTexts((s) => ({ ...s, [kind]: text }));
-      setState((s) => ({ ...s, fields: { ...s.fields, [kind]: fields }, confirmed: false }));
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Extraction failed. Try a watermarked TXT sample.';
       setError(message);
@@ -1304,9 +1394,11 @@ export default function CivicApp() {
                         </summary>
                         {texts[kind] && (
                           <span className="ocr-origin">
-                            {textOrigin[kind] === 'ocr'
-                              ? t('Live OCR output from the watermarked sample image', 'ওয়াটারমার্কযুক্ত নমুনা ছবি থেকে লাইভ OCR ফলাফল')
-                              : t('Preloaded typed sample — not live OCR', 'প্রি-লোড করা টাইপ করা নমুনা — লাইভ OCR নয়')}
+                            {docMeta[kind]
+                              ? `${methodLabel(docMeta[kind]!.method)}${docMeta[kind]!.pages > 1 ? ' · p' + docMeta[kind]!.pages : ''}`
+                              : textOrigin[kind] === 'ocr'
+                                ? t('Live OCR output from the watermarked sample image', 'ওয়াটারমার্কযুক্ত নমুনা ছবি থেকে লাইভ OCR ফলাফল')
+                                : t('Preloaded typed sample — not live OCR', 'প্রি-লোড করা টাইপ করা নমুনা — লাইভ OCR নয়')}
                           </span>
                         )}
                         <pre className="ocr-text">
@@ -1317,10 +1409,86 @@ export default function CivicApp() {
                             )}
                         </pre>
                       </details>
+                      {docMeta[kind] && (
+                        <div className="extraction-meta">
+                          <p className="microcopy">
+                            {t('Extraction source', 'সংগ্রহের উৎস')}:{' '}
+                            <strong>{methodLabel(docMeta[kind]!.method, lang === 'bn')}</strong>
+                            {docMeta[kind]!.fieldConfidence.name != null || docMeta[kind]!.fieldConfidence.dob != null ? (
+                              <>
+                                {' · '}
+                                {t('word confidence', 'শব্দ-আত্মবিশ্বাস')}: name {docMeta[kind]!.fieldConfidence.name ?? t('unavailable', 'জানা নেই')}% · dob{' '}
+                                {docMeta[kind]!.fieldConfidence.dob ?? t('unavailable', 'জানা নেই')}%
+                              </>
+                            ) : (
+                              ' · ' + t('Confidence unavailable for this extraction method.', 'এই পদ্ধতিতে আত্মবিশ্বাস সংখ্যা নেই।')
+                            )}
+                          </p>
+                          {docMeta[kind]!.maskedNumber && (
+                            <p className="microcopy">
+                              {t('Document number (masked)', 'নথি নম্বর (মাস্কড)')}:{' '}
+                              <strong>
+                                {revealNumber === kind
+                                  ? (extractTyped(texts[kind] || '', {}).fields.documentNumber.value ?? '')
+                                  : docMeta[kind]!.maskedNumber}
+                              </strong>{' '}
+                              <button
+                                className="text-button"
+                                onClick={() => setRevealNumber(revealNumber === kind ? null : kind)}
+                              >
+                                {revealNumber === kind ? t('Hide again', 'আবার লুকান') : t('Reveal in my session', 'আমার সেশনে দেখুন')}
+                              </button>
+                            </p>
+                          )}
+                          {docMeta[kind]!.slotMismatch && (
+                            <div className="notice">
+                              <AlertTriangle size={16} />
+                              {docMeta[kind]!.slotMismatch}
+                            </div>
+                          )}
+                          {docMeta[kind]!.warnings.map((w) => (
+                            <p className="microcopy" key={w}>⚠ {w}</p>
+                          ))}
+                          {docMeta[kind]!.qualityIssues.map((q) => (
+                            <p className="microcopy" key={q}>⚠ {q}</p>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </section>
                 ))}
               </div>
+              {state.confirmed && docMeta.nid && docMeta.passport && (
+                <section className="panel">
+                  <div className="panel-title">
+                    <h3>{t('Structured comparison (six states)', 'কাঠামোগত তুলনা (ছয় অবস্থা)')}</h3>
+                    <Badge>
+                      {compareDocuments(
+                        {
+                          fields: {
+                            name: { value: state.fields.nid.name, confirmed: true, candidates: [] },
+                            dob: { value: state.fields.nid.dob, confirmed: true, candidates: [] },
+                          },
+                          confirmed: true,
+                        },
+                        {
+                          fields: {
+                            name: { value: state.fields.passport.name, confirmed: true, candidates: [] },
+                            dob: { value: state.fields.passport.dob, confirmed: true, candidates: [] },
+                          },
+                          confirmed: true,
+                        }
+                      ).summary}
+                    </Badge>
+                  </div>
+                  <p className="microcopy">
+                    {t(
+                      'NID numbers and passport numbers are distinct identifiers and are never compared. Document numbers are masked for display only.',
+                      'এনআইডি ও পাসপোর্ট নম্বর আলাদা শনাক্তকারী — কখনো তুলনা করা হয় না। নম্বর কেবল প্রদর্শনের জন্য মাস্কড।'
+                    )}
+                  </p>
+                </section>
+              )}
               <section className="panel confirmation">
                 <div>
                   <h3>{t('You are the final check.', 'আপনার যাচাইই শেষ ধাপ।')}</h3>
@@ -1585,14 +1753,18 @@ export default function CivicApp() {
                           ? t('Live AI answer', 'লাইভ AI উত্তর')
                           : assistantResult.mode === 'gated'
                             ? t('Gated — no answer assumed', 'গেটেড — কোনো অনুমান নয়')
-                            : t('Offline evidence summary', 'অফলাইন প্রমাণ-সারাংশ')}
+                            : assistantResult.mode === 'compound'
+                              ? t('Compound question — parts evaluated separately', 'যৌগিক প্রশ্ন — প্রতিটি অংশ আলাদাভাবে যাচাই')
+                              : t('Offline evidence summary', 'অফলাইন প্রমাণ-সারাংশ')}
                       </h3>
                       <Badge tone={assistantResult.mode === 'live' ? 'sage' : 'neutral'}>
                         {assistantResult.mode === 'live'
                           ? `live · ${assistantResult.provider} · ${assistantResult.chatModel}`
                           : assistantResult.mode === 'gated'
                             ? `gated: ${assistantResult.gate}`
-                            : 'offline'}
+                            : assistantResult.mode === 'compound'
+                              ? `compound · ${assistantResult.findingStatus || ''}`
+                              : 'offline'}
                       </Badge>
                     </div>
                     <p className="microcopy">
@@ -1600,9 +1772,38 @@ export default function CivicApp() {
                       <strong>{assistantResult.engineStatus || '—'}</strong> · {t('confidence', 'আত্মবিশ্বাস')}:{' '}
                       <strong>{assistantResult.confidence}</strong> · {t('query language', 'প্রশ্নের ভাষা')}:{' '}
                       <strong>{assistantResult.language}</strong>
+                      {assistantResult.findingStatus && (
+                        <> · {t('finding status', 'সামগ্রিক ফলাফল')}: <strong>{assistantResult.findingStatus}</strong></>
+                      )}
                     </p>
                     <p style={{ whiteSpace: 'pre-wrap' }}>{assistantResult.answer}</p>
                     {assistantResult.note && <p className="microcopy">{assistantResult.note}</p>}
+                    {assistantResult.subFindings && assistantResult.subFindings.length > 0 && (
+                      <div>
+                        <h4>{t('Per-part findings', 'প্রতি অংশের ফলাফল')}</h4>
+                        {assistantResult.subFindings.map((f) => (
+                          <div className="finding" key={f.intent}>
+                            <div className={'iconbox ' + (f.findingStatus === 'SUPPORTED' ? 'sage' : f.findingStatus === 'NEEDS_REVIEW' ? 'amber' : 'neutral')}>
+                              {f.findingStatus === 'SUPPORTED' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+                            </div>
+                            <div>
+                              <strong>{f.intent}</strong> — {f.findingStatus}
+                              <p className="microcopy">
+                                {f.engineStatus}
+                                {f.evidenceIds.length ? ' · ' + f.evidenceIds.join(', ') : ''}
+                                {f.note ? ' · ' + f.note : ''}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {assistantResult.rejectedClaims && assistantResult.rejectedClaims.length > 0 && (
+                      <p className="microcopy">
+                        {t('Rejected by validation (content removed)', 'যাচাইয়ে বাদ')}:{' '}
+                        {assistantResult.rejectedClaims.map((r) => r.reason).join(', ')}
+                      </p>
+                    )}
                     {assistantResult.claims.length > 0 && (
                       <div>
                         <h4>{t('Validated claims', 'যাচাইকৃত দাবি')}</h4>
@@ -2739,9 +2940,12 @@ export default function CivicApp() {
                             setState({ ...initial, context: { ...ORDINARY_USER_CONTEXT } });
                             setTexts({ nid: '', passport: '' });
                             setTextOrigin({ nid: '', passport: '' });
+                            setDocMeta({ nid: null, passport: null });
+                            setRevealNumber(null);
                             setDemandResult(null);
                             setDemoStep(0);
                             setResetOpen(false);
+                            void terminateOcr();
                             setToast(t('Session data cleared from this tab.', 'এই ট্যাবের সেশনের তথ্য মুছে গেছে।'));
                           }}
                         >

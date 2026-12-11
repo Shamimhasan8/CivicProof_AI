@@ -425,6 +425,49 @@ export function EvaluationPortal() {
           <section className="panel doc-section">
             <div className="panel-title">
               <div>
+                <span className="eyebrow">PROMPT 03 — MEASURED PRIVACY</span>
+                <h3>Outbound privacy benchmark (100 fictional cases)</h3>
+              </div>
+              <Badge tone="green">npm run test:privacy</Badge>
+            </div>
+            <div className="diagram-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>System</th>
+                    <th>Outbound leak</th>
+                    <th>False positives (clean cases)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ['A — JavaScript regex redaction (previous boundary)', '20/71 (28.2%)', '2/29'],
+                    ['B — A + outbound defensive scrub', '20/71 (28.2%)', '2/29'],
+                    ['C — Presidio + Bangladesh recognizers (local service)', '4/71 (5.6%)', '0/29'],
+                    ['D — Full defense-in-depth pipeline (deployed guard)', '0/71 (0.0%)', '2/29'],
+                  ].map(([system, leak, fp]) => (
+                    <tr key={system}>
+                      <td><strong>{system}</strong></td>
+                      <td>{leak}</td>
+                      <td>{fp}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The deployed pipeline chains browser minimization, structured field removal, JavaScript recognizers,
+              Presidio detection (when the privacy service is configured), placeholder anonymization, outbound
+              payload validation immediately before transmission, and a fail-closed policy when a required service
+              is unavailable. All fixtures are fictional: zero leakage on this set is NOT proof that all real-world
+              PII can be detected. The Presidio service is verified locally (23/23 pytest) and honestly reported as
+              not deployed on the Vercel runtime.
+            </p>
+          </section>
+
+          <section className="panel doc-section">
+            <div className="panel-title">
+              <div>
                 <span className="eyebrow">METHODOLOGY</span>
                 <h3>How the benchmark works</h3>
               </div>
@@ -841,6 +884,24 @@ export function SecurityPortal() {
           connected to the Government of Bangladesh, and it never becomes a channel for real identity documents.
         </span>
       </div>
+      <section className="panel doc-section">
+        <div className="panel-title">
+          <div>
+            <span className="eyebrow">PROMPT 03 — DOCUMENT INTELLIGENCE &amp; PRIVACY ENGINEERING</span>
+            <h3>What the document and privacy layers actually enforce</h3>
+          </div>
+          <ShieldCheck size={20} />
+        </div>
+        <ul>
+          <li><strong>Browser-local document pipeline:</strong> magic-byte signature validation (a renamed PDF is rejected), measured quality pre-checks (contrast, sharpness, resolution), a shared OCR worker with no-overlap, cancellation and timeout, and PDF field-coverage analysis across pages in Bengali or English — direct PDF text and typed samples are never labeled as live OCR (five explicit provenance labels).</li>
+          <li><strong>Structured extraction with honest confidence:</strong> multilingual labels (including the নামঃ visarga form), Bengali numerals, duplicate candidates kept visible, missing values never invented; word-level confidence only when the OCR engine provides it — otherwise &ldquo;Confidence unavailable&rdquo;. Recognition confidence, extraction reliability, format validity, human confirmation and document consistency are five separate signals.</li>
+          <li><strong>Six-state comparison:</strong> CONSISTENT / DISCREPANCY / MISSING / UNCONFIRMED / AMBIGUOUS / INVALID_FORMAT; only corresponding fields are compared, NID and passport numbers are never compared as identity, and a discrepancy is a human-review flag — never a fraud allegation.</li>
+          <li><strong>Masking by default:</strong> document numbers and phones render masked across the UI, exports and this portal; reveal is explicit and session-local; masking is a display safeguard, not encryption.</li>
+          <li><strong>Presidio trust boundary:</strong> a Python privacy service (pattern-only, no NLP model, no external NER) with Bangladesh recognizers runs where deployed — verified locally with 23/23 pytest, honestly reported as not running on this deployment&apos;s runtime; the JavaScript recognizers remain the boundary, Presidio adds defense in depth, and the absence of detected PII is never treated as proof of anonymity.</li>
+          <li><strong>Outbound guard, measured:</strong> the full pipeline shows 0% outbound leakage on the 100-case fictional benchmark (vs 28.2% for the previous regex-only layer) and fails closed when a configured required service is unreachable. A zero-leak result on this set is not a claim about all real-world PII.</li>
+          <li><strong>Model-call budgeting:</strong> model calls are counted separately from requests (retries included); without a shared store the windows are per-instance and labeled as such.</li>
+        </ul>
+      </section>
       <section className="panel doc-section">
         <div className="panel-title">
           <div>

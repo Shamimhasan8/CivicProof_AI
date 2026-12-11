@@ -4,11 +4,23 @@ import { consumeAIRequest } from '@/lib/civic/ai/limits.mjs';
 
 export async function GET() {
   const config = resolveAIConfig();
-  const status = providerStatus(config);
+  const status = await providerStatus(config);
   return Response.json({
-    version: '0.2.0',
+    version: '0.3.0',
     assistant: 'CivicProof evidence-grounded assistant',
-    ai: { enabled: config.enabled, provider: status.provider, mode: status.available ? 'live-capable' : 'offline', chatModel: status.chatModel, embeddings: 'not available in this environment (labeled local fallback active)' },
+    ai: {
+      state: status.state,
+      provider: status.provider,
+      available: status.available,
+      chatModel: status.verifiedModel || config.chatModel,
+      verifiedModel: status.verifiedModel,
+      verifiedAt: status.verifiedAt,
+      reason: status.reason,
+      note: status.provider === 'zai'
+        ? 'zai is a sandbox demonstration provider; any verification applies to this host, not a production deployment'
+        : 'status renders cached verification only; rendering never performs inference',
+      embeddings: 'not available in this environment (labeled local fallback active)',
+    },
     limits: config.limits,
     privacy: 'Questions are redacted before any external inference; raw text and personal data are never logged or stored.',
     headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
@@ -25,8 +37,8 @@ export async function POST(request: Request) {
     if (typeof body.query !== 'string' || !body.query.trim()) return Response.json({ error: 'A query is required' }, { status: 400 });
     const config = resolveAIConfig();
     const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
-    const gate = consumeAIRequest({ sessionId: typeof body.sessionId === 'string' ? body.sessionId.slice(0, 64) : undefined, ip, limits: config.limits });
-    if (!gate.allowed) return Response.json({ error: 'Rate limit reached (' + gate.reason + '). Try again later.' }, { status: 429 });
+    const gate = await consumeAIRequest({ sessionId: typeof body.sessionId === 'string' ? body.sessionId.slice(0, 64) : undefined, ip, limits: config.limits });
+    if (!gate.allowed) return Response.json({ error: 'Rate limit reached (' + gate.reason + '). Try again later.' }, { status: 429, headers: { 'Retry-After': String(gate.retryAfterSeconds || 3600) } });
     const result = await answerQuery(body.query, body.context && typeof body.context === 'object' ? body.context : {});
     return Response.json(result, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch {

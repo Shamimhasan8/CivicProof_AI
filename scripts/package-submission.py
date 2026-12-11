@@ -2,8 +2,8 @@ from pathlib import Path
 import zipfile
 root=Path(__file__).resolve().parents[1]
 out=root/'public'/'reports'/'CivicProof_Submission_Package.zip'
-skip={'.git','node_modules','dist','.next','.vinext','.wrangler','.sites-runtime','tmp','outputs','work','.codex','.agents'}
-allowed_dirs={'app','components','lib','worker','db','drizzle','migrations','hooks','scripts','tests','docs','public','vendor','.openai'}
+skip={'.git','node_modules','dist','.next','.vinext','.wrangler','.sites-runtime','tmp','outputs','work','.codex','.agents','__pycache__'}
+allowed_dirs={'app','components','lib','worker','db','drizzle','migrations','hooks','scripts','tests','docs','public','vendor','services','.openai'}
 allowed_root={'.gitignore','.npmrc','.env.example','package.json','package-lock.json','tsconfig.json','next.config.ts','vite.config.ts','postcss.config.mjs','eslint.config.mjs','components.json','drizzle.config.ts','cloudflare-env.d.ts'}
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     for path in sorted(root.rglob('*')):
@@ -11,7 +11,7 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
         if not path.is_file() or any(p in skip for p in rel.parts) or path==out:continue
         if not (rel.parts[0] in allowed_dirs or (len(rel.parts)==1 and (path.suffix=='.md' or path.name in allowed_root))):continue
         if path.name.startswith('.env') and path.name!='.env.example':continue
-        if path.suffix in {'.pem','.key','.tsbuildinfo'}:continue
+        if path.suffix in {'.pem','.key','.tsbuildinfo','.pyc'}:continue
         z.write(path,'CivicProof_AI/'+str(rel))
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None
