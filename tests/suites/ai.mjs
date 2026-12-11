@@ -51,17 +51,17 @@ export async function run(add) {
       language: 'bn',
     });
   };
-  const validated = await answerQuery('হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', {}, { config: LIVEABLE, call: canned });
+  const validated = await answerQuery('হারানো পাসপোর্টের জন্য কী কাগজ লাগবে?', { lost: true }, { config: LIVEABLE, call: canned });
   add('AI-08', 'ai claim validation', 'live', validated.mode, 'canned provider output is processed as live structured output');
   add('AI-09', 'ai claim validation', true,
     validated.claims.some((c) => c.validation === 'valid'),
     'a grounded claim with real citation passes validation');
   add('AI-10', 'ai claim validation', true,
     validated.validation.invalidCitations.includes('EV-Z99') || validated.claims.every((c) => !c.evidenceIds.includes('EV-Z99')),
-    'fabricated citations are detected and excluded');
+    'fabricated citations are detected and excluded (context now includes lost:true so the valid claim validates fully)');
   add('AI-11', 'ai claim validation', true,
-    validated.claims.some((c) => c.validation === 'ungrounded'),
-    'a claim with no lexical grounding in the cited passage is flagged');
+    validated.rejectedClaims.some((c) => c.reason === 'ungrounded'),
+    'a claim with no lexical grounding in the cited passage is rejected (text stripped)');
 
   // Engine authority: the model cannot upgrade a deterministic abstention.
   const overconfident = async () => okJSON({
@@ -133,6 +133,9 @@ export async function run(add) {
       'live claims cite only evidence actually retrieved');
     add('AI-25', 'ai live smoke', true, live.engineStatus === 'Conditionally supported' || live.engineStatus === 'Supported by available official guidance',
       'deterministic engine status ships alongside the live answer');
+    add('AI-26', 'ai live smoke', true,
+      (live.answer.includes('CivicProof') || live.answer.includes("CivicProof's")) && ['SUPPORTED', 'NEEDS_REVIEW', 'ABSTAIN'].includes(live.findingStatus),
+      'live answers are deterministically composed (never raw model prose) with an application-computed finding status');
   }
   return { mode: live.mode, provider: live.provider || null, chatModel: live.chatModel || null, cannedValidationExercised: true };
 }
