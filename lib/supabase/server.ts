@@ -19,6 +19,9 @@ export function supabaseConfigured(): boolean {
   return Boolean(URL() && PUBLISHABLE_KEY());
 }
 
+// The @supabase/ssr generic surface is intentionally loose here; the client
+// is used only through its typed methods in this codebase.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type SupabaseServerClient = ReturnType<typeof createServerClient<any, any>>;
 
 export async function getSupabaseServerClient(): Promise<SupabaseServerClient | null> {

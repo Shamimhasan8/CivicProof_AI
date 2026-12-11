@@ -4,6 +4,7 @@
  * "not configured" behavior. Full case history access is admin-only.
  */
 import { getAuthUser, getSupabaseServerClient, supabaseConfigured } from '@/lib/supabase/server';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export default async function AdminPage() {
             demonstration continues without persistence.
           </div>
           <p className="microcopy">
-            <a href="/">← Back to the demonstration</a>
+            <Link href="/">← Back to the demonstration</Link>
           </p>
         </div>
       </main>
@@ -33,7 +34,7 @@ export default async function AdminPage() {
           <h1>Admin workspace</h1>
           <p className="microcopy">Sign in with an authorized administrator account.</p>
           <p>
-            <a className="button primary" href="/login?next=/admin">Sign in</a>
+            <Link className="button primary" href="/login?next=/admin">Sign in</Link>
           </p>
         </div>
       </main>
@@ -52,7 +53,7 @@ export default async function AdminPage() {
             cannot be self-assigned.
           </div>
           <p className="microcopy">
-            <a href="/account">Account</a> · <a href="/">Demonstration</a>
+            <Link href="/account">Account</Link> · <Link href="/">Demonstration</Link>
           </p>
         </div>
       </main>
@@ -124,7 +125,7 @@ export default async function AdminPage() {
                   <td>{e.event_type}</td>
                   <td>{e.actor_role}</td>
                   <td>
-                    <a href={`/admin/cases/${e.case_id}`}>{e.case_id.slice(0, 8)}…</a>
+                    <Link href={`/admin/cases/${e.case_id}`}>{e.case_id.slice(0, 8)}…</Link>
                   </td>
                 </tr>
               ))}
@@ -134,7 +135,7 @@ export default async function AdminPage() {
           <p className="microcopy">No audit events yet.</p>
         )}
         <p className="microcopy">
-          <a href="/admin/cases">All cases</a> · <a href="/admin/audit">Full audit history</a> · <a href="/admin/reviewers">Reviewers</a> · <a href="/review">Reviewer workspace</a>
+          <Link href="/admin/cases">All cases</Link> · <Link href="/admin/audit">Full audit history</Link> · <Link href="/admin/reviewers">Reviewers</Link> · <Link href="/review">Reviewer workspace</Link>
         </p>
       </div>
     </main>

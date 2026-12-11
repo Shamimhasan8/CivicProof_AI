@@ -8,6 +8,7 @@
  * login, no mock dashboard.
  */
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export default function LoginPage() {
@@ -76,7 +77,7 @@ export default function LoginPage() {
         )}
         {error && <p className="error-text">{error}</p>}
         <p className="microcopy">
-          <a href="/">← Back to the public demonstration</a>
+          <Link href="/">← Back to the public demonstration</Link>
         </p>
       </div>
     </main>

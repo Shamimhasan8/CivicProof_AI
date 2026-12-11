@@ -10,7 +10,8 @@
  * uncertain. When Supabase is unconfigured or the user is not signed in, the
  * honest disabled state explains why.
  */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
 
 type FindingLite = { type: string; status: string; confirmed: boolean };
 
@@ -26,10 +27,10 @@ export default function ReviewRequest({
   const t = (en: string, bn: string) => (lang === 'bn' ? bn : en);
   const [reason, setReason] = useState('DOCUMENT_DISCREPANCY');
   const [consented, setConsented] = useState(false);
-  const [preview, setPreview] = useState(false);
   const [result, setResult] = useState<{ reference: string } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   const payload = {
     service: 'passport_reissue',
@@ -47,7 +48,16 @@ export default function ReviewRequest({
       const res = await fetch('/api/cases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, idempotency_key: 'case-' + Date.now() }),
+        body: JSON.stringify({
+        ...payload,
+        idempotency_key:
+          idempotencyKeyRef.current ??
+          (idempotencyKeyRef.current =
+            'case-' +
+            (typeof crypto !== 'undefined' && crypto.randomUUID
+              ? crypto.randomUUID()
+              : new Date().toISOString())),
+      }),
       });
       const data = (await res.json()) as { reference?: string; error?: string };
       if (res.status === 401) throw new Error(t('Sign in first (authorized demo accounts).', 'আগে সাইন ইন করুন।'));
@@ -101,7 +111,7 @@ export default function ReviewRequest({
           <option value="LOW_QUALITY_EXTRACTION">{t('Low-quality document extraction', 'নিম্নমানের এক্সট্র্যাকশন')}</option>
         </select>
       </label>
-      <details onToggle={(e) => setPreview((e.target as HTMLDetailsElement).open)}>
+      <details>
         <summary>
           {t('Exactly what will be shared (redacted preview)', 'ঠিক কী শেয়ার হবে (রিড্যাক্টেড প্রিভিউ)')}
         </summary>
@@ -125,7 +135,7 @@ export default function ReviewRequest({
       </button>
       {error && <p className="microcopy">{error}</p>}
       <p className="microcopy">
-        <a href="/account">{t('My account / case status', 'আমার অ্যাকাউন্ট / কেস স্ট্যাটাস')}</a>
+        <Link href="/account">{t('My account / case status', 'আমার অ্যাকাউন্ট / কেস স্ট্যাটাস')}</Link>
       </p>
     </section>
   );

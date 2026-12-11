@@ -4,6 +4,7 @@
  * metadata. When Supabase is unconfigured, the page says so honestly.
  */
 import { getAuthUser, getSupabaseServerClient, supabaseConfigured } from '@/lib/supabase/server';
+import Link from 'next/link';
 import SignOutButton from '@/components/civic/sign-out-button';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ export default async function AccountPage() {
             mock account is shown.
           </div>
           <p className="microcopy">
-            <a href="/">← Back to the demonstration</a>
+            <Link href="/">← Back to the demonstration</Link>
           </p>
         </div>
       </main>
@@ -37,7 +38,7 @@ export default async function AccountPage() {
           <h1>Account</h1>
           <p className="microcopy">You are not signed in.</p>
           <p>
-            <a className="button primary" href="/login">Sign in</a>
+            <Link className="button primary" href="/login">Sign in</Link>
           </p>
         </div>
       </main>
@@ -64,7 +65,7 @@ export default async function AccountPage() {
         </p>
         <SignOutButton />
         <p className="microcopy">
-          <a href="/admin">Admin workspace</a> · <a href="/review">Reviewer workspace</a> · <a href="/">Public demonstration</a>
+          <Link href="/admin">Admin workspace</Link> · <Link href="/review">Reviewer workspace</Link> · <Link href="/">Public demonstration</Link>
         </p>
       </div>
     </main>

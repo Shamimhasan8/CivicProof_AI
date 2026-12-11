@@ -25,7 +25,8 @@
     "test:ai:live": "node tests/live.mjs",
     "test:rls": "python3 -m pytest supabase/tests/test_rls.py -q",
     "test:supabase": "python3 -m pytest supabase/tests/test_rls.py -q",
-    "test:voice": "node scripts/eval-voice.mjs"
+    "test:voice": "node scripts/eval-voice.mjs",
+    "test:ocr": "python3 scripts/gen-ocr-fixtures.py && node scripts/eval-ocr.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

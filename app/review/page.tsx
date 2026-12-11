@@ -34,7 +34,7 @@ export default async function ReviewPage() {
           <h1>Reviewer workspace</h1>
           <p className="microcopy">Sign in with a provisioned reviewer account.</p>
           <p>
-            <a className="button primary" href="/login?next=/review">Sign in</a>
+            <Link className="button primary" href="/login?next=/review">Sign in</Link>
           </p>
         </div>
       </main>
