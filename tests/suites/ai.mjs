@@ -10,7 +10,7 @@
  */
 import { answerQuery } from '../../lib/civic/ai/generate.mjs';
 import { extractJSON, validateClaim } from '../../lib/civic/ai/validate.mjs';
-import { consumeAIRequest, consumeModelCall, resetLimitsForTest, sharedStoreConfigured } from '../../lib/civic/ai/limits.mjs';
+import { consumeAIRequest, consumeBudget, resetLimitsForTest, sharedStoreConfigured } from '../../lib/civic/ai/limits.mjs';
 import { evidenceIndex, rules, sources } from '../../lib/civic/engine.mjs';
 
 const OFFLINE = { enabled: false, provider: 'zai', chatModel: 'glm-4-plus', embeddingModel: 'text-embedding-3-small', timeoutMs: 5000, maxOutputTokens: 400, limits: { maxRequestsPerSession: 10, maxRequestsPerIp: 20, dailyBudget: 500 } };
@@ -120,13 +120,17 @@ export async function run(add) {
   add('AI-21a', 'ai rate limits', true, !sharedStoreConfigured(),
     'no shared store is configured in this environment — per-instance windows are honestly labeled');
 
-  // Model-call counting: every chat attempt (including retries) is counted,
-  // and the budget blocks further calls once exhausted.
+  // Model-call budgeting: LLM, embedding and transcription budgets are
+  // SEPARATE daily counters, each blocking once exhausted.
   resetLimitsForTest();
   const tinyBudget = { dailyBudget: 2 };
+  const llm1 = await consumeBudget({ kind: 'llm', limits: tinyBudget });
+  const llm2 = await consumeBudget({ kind: 'llm', limits: tinyBudget });
+  const llm3 = await consumeBudget({ kind: 'llm', limits: tinyBudget });
+  const emb1 = await consumeBudget({ kind: 'embedding', limits: tinyBudget });
   add('AI-21b', 'ai rate limits', true,
-    consumeModelCall(tinyBudget) && consumeModelCall(tinyBudget) && !consumeModelCall(tinyBudget),
-    'model calls are counted individually and the budget blocks further calls');
+    llm1.allowed && llm2.allowed && !llm3.allowed && emb1.allowed && emb1.scope === 'per-instance',
+    'LLM calls are counted individually (retries included) and budgets are separated per call kind');
   resetLimitsForTest();
 
   // Phase 21: the live-provider smoke cases moved to tests/live.mjs

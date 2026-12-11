@@ -37,3 +37,15 @@ The connected GitHub API did not expose repository creation, no CivicProof repos
 
 ## Rollback
 Deploy a previously saved Site version through Sites; do not replace the project ID. Browser case data has no server schema migration. Export before changes that affect session state shape.
+
+## Human-review workflow (Prompt 04) — optional Supabase setup
+
+The public deterministic demo needs NOTHING new. To enable authenticated review workflows on a real deployment:
+
+1. Create a Supabase project; set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the deployment environment (the publishable key is browser-safe ONLY with the RLS below active; the service-role key stays server-side and isolated).
+2. Apply the migration: `supabase db push` (or run `supabase/migrations/0001_human_review.sql` in the SQL editor).
+3. Verify locally first — no hosted database needed: `pip install pgserver "psycopg[binary]" && npm run test:rls` (28 real-PostgreSQL permission cases).
+4. Provision accounts: create auth users (email OTP), then insert `role_assignments` rows for reviewer/admin via a privileged operation. Users can NEVER self-assign roles.
+5. Without these steps the review pages show the honest disabled state — no fake login, no mock dashboard, and the public demo is unaffected.
+
+Optional hardening: `PRESIDIO_SERVICE_URL`/`TOKEN` (defense-in-depth privacy layer), `PRESIDIO_REQUIRED=true` (fail-closed), `UPSTASH_REDIS_REST_URL`/`TOKEN` + `RATE_LIMIT_HMAC_KEY` (global atomic budgets), `RATE_LIMIT_REQUIRED=true` (paid inference blocked when the store fails).

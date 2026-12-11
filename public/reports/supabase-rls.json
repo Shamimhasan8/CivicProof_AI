@@ -1,0 +1,149 @@
+{
+  "runDate": "2026-12-11T08:44:55.990835+00:00",
+  "total": 28,
+  "passed": 28,
+  "failed": 0,
+  "cases": [
+    {
+      "id": "RLS-01 citizen can submit own case",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-02 cross-citizen case access denied",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-03 citizen cannot read audit history",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-04 citizen cannot assign or modify roles",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-05 anonymous users cannot read or create cases",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-06 owner identity is enforced (cannot file for another user)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-07 duplicate idempotency key rejected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-08 owner cannot flip status without the transition function",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-09 reviewer cannot read unassigned cases",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-10 owner can create a review request for own case",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-11 admin can assign an active reviewer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-11b non-admin cannot assign reviewers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-12 assignment scopes case access to the assigned reviewer only",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-13 opinions require a started review",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-14 assigned reviewer can start the review",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-15 assigned reviewer records an opinion transactionally",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-16 owner can read the permitted final outcome after review",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-17 owner cannot read opinions while the case is in review",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-18 opinions are append-only (no update, no delete)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-19 audit history is append-only even for admins",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-20 admin-only audit history with a valid hash chain",
+      "passed": true,
+      "detail": "events=4"
+    },
+    {
+      "id": "RLS-21 corrections append a new opinion instead of rewriting",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-22 revoked reviewers lose access immediately",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-23 profile access is self-only",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-24 the database refuses non-synthetic cases",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-25 invalid state transitions are rejected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-26 transactional case submission returns a case reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "RLS-27 failed submissions roll back completely (no partial rows)",
+      "passed": true,
+      "detail": "leftover=0"
+    }
+  ],
+  "engine": "embedded PostgreSQL 16 via pgserver + Supabase auth shim (real RLS, no mocks)"
+}

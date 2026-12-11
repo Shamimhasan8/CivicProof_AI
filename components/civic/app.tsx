@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -83,6 +83,8 @@ import { assessImageQuality, luminanceGrid } from '@/lib/civic/documents/quality
 import { maskNid, maskPassport } from '@/lib/civic/documents/mask.mjs';
 import { recognizeImage, terminateOcr } from '@/lib/civic/documents/ocr.mjs';
 import { compareDocuments } from '@/lib/civic/documents/compare.mjs';
+import ReviewRequest from '@/components/civic/review-request';
+import VoiceInput from '@/components/civic/voice-input';
 import { JudgeStrip, EvaluationPortal, ArchitecturePortal, SecurityPortal } from '@/components/civic/judge-portal';
 
 type Context = Partial<typeof defaultContext>;
@@ -412,6 +414,12 @@ export default function CivicApp() {
     v: RawTexts | ((prev: RawTexts) => RawTexts)
   ) => setState((s) => ({ ...s, rawTexts: typeof v === 'function' ? v(s.rawTexts) : v }));
   const [error, setError] = useState('');
+  /* Operation generations (Phase 2.4): every new operation, upload, question,
+     route change, logout or session clear increments the generation; stale
+     async results are discarded instead of rendered. */
+  const assistantGen = useRef(0);
+  const ocrGen = useRef(0);
+  const activeAssistant = useRef<AbortController | null>(null);
   const [docMeta, setDocMeta] = useState<{ nid: DocMeta | null; passport: DocMeta | null }>({ nid: null, passport: null });
   const [revealNumber, setRevealNumber] = useState<'nid' | 'passport' | null>(null);
   const [demandResult, setDemandResult] = useState<DemandResult | null>(null);
@@ -436,17 +444,24 @@ export default function CivicApp() {
   /* eslint-disable react-hooks/set-state-in-effect -- One-time, mount-time
      synchronization with browser sessionStorage. Server rendering cannot read
      sessionStorage, and no event handler exists to carry the restored case, so
-     effect-time setState is the intentional SSR-safe React pattern here. */
+     effect-time setState is the intentional SSR-safe React pattern here.
+     Phase 2.3: only the versioned minimal allowlist is restored, and unsafe
+     legacy keys from older formats are actively removed. */
   useEffect(() => {
     try {
-      const s = sessionStorage.getItem('civicproof-v1');
+      // Versioned migration: remove every legacy persistence format whose
+      // contents could hold names, dates, request text, letters or notes.
+      for (const legacyKey of ['civicproof-v1', 'civicproof-state', 'civicproof-case']) {
+        sessionStorage.removeItem(legacyKey);
+      }
+      const s = sessionStorage.getItem('civicproof-v2');
       if (s) {
         const p = JSON.parse(s);
-        if (p && p.context && p.fields?.nid && p.fields?.passport && Array.isArray(p.events)) {
-          const restored = { ...p };
-          // Data minimization: raw extraction text is deliberately not restored.
-          delete restored.rawTexts;
-          setState({ ...initial, ...restored });
+        if (p && p.v === 2 && p.context && p.documents && typeof p.documents === 'object') {
+          // Strict allowlist restore: only tri-state context flags and the
+          // document-provided booleans ever come back. Fields, letters, the
+          // request text, timeline notes and raw OCR text are never persisted.
+          setState((prev) => ({ ...prev, context: p.context, documents: p.documents }));
         }
       }
       const l = localStorage.getItem('civicproof-language');
@@ -461,15 +476,20 @@ export default function CivicApp() {
   /* eslint-disable react-hooks/set-state-in-effect -- Write-through
      persistence of the working case to sessionStorage, including the error
      signal when the write fails. This is an external-store sync that only an
-     effect can perform; see the React "you might not need an effect" guide. */
+     effect can perform; see the React "you might not need an effect" guide.
+     Phase 2.3: a strict allowlist replaces the previous broad state copy —
+     raw document images, full OCR text, document numbers, names, birth
+     dates, raw questions, unredacted letters and arbitrary timeline notes
+     are NEVER persisted. */
   useEffect(() => {
     if (!ready) return;
     try {
-      // Data minimization: the persisted working case excludes raw OCR /
-      // extraction text, which is not needed after the fields are extracted.
-      const persisted: Partial<State> = { ...state };
-      delete persisted.rawTexts;
-      sessionStorage.setItem('civicproof-v1', JSON.stringify(persisted));
+      const persisted = {
+        v: 2 as const,
+        context: state.context, // tri-state citizen answers (booleans) only
+        documents: state.documents, // "document provided" booleans only
+      };
+      sessionStorage.setItem('civicproof-v2', JSON.stringify(persisted));
       setStorageError(false);
     } catch {
       setStorageError(true);
@@ -646,8 +666,13 @@ export default function CivicApp() {
   async function recognize(file: File, kind: 'nid' | 'passport') {
     setError('');
     setBusy(kind);
+    // Operation-generation guard (Phase 2.4): a newer upload, route change,
+    // logout or session clear invalidates this run's results.
+    const generation = ++ocrGen.current;
+    const stillCurrent = () => generation === ocrGen.current;
     try {
       const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+      if (!stillCurrent()) return;
       let dimensions: { width: number; height: number } | undefined;
       let qualityIssues: string[] = [];
       if (file.type === 'image/png' || file.type === 'image/jpeg') {
@@ -738,16 +763,18 @@ export default function CivicApp() {
           fieldPage = 1;
         }
       }
+      if (!stillCurrent()) return; // a newer operation invalidated this run
       if (ocrConfidence != null) {
         setToast(`OCR recognition confidence ${Math.round(ocrConfidence)}% — ${t('review every value', 'প্রতিটি তথ্য যাচাই করুন')}`);
       }
       applyExtraction(kind, text, { method, words, page: fieldPage, pages, qualityIssues });
       setTextOrigin((o) => ({ ...o, [kind]: 'ocr' }));
     } catch (e) {
+      if (!stillCurrent()) return; // stale error from a superseded run
       const message = e instanceof Error ? e.message : 'Extraction failed. Try a watermarked TXT sample.';
       setError(message);
     } finally {
-      setBusy('');
+      if (stillCurrent()) setBusy('');
     }
   }
 
@@ -775,16 +802,25 @@ export default function CivicApp() {
   async function runAssistant() {
     setError('');
     setBusy('ask');
+    // Operation-generation guard (Phase 2.4): stale responses after a new
+    // question, a route change, a session clear or an account switch are
+    // discarded instead of rendered.
+    const generation = ++assistantGen.current;
+    const controller = new AbortController();
+    activeAssistant.current = controller;
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: assistantQ, context: state.context }),
+        signal: controller.signal,
       });
       const result: AssistantResult = await response.json();
+      if (generation !== assistantGen.current) return; // a newer question won
       if (!response.ok) throw new Error(result.error || 'The assistant is unavailable. Please retry.');
       setAssistantResult(result);
     } catch (e) {
+      if (generation !== assistantGen.current) return; // stale error, ignore
       const message = e instanceof Error ? e.message : 'The assistant is unavailable. Please retry.';
       setError(message);
     } finally {
@@ -1489,6 +1525,33 @@ export default function CivicApp() {
                   </p>
                 </section>
               )}
+              {state.confirmed && docMeta.nid && docMeta.passport && ['DISCREPANCY', 'NEEDS_REVIEW', 'MISSING'].includes(
+                compareDocuments(
+                  {
+                    fields: {
+                      name: { value: state.fields.nid.name, confirmed: true, candidates: [] },
+                      dob: { value: state.fields.nid.dob, confirmed: true, candidates: [] },
+                    },
+                    confirmed: true,
+                  },
+                  {
+                    fields: {
+                      name: { value: state.fields.passport.name, confirmed: true, candidates: [] },
+                      dob: { value: state.fields.passport.dob, confirmed: true, candidates: [] },
+                    },
+                    confirmed: true,
+                  }
+                ).summary
+              ) && (
+                <ReviewRequest
+                  findings={[
+                    { type: 'NAME_COMPARISON', status: state.fields.nid.name && state.fields.passport.name && state.fields.nid.name !== state.fields.passport.name ? 'DISCREPANCY' : 'CONSISTENT', confirmed: true },
+                    { type: 'DOB_COMPARISON', status: state.fields.nid.dob && state.fields.passport.dob ? (state.fields.nid.dob === state.fields.passport.dob ? 'CONSISTENT' : 'DISCREPANCY') : 'MISSING', confirmed: true },
+                  ]}
+                  evidenceIds={(assistantResult?.evidence || []).map((e) => e.evidenceId).slice(0, 5)}
+                  lang={lang}
+                />
+              )}
               <section className="panel confirmation">
                 <div>
                   <h3>{t('You are the final check.', 'আপনার যাচাইই শেষ ধাপ।')}</h3>
@@ -1720,11 +1783,15 @@ export default function CivicApp() {
                         ['how long does MRP delivery take?', 'English sample'],
                       ] as const
                     ).map(([q, label]) => (
-                      <button key={q} onClick={() => { setAssistantQ(q); setAssistantResult(null); }}>
+                      <button key={q} onClick={() => { setAssistantQ(q); setAssistantResult(null); assistantGen.current += 1; }}>
                         {label}
                       </button>
                     ))}
                   </div>
+                  <VoiceInput
+                    lang={lang}
+                    onConfirm={(text) => { setAssistantQ(text); setAssistantResult(null); assistantGen.current += 1; }}
+                  />
                   <div className="notice">
                     <Info size={16} />
                     {t(
@@ -2937,6 +3004,11 @@ export default function CivicApp() {
                         <button
                           className="button danger-button"
                           onClick={() => {
+                            // Invalidate every in-flight operation so stale
+                            // responses can never restore cleared data.
+                            ocrGen.current += 1;
+                            assistantGen.current += 1;
+                            activeAssistant.current?.abort();
                             setState({ ...initial, context: { ...ORDINARY_USER_CONTEXT } });
                             setTexts({ nid: '', passport: '' });
                             setTextOrigin({ nid: '', passport: '' });
@@ -2945,6 +3017,7 @@ export default function CivicApp() {
                             setDemandResult(null);
                             setDemoStep(0);
                             setResetOpen(false);
+                            try { sessionStorage.removeItem('civicproof-v2'); } catch { /* storage unavailable */ }
                             void terminateOcr();
                             setToast(t('Session data cleared from this tab.', 'এই ট্যাবের সেশনের তথ্য মুছে গেছে।'));
                           }}
