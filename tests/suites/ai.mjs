@@ -10,7 +10,7 @@
  */
 import { answerQuery } from '../../lib/civic/ai/generate.mjs';
 import { extractJSON, validateClaim } from '../../lib/civic/ai/validate.mjs';
-import { consumeAIRequest, resetLimitsForTest } from '../../lib/civic/ai/limits.mjs';
+import { consumeAIRequest, consumeModelCall, resetLimitsForTest, sharedStoreConfigured } from '../../lib/civic/ai/limits.mjs';
 import { evidenceIndex, rules, sources } from '../../lib/civic/engine.mjs';
 
 const OFFLINE = { enabled: false, provider: 'zai', chatModel: 'glm-4-plus', embeddingModel: 'text-embedding-3-small', timeoutMs: 5000, maxOutputTokens: 400, limits: { maxRequestsPerSession: 10, maxRequestsPerIp: 20, dailyBudget: 500 } };
@@ -104,17 +104,29 @@ export async function run(add) {
   const badCite = validateClaim({ text: 'GD required', evidenceIds: ['EV-Z99'] }, [chunk], rulesById, sourcesById);
   add('AI-19', 'ai claim validation', 'invalid-citation', badCite.validation, 'citation outside the provided context is rejected');
 
-  // Rate limiting and budget.
+  // Rate limiting and budget (async: the shared-store path is a network call).
   resetLimitsForTest();
   const limits = { maxRequestsPerSession: 2, maxRequestsPerIp: 5, dailyBudget: 3 };
-  let results = [1, 2, 3].map(() => consumeAIRequest({ sessionId: 's1', ip: 'ip1', limits }));
-  add('AI-20', 'ai rate limits', true, results[0].allowed && results[1].allowed && !results[2].allowed,
+  const seq = [];
+  for (let i = 0; i < 3; i++) seq.push(await consumeAIRequest({ sessionId: 's1', ip: 'ip1', limits }));
+  add('AI-20', 'ai rate limits', true, seq[0].allowed && seq[1].allowed && !seq[2].allowed,
     'session limit blocks the third request');
   resetLimitsForTest();
   const dayLimits = { maxRequestsPerSession: 10, maxRequestsPerIp: 10, dailyBudget: 3 };
-  const day = [1, 2, 3, 4].map((i) => consumeAIRequest({ sessionId: 's' + i, ip: 'ip' + i, limits: dayLimits }));
+  const day = [];
+  for (let i = 1; i <= 4; i++) day.push(await consumeAIRequest({ sessionId: 's' + i, ip: 'ip' + i, limits: dayLimits }));
   add('AI-21', 'ai rate limits', true, day.slice(0, 3).every((r) => r.allowed) && !day[3].allowed,
     'daily budget blocks after exhaustion');
+  add('AI-21a', 'ai rate limits', true, !sharedStoreConfigured(),
+    'no shared store is configured in this environment — per-instance windows are honestly labeled');
+
+  // Model-call counting: every chat attempt (including retries) is counted,
+  // and the budget blocks further calls once exhausted.
+  resetLimitsForTest();
+  const tinyBudget = { dailyBudget: 2 };
+  add('AI-21b', 'ai rate limits', true,
+    consumeModelCall(tinyBudget) && consumeModelCall(tinyBudget) && !consumeModelCall(tinyBudget),
+    'model calls are counted individually and the budget blocks further calls');
   resetLimitsForTest();
 
   // Live inference smoke test: runs only where a provider initializes.
