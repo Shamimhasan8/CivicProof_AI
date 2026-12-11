@@ -84,6 +84,7 @@ import { maskNid, maskPassport } from '@/lib/civic/documents/mask.mjs';
 import { recognizeImage, terminateOcr } from '@/lib/civic/documents/ocr.mjs';
 import { compareDocuments } from '@/lib/civic/documents/compare.mjs';
 import ReviewRequest from '@/components/civic/review-request';
+import VoiceInput from '@/components/civic/voice-input';
 import { JudgeStrip, EvaluationPortal, ArchitecturePortal, SecurityPortal } from '@/components/civic/judge-portal';
 
 type Context = Partial<typeof defaultContext>;
@@ -1782,11 +1783,15 @@ export default function CivicApp() {
                         ['how long does MRP delivery take?', 'English sample'],
                       ] as const
                     ).map(([q, label]) => (
-                      <button key={q} onClick={() => { setAssistantQ(q); setAssistantResult(null); }}>
+                      <button key={q} onClick={() => { setAssistantQ(q); setAssistantResult(null); assistantGen.current += 1; }}>
                         {label}
                       </button>
                     ))}
                   </div>
+                  <VoiceInput
+                    lang={lang}
+                    onConfirm={(text) => { setAssistantQ(text); setAssistantResult(null); assistantGen.current += 1; }}
+                  />
                   <div className="notice">
                     <Info size={16} />
                     {t(

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "ocr-00",
+    "template": 0,
+    "variant": "clean",
+    "expected": {
+      "name": "জাহিদ হোসেন",
+      "dob": "1995-04-12",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-00/ocr-00.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-01",
+    "template": 0,
+    "variant": "rotated",
+    "expected": {
+      "name": "আমিনা রহমান",
+      "dob": "1998-04-17",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-01/ocr-01.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-02",
+    "template": 0,
+    "variant": "low-contrast",
+    "expected": {
+      "name": "জাহিদ হোসেন",
+      "dob": "1990-11-26",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-02/ocr-02.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-03",
+    "template": 0,
+    "variant": "noise",
+    "expected": {
+      "name": "রফিকুল ইসলাম",
+      "dob": "2001-01-17",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-03/ocr-03.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-04",
+    "template": 0,
+    "variant": "crop",
+    "expected": {
+      "name": "জাহিদ হোসেন",
+      "dob": "1988-07-12",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-04/ocr-04.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-05",
+    "template": 1,
+    "variant": "clean",
+    "expected": {
+      "name": "Amina Rahman",
+      "dob": "1992-07-12",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-05/ocr-05.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-06",
+    "template": 1,
+    "variant": "rotated",
+    "expected": {
+      "name": "Rafiqul Islam",
+      "dob": "1998-04-17",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-06/ocr-06.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-07",
+    "template": 1,
+    "variant": "low-contrast",
+    "expected": {
+      "name": "Rafiqul Islam",
+      "dob": "2001-09-03",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-07/ocr-07.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-08",
+    "template": 1,
+    "variant": "noise",
+    "expected": {
+      "name": "Zahid Hossain",
+      "dob": "1995-03-21",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-08/ocr-08.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-09",
+    "template": 1,
+    "variant": "crop",
+    "expected": {
+      "name": "Rafiqul Islam",
+      "dob": "1988-09-12",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-09/ocr-09.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-10",
+    "template": 2,
+    "variant": "clean",
+    "expected": {
+      "name": "আমিনা রহমান",
+      "dob": "2001-07-08",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-10/ocr-10.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-11",
+    "template": 2,
+    "variant": "rotated",
+    "expected": {
+      "name": "আমিনা রহমান",
+      "dob": "1990-11-17",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-11/ocr-11.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-12",
+    "template": 2,
+    "variant": "low-contrast",
+    "expected": {
+      "name": "জাহিদ হোসেন",
+      "dob": "1992-11-26",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-12/ocr-12.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-13",
+    "template": 2,
+    "variant": "noise",
+    "expected": {
+      "name": "জাহিদ হোসেন",
+      "dob": "1998-11-17",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-13/ocr-13.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-14",
+    "template": 2,
+    "variant": "crop",
+    "expected": {
+      "name": "রফিকুল ইসলাম",
+      "dob": "2001-03-12",
+      "document_type": "NID"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-14/ocr-14.png",
+    "kind": "nid"
+  },
+  {
+    "id": "ocr-15",
+    "template": 3,
+    "variant": "clean",
+    "expected": {
+      "name": "Karim Uddin",
+      "dob": "1988-11-08",
+      "document_type": "PASSPORT"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-15/ocr-15.png",
+    "kind": "passport"
+  },
+  {
+    "id": "ocr-16",
+    "template": 3,
+    "variant": "rotated",
+    "expected": {
+      "name": "Amina Rahman",
+      "dob": "1995-01-21",
+      "document_type": "PASSPORT"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-16/ocr-16.png",
+    "kind": "passport"
+  },
+  {
+    "id": "ocr-17",
+    "template": 3,
+    "variant": "low-contrast",
+    "expected": {
+      "name": "Rafiqul Islam",
+      "dob": "2001-07-08",
+      "document_type": "PASSPORT"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-17/ocr-17.png",
+    "kind": "passport"
+  },
+  {
+    "id": "ocr-18",
+    "template": 3,
+    "variant": "noise",
+    "expected": {
+      "name": "Sabina Yeasmin",
+      "dob": "1998-04-12",
+      "document_type": "PASSPORT"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-18/ocr-18.png",
+    "kind": "passport"
+  },
+  {
+    "id": "ocr-19",
+    "template": 3,
+    "variant": "crop",
+    "expected": {
+      "name": "Sabina Yeasmin",
+      "dob": "1990-09-26",
+      "document_type": "PASSPORT"
+    },
+    "path": "tests/fixtures/ocr-images/ocr-19/ocr-19.png",
+    "kind": "passport"
+  }
+]

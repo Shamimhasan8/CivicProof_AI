@@ -12,7 +12,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser, getSupabaseServerClient, supabaseConfigured } from '@/lib/supabase/server';
-import { validateCasePayload } from '@/lib/supabase/authorization';
+import { validateCasePayload } from '@/lib/supabase/authorization.mjs';
 import { evidenceIndex } from '@/lib/civic/engine.mjs';
 
 export async function POST(request: NextRequest) {
@@ -40,19 +40,13 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
-  const validated = validateCasePayload(body);
+  // Validate against the actual registry in the same call.
+  const registry = new Set(evidenceIndex().map((c: { evidenceId: string }) => c.evidenceId));
+  const validated = validateCasePayload(body, { registryIds: registry });
   if (!validated.ok || !validated.value) {
     return NextResponse.json({ error: validated.error }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
   }
   const payload = validated.value;
-
-  // Evidence references must exist in the actual registry.
-  const registry = new Set(evidenceIndex().map((c: { evidenceId: string }) => c.evidenceId));
-  for (const id of payload.evidence_ids as string[]) {
-    if (!registry.has(id)) {
-      return NextResponse.json({ error: `Unknown evidence reference: ${id}` }, { status: 400 });
-    }
-  }
 
   const supabase = await getSupabaseServerClient();
   const idempotency = typeof payload.idempotency_key === 'string' && payload.idempotency_key.length <= 64

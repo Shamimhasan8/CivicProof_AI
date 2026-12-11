@@ -1,0 +1,368 @@
+{
+  "runDate": "2026-12-11T08:40:58.089Z",
+  "speechType": "SYNTHESIZED (z-ai TTS, voice \"tongtong\") — no human participants were recorded",
+  "provider": "zai sandbox ASR (free, host-local demonstration provider)",
+  "honestNote": "Measured on the sandbox provider only. Bengali speech is transcribed as garbled English phonemes by this provider — recorded here as a MEASURED limitation, not generalized into any multilingual accuracy claim. Production deployment must use an authorized speech provider and re-run this benchmark.",
+  "summary": {
+    "bn": {
+      "attempted": 10,
+      "transcribed": 7,
+      "failed": 3,
+      "avgWer": 1.314,
+      "avgCer": 1.111,
+      "avgAsrLatencyMs": 461,
+      "domainTermHits": 0
+    },
+    "en": {
+      "attempted": 10,
+      "transcribed": 0,
+      "failed": 10,
+      "avgWer": null,
+      "avgCer": null,
+      "avgAsrLatencyMs": null,
+      "domainTermHits": 0
+    },
+    "banglish": {
+      "attempted": 10,
+      "transcribed": 0,
+      "failed": 10,
+      "avgWer": null,
+      "avgCer": null,
+      "avgAsrLatencyMs": null,
+      "domainTermHits": 0
+    }
+  },
+  "failures": [
+    {
+      "id": "v-08",
+      "lang": "bn",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-09",
+      "lang": "bn",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-10",
+      "lang": "bn",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-11",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-12",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-13",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-14",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-15",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-16",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-17",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-18",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-19",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-20",
+      "lang": "en",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-21",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-22",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-23",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-24",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-25",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-26",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-27",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-28",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-29",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    },
+    {
+      "id": "v-30",
+      "lang": "banglish",
+      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
+    }
+  ],
+  "utterances": {
+    "bn": [
+      {
+        "id": "v-01",
+        "phrase": "আমার পাসপোর্ট হারিয়ে গেছে, কী করতে হবে?",
+        "transcript": "With two D, CD skate.",
+        "wer": 1,
+        "cer": 0.875,
+        "hitTerms": [],
+        "synthMs": 1274,
+        "asrMs": 350
+      },
+      {
+        "id": "v-02",
+        "phrase": "নাম সংশোধন করতে কোন কাগজ লাগবে?",
+        "transcript": "Tichak, chat, Tichak, Yichen, spec, spec",
+        "wer": 1,
+        "cer": 1.226,
+        "hitTerms": [],
+        "synthMs": 2163,
+        "asrMs": 568
+      },
+      {
+        "id": "v-03",
+        "phrase": "নতুন পাসপোর্টের ফি কত?",
+        "transcript": "To be, to be.",
+        "wer": 1,
+        "cer": 0.864,
+        "hitTerms": [],
+        "synthMs": 943,
+        "asrMs": 234
+      },
+      {
+        "id": "v-04",
+        "phrase": "কত দিনে পাসপোর্ট পাওয়া যায়?",
+        "transcript": "他不去，他不去，see",
+        "wer": 1,
+        "cer": 1,
+        "hitTerms": [],
+        "synthMs": 1981,
+        "asrMs": 302
+      },
+      {
+        "id": "v-05",
+        "phrase": "জিডি কোথায় করতে হবে?",
+        "transcript": "Tishan back, see at.",
+        "wer": 1,
+        "cer": 0.952,
+        "hitTerms": [],
+        "synthMs": 1350,
+        "asrMs": 471
+      },
+      {
+        "id": "v-06",
+        "phrase": "বিদেশে থাকলে কোন নিয়ম প্রযোজ্য?",
+        "transcript": "sau, ta, tang, sa, sa, sa",
+        "wer": 1.2,
+        "cer": 0.906,
+        "hitTerms": [],
+        "synthMs": 3653,
+        "asrMs": 527
+      },
+      {
+        "id": "v-07",
+        "phrase": "আবেদন ফর্ম কোথায় পাব?",
+        "transcript": "T, book, muk, t, t, sa, ti, si, si, fu, si, fu",
+        "wer": 3,
+        "cer": 1.955,
+        "hitTerms": [],
+        "synthMs": 3009,
+        "asrMs": 774
+      },
+      {
+        "id": "v-08",
+        "phrase": "ছবির নিয়ম কী?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-09",
+        "phrase": "অনাপত্তিসনদ কি লাগবে?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-10",
+        "phrase": "ভুল তথ্য থাকলে কী করব?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      }
+    ],
+    "en": [
+      {
+        "id": "v-11",
+        "phrase": "My passport and NID names do not match.",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-12",
+        "phrase": "How long does delivery take?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-13",
+        "phrase": "What documents are needed for a lost passport?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-14",
+        "phrase": "What is the reissue fee?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-15",
+        "phrase": "Where do I submit the general diary?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-16",
+        "phrase": "I live abroad, which rule applies?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-17",
+        "phrase": "Can I apply online?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-18",
+        "phrase": "What are the photo requirements?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-19",
+        "phrase": "Is a no objection certificate required?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-20",
+        "phrase": "How do I correct my date of birth?",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      }
+    ],
+    "banglish": [
+      {
+        "id": "v-21",
+        "phrase": "amar passport hariye geche ki korbo",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-22",
+        "phrase": "name correction er jonno ki lagbe",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-23",
+        "phrase": "passport er fee koto",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-24",
+        "phrase": "koto dine passport pawa jay",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-25",
+        "phrase": "GD kothay korte hobe",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-26",
+        "phrase": "bidese thakle kon niyom projukto",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-27",
+        "phrase": "application form kothay pabo",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-28",
+        "phrase": "chobir niyom ki",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-29",
+        "phrase": "NOC ki lagbe",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      },
+      {
+        "id": "v-30",
+        "phrase": "bhul thakle ki korbo",
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+      }
+    ]
+  }
+}

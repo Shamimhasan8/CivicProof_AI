@@ -10,7 +10,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser, getSupabaseServerClient, supabaseConfigured } from '@/lib/supabase/server';
-import { REVIEW_OUTCOMES } from '@/lib/supabase/authorization';
+import { REVIEW_OUTCOMES } from '@/lib/supabase/authorization.mjs';
 
 export async function GET() {
   if (!supabaseConfigured()) {
