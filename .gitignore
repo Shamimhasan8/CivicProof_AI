@@ -47,3 +47,7 @@ yarn-error.log*
 # Shipped environment template and local rendering intermediates
 !/.env.example
 /tmp/
+
+# Python caches
+__pycache__/
+*.pyc
