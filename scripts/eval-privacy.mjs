@@ -55,7 +55,7 @@ async function evaluate() {
   const systems = {
     A_regex: (t) => redactForInference(t).redacted,
     B_guardScrub: (t) => defensiveScrub(redactForInference(t).redacted),
-    ...(presidio.available ? { C_presidio: (t) => null } : {}), // filled below (async)
+    ...(presidio.available ? { C_presidio: () => null } : {}), // filled below (async)
     D_defenseInDepth: null, // async
   };
   const results = { runDate: new Date().toISOString(), presidioService: presidio, systems: {} };
