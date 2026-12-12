@@ -82,19 +82,21 @@ export async function run(add) {
     'layer 3 (JS recognizers) remains an independent boundary');
 
   // ── Distributed rate limiting (validated atomic windows) ────────────────
-  // RL-01: the shared-store transport sends the Upstash REST pipeline in the
-  // documented wire format — ONE flat argument array posted to the
-  // /pipeline endpoint: ["INCR", key, "EXPIRE", key, ttl, "NX"].
+  // RL-01: the shared-store transport sends the Upstash REST TRANSACTION in
+  // the documented wire format — a two-dimensional JSON array posted to the
+  // /multi-exec endpoint: [["INCR", key], ["EXPIRE", key, ttl, "NX"]].
+  // /multi-exec executes atomically, unlike /pipeline (per the official
+  // Upstash REST documentation), so the window and its TTL are created together.
   resetLimitsForTest();
   process.env.UPSTASH_REDIS_REST_URL = 'https://redis.example';
   process.env.UPSTASH_REDIS_REST_TOKEN = 't';
   let lastUrl = null;
   let lastBodies = [];
-  const recordingTransport = { fetch: async (url, init) => { lastUrl = url; lastBodies.push(JSON.parse(init.body)); return { ok: true, json: async () => [{ result: 1 }, { result: 1 }] }; } };
+  const recordingTransport = { fetch: async (url, init) => { lastUrl = url; lastBodies.push(JSON.parse(init.body)); return { ok: true, json: async () => [{ result: 1 }, { result: true }] }; } };
   await consumeAIRequest({ sessionId: 's1', ip: 'ip1', limits: { maxRequestsPerSession: 2, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: recordingTransport });
   add('RL-01', 'distributed rate limiting', true,
-    lastUrl === 'https://redis.example/pipeline' && lastBodies.length === 3 && lastBodies.every((b) => Array.isArray(b) && b[0] === 'INCR' && typeof b[1] === 'string' && b[2] === 'EXPIRE' && (b[4] === '3600' || b[4] === '86400') && b[5] === 'NX'),
-    'the store receives the documented flat INCR+EXPIRE-NX pipeline at the /pipeline endpoint');
+    lastUrl === 'https://redis.example/multi-exec' && lastBodies.length === 3 && lastBodies.every((b) => Array.isArray(b) && Array.isArray(b[0]) && b[0][0] === 'INCR' && typeof b[0][1] === 'string' && Array.isArray(b[1]) && b[1][0] === 'EXPIRE' && (b[1][2] === '3600' || b[1][2] === '86400') && b[1][3] === 'NX'),
+    'the store receives the documented two-dimensional INCR+EXPIRE-NX transaction at the /multi-exec endpoint');
 
   // RL-02: the global window blocks over the limit (store says count=2 > limit=1).
   const countingTransport = { fetch: async () => ({ ok: true, json: async () => [{ result: 2 }, { result: 1 }] }) };
@@ -119,7 +121,7 @@ export async function run(add) {
 
   // RL-05: budget kinds are separated in the store keys.
   let seenKeys = [];
-  const keyTransport = { fetch: async (_u, init) => { const body = JSON.parse(init.body); seenKeys.push(body[1]); return { ok: true, json: async () => [{ result: 1 }, { result: 1 }] }; } };
+  const keyTransport = { fetch: async (_u, init) => { const body = JSON.parse(init.body); seenKeys.push(body[0][1]); return { ok: true, json: async () => [{ result: 1 }, { result: true }] }; } };
   resetLimitsForTest();
   await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 }, transport: keyTransport });
   await consumeBudget({ kind: 'embedding', limits: { dailyBudget: 5 }, transport: keyTransport });
@@ -132,12 +134,12 @@ export async function run(add) {
   resetLimitsForTest();
   process.env.RATE_LIMIT_HMAC_KEY = 'test-hmac-key';
   let hmacKeys = [];
-  const hmacTransport = { fetch: async (_u, init) => { const body = JSON.parse(init.body); hmacKeys.push(body[1]); return { ok: true, json: async () => [{ result: 1 }, { result: 1 }] }; } };
+  const hmacTransport = { fetch: async (_u, init) => { const body = JSON.parse(init.body); hmacKeys.push(body[0][1]); return { ok: true, json: async () => [{ result: 1 }, { result: true }] }; } };
   await consumeAIRequest({ sessionId: 'citizen-raw-id', limits: { maxRequestsPerSession: 2, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: hmacTransport });
   const withoutHmac = hmacKeys[0];
   delete process.env.RATE_LIMIT_HMAC_KEY;
   let plainKeys = [];
-  const plainTransport = { fetch: async (_u, init) => { const body = JSON.parse(init.body); plainKeys.push(body[1]); return { ok: true, json: async () => [{ result: 1 }, { result: 1 }] }; } };
+  const plainTransport = { fetch: async (_u, init) => { const body = JSON.parse(init.body); plainKeys.push(body[0][1]); return { ok: true, json: async () => [{ result: 1 }, { result: true }] }; } };
   resetLimitsForTest();
   await consumeAIRequest({ sessionId: 'citizen-raw-id', limits: { maxRequestsPerSession: 2, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: plainTransport });
   add('RL-06', 'distributed rate limiting', true,

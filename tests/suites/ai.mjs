@@ -158,17 +158,19 @@ export async function run(add) {
     process.env.UPSTASH_REDIS_REST_URL = 'https://demo-ratelimit.upstash.io';
     process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
 
-    // Wire format: ONE flat array per pipeline POST to the /pipeline endpoint.
+    // Wire format: a two-dimensional JSON array per transaction POST to the
+    // ATOMIC /multi-exec endpoint — [["INCR", key], ["EXPIRE", key, ttl, "NX"]].
     capturedCalls.length = 0;
     const storeLimits = { maxRequestsPerSession: 5, maxRequestsPerIp: 5, dailyBudget: 10 };
     const g = await consumeAIRequest({ sessionId: 'sX', ip: 'ipX', provider: 'zai', limits: storeLimits, transport: makeStoreTransport('ok') });
     add('AI-21c', 'ai rate limits', true,
       g.allowed && g.scope === 'global' && capturedCalls.length === 3
-        && capturedCalls[0].url.endsWith('/pipeline')
-        && Array.isArray(capturedCalls[0].body) && capturedCalls[0].body[0] === 'INCR'
-        && typeof capturedCalls[0].body[1] === 'string' && capturedCalls[0].body[2] === 'EXPIRE'
-        && capturedCalls[0].body[4] === '3600' && capturedCalls[0].body[5] === 'NX',
-      'shared store posts flat INCR/EXPIRE NX pipelines to /pipeline (3 windows: session, ip, daily)');
+        && capturedCalls[0].url.endsWith('/multi-exec')
+        && Array.isArray(capturedCalls[0].body) && Array.isArray(capturedCalls[0].body[0])
+        && capturedCalls[0].body[0][0] === 'INCR' && typeof capturedCalls[0].body[0][1] === 'string'
+        && Array.isArray(capturedCalls[0].body[1]) && capturedCalls[0].body[1][0] === 'EXPIRE'
+        && capturedCalls[0].body[1][2] === '3600' && capturedCalls[0].body[1][3] === 'NX',
+      'shared store posts atomic two-dimensional INCR/EXPIRE NX transactions to /multi-exec (3 windows: session, ip, daily)');
 
     // Global enforcement from the store count.
     const over = await consumeAIRequest({ sessionId: 'sY', ip: 'ipY', provider: 'zai', limits: { maxRequestsPerSession: 1, maxRequestsPerIp: 5, dailyBudget: 10 }, transport: { fetch: async () => ({ ok: true, json: async () => [{ result: 2 }, { result: 1 }] }) } });

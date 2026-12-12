@@ -917,7 +917,7 @@ export function ArchitecturePortal() {
           <ArrowRightHint />
           <div>
             <Layers size={20} />
-            <strong>BM25 + semantic</strong>
+            <strong>BM25 + hashed vectors</strong>
             <small>RRF fusion (k=60) · rerank · optional MMR</small>
           </div>
           <ArrowRightHint />
@@ -936,14 +936,14 @@ export function ArchitecturePortal() {
         <p>
           A citizen question (Bengali, English, Banglish, or mixed) is normalized with a versioned passport-domain
           alias dictionary, redacted of personal data, and matched to intents. Hybrid retrieval runs BM25 (k1=1.2,
-          b=0.75, tuned on the dev split only) and semantic search over the evidence corpus, fuses the two
+          b=0.75, tuned on the dev split only) and hashed-vector lexical search over the evidence corpus, fuses the two
           rankings with Reciprocal Rank Fusion, applies scope/conflict checks and a deterministic reranker, and
           optionally diversifies with MMR. Generation only happens behind three gates — uncertain requests
           abstain deterministically (no model call), missing evidence abstains explicitly, and the deterministic
           engine result always ships alongside the answer; the model can never upgrade an engine abstention.
         </p>
         <p>
-          Semantic search uses a clearly labeled local fallback embedder (deterministic hashed word +
+          The vector path uses a clearly labeled local fallback (deterministic hashed word +
           character-trigram vectors, 1024 dimensions — <em>not</em> a neural multilingual model) because no
           embedding provider is available in this environment; an OpenAI-compatible embeddings path exists for
           deployments with credentials, and incompatible vector dimensions are never mixed. Live model inference

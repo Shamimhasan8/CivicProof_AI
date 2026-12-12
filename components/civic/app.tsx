@@ -1797,8 +1797,8 @@ export default function CivicApp() {
                   <div className="notice">
                     <Info size={16} />
                     {t(
-                      'Hybrid retrieval (BM25 + semantic + RRF) grounds every answer in the official evidence registry. Personal data is redacted before any external model call; the deterministic engine stays authoritative.',
-                      'হাইব্রিড অনুসন্ধান (BM25 + সেমান্টিক + RRF) প্রতিটি উত্তর সরকারি প্রমাণের উপর ভিত্তি করে। বাইরের মডেলে যাওয়ার আগে ব্যক্তিগত তথ্য মুছে ফেলা হয়; নির্ধারিত নিয়মই চূড়ান্ত।'
+                      'Hybrid retrieval (BM25 + hashed lexical vectors + RRF) grounds every answer in the official evidence registry. Personal data is redacted before any external model call; the deterministic engine stays authoritative.',
+                      'হাইব্রিড অনুসন্ধান (BM25 + হ্যাশ-ভিত্তিক শব্দ-ভেক্টর + RRF) প্রতিটি উত্তর সরকারি প্রমাণের উপর ভিত্তি করে। বাইরের মডেলে যাওয়ার আগে ব্যক্তিগত তথ্য মুছে ফেলা হয়; নির্ধারিত নিয়মই চূড়ান্ত।'
                     )}
                   </div>
                   <button className="button primary" disabled={!assistantQ.trim() || !!busy} onClick={runAssistant}>
@@ -2897,12 +2897,16 @@ export default function CivicApp() {
                           <td>Implemented</td>
                         </tr>
                         <tr>
-                          <td>Keyword retrieval, conditions, letters, session timeline</td>
-                          <td>Tested</td>
+                          <td>Hybrid evidence retrieval (BM25 + hashed lexical vectors + RRF), conditional rules, clarification letters, session timeline</td>
+                          <td>Implemented · tested locally</td>
                         </tr>
                         <tr>
-                          <td>Real-document storage, private case accounts, production database</td>
-                          <td>Planned</td>
+                          <td>Private case accounts and PostgreSQL human-review workflow</td>
+                          <td>
+                            Implemented and tested locally (RLS grants verified on a local PostgreSQL instance); the
+                            hosted database is not configured on this deployment, so these workflows stay safely
+                            disabled with an honest explanation
+                          </td>
                         </tr>
                         <tr>
                           <td>Specialist legal-rule review and current circular ingestion</td>
@@ -2910,7 +2914,11 @@ export default function CivicApp() {
                         </tr>
                         <tr>
                           <td>LLM generation (gated, evidence-bound)</td>
-                          <td>Implemented · live-verified once on the sandbox provider; production availability depends on runtime credentials</td>
+                          <td>Implemented · verified once on the sandbox provider; production availability depends on runtime credentials</td>
+                        </tr>
+                        <tr>
+                          <td>Voice input (microphone → editable transcript)</td>
+                          <td>Implemented · English verified on the sandbox provider only; not configured on this deployment, so the microphone is clearly disabled (typed Bengali/English/Banglish remain fully available)</td>
                         </tr>
                         <tr>
                           <td>Neural embeddings and authenticated source monitoring</td>
@@ -2924,16 +2932,13 @@ export default function CivicApp() {
                             </a>
                           </td>
                         </tr>
-                        <tr>
-                          <td>YouTube recording and upload</td>
-                          <td>Not recorded</td>
-                        </tr>
                       </tbody>
                     </table>
                     <p>
                       Team: AGI. Project lead: Adil. Competition: International AI Builders Congress 2026 · CivicSphere
-                      AI · Transparent Government. Submission deadline supplied in the brief: 20 November 2026, 23:59
-                      Bangladesh time (not independently verified).
+                      AI · Transparent Government. Competition deliverable status (video
+                      recording, upload, deadlines) is tracked in the team submission checklist rather than asserted
+                      here — see SUBMISSION.md for the honest current state.
                     </p>
                     <a className="text-button" href="/reports/SUBMISSION.md" download>
                       Submission evidence
