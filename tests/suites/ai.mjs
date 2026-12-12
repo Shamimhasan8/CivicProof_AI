@@ -196,6 +196,81 @@ export async function run(add) {
     resetLimitsForTest();
   }
 
+  // ── v2.6.1 fail-closed inference protection ──────────────────────────────
+  // Required distributed protection with NO store configuration must block
+  // PAID inference outright (the per-instance fallback is not distributed
+  // protection), while the free offline path stays fully usable.
+  const prevUrl2 = process.env.UPSTASH_REDIS_REST_URL;
+  const prevToken2 = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const prevRequired2 = process.env.RATE_LIMIT_REQUIRED;
+  try {
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.RATE_LIMIT_REQUIRED = 'true';
+    const noStoreLimits = { maxRequestsPerSession: 5, maxRequestsPerIp: 5, dailyBudget: 10 };
+    const paidNoStore = await consumeAIRequest({ sessionId: 's-no-store', ip: 'i-no-store', provider: 'openai', limits: noStoreLimits });
+    add('AI-21f', 'ai rate limits', true,
+      !paidNoStore.allowed && paidNoStore.reason === 'distributed-protection-required',
+      'required distributed protection + NO store configuration blocks paid requests (fail-closed, never falls back to per-instance)');
+    const paidBudgetNoStore = await consumeBudget({ kind: 'llm', limits: { dailyBudget: 5 }, provider: 'openai' });
+    add('AI-21g', 'ai rate limits', true,
+      !paidBudgetNoStore.allowed,
+      'required distributed protection + NO store configuration blocks paid budget consumption');
+    resetLimitsForTest();
+    const freeNoStore = await consumeAIRequest({ sessionId: 's-free', ip: 'i-free', provider: 'zai', limits: noStoreLimits });
+    add('AI-21h', 'ai rate limits', true,
+      freeNoStore.allowed && freeNoStore.scope === 'per-instance',
+      'the free sandbox provider is unaffected — the deterministic offline citizen workflow never depends on Redis');
+
+    // Partial transaction errors (v2.6.1): BOTH command results must be
+    // validated; an omitted EXPIRE result object is a store failure.
+    process.env.UPSTASH_REDIS_REST_URL = 'https://partial-store.upstash.io';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+    const partialTransport = { fetch: async () => ({ ok: true, json: async () => [{ result: 1 }, {}] }) };
+    const freePartial = await consumeAIRequest({ sessionId: 's-part', provider: 'zai', limits: noStoreLimits, transport: partialTransport });
+    const paidPartial = await consumeAIRequest({ sessionId: 's-part2', provider: 'openai', limits: noStoreLimits, transport: partialTransport });
+    add('AI-21i', 'ai rate limits', true,
+      freePartial.allowed && !paidPartial.allowed && paidPartial.reason === 'distributed-protection-required',
+      'a transaction missing the EXPIRE result object fails closed for paid providers (both command results validated)');
+    const partialFirst = { fetch: async () => ({ ok: true, json: async () => [{ result: 6 }, { result: true }] }) };
+    const paidCounted = await consumeAIRequest({ sessionId: 's-part3', provider: 'openai', limits: noStoreLimits, transport: partialFirst });
+    add('AI-21j', 'ai rate limits', true,
+      !paidCounted.allowed && paidCounted.reason === 'session-limit' && paidCounted.scope === 'global',
+      'a fully validated transaction still enforces the store count (both results present)');
+
+    // Concurrency through one shared atomic store double (SEAM-LEVEL test —
+    // this is a shared in-process Upstash-semantics store, NOT a real
+    // service; real-store concurrency remains unverified per the registry).
+    const store = new Map();
+    const atomicTransport = {
+      fetch: async (_url, init) => {
+        const body = JSON.parse(init.body);
+        const [incr, expire] = body;
+        // Atomic per-transaction semantics: INCR then EXPIRE NX with no
+        // interleaving (a real /multi-exec transaction guarantees this).
+        const key = incr[1];
+        const next = (store.get(key) || 0) + 1;
+        store.set(key, next);
+        return { ok: true, json: async () => [{ result: next }, { result: true }] };
+      },
+    };
+    process.env.UPSTASH_REDIS_REST_URL = 'https://atomic-store.upstash.io';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+    const concLimits = { maxRequestsPerSession: 25, maxRequestsPerIp: 100, dailyBudget: 500 };
+    const burst = await Promise.all(
+      Array.from({ length: 25 }, () => consumeAIRequest({ sessionId: 's-burst', ip: 'i-burst', provider: 'zai', limits: concLimits, transport: atomicTransport }))
+    );
+    const overBurst = await consumeAIRequest({ sessionId: 's-burst', ip: 'i-burst', provider: 'zai', limits: concLimits, transport: atomicTransport });
+    add('AI-21k', 'ai rate limits', true,
+      burst.every((r) => r.allowed) && !overBurst.allowed && overBurst.reason === 'session-limit' && [...store.values()].every((v) => Number.isInteger(v)) && store.size >= 3,
+      '25 concurrent requests through one shared atomic store seam are counted exactly (26th refused) — seam-level test, NOT real-store verification');
+  } finally {
+    if (prevUrl2 === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = prevUrl2;
+    if (prevToken2 === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = prevToken2;
+    if (prevRequired2 === undefined) delete process.env.RATE_LIMIT_REQUIRED; else process.env.RATE_LIMIT_REQUIRED = prevRequired2;
+    resetLimitsForTest();
+  }
+
   // Phase 21: the live-provider smoke cases moved to tests/live.mjs
   // (npm run test:ai:live) — the mandatory build suite is strictly
   // deterministic and offline-compatible. Canned test doubles remain for the

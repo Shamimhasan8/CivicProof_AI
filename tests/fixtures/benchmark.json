@@ -1496,6 +1496,42 @@
     "source": "malformed store (unreachable) never bypasses limits and fail-closes paid providers"
   },
   {
+    "id": "AI-21f",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "required distributed protection + NO store configuration blocks paid requests (fail-closed, never falls back to per-instance)"
+  },
+  {
+    "id": "AI-21g",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "required distributed protection + NO store configuration blocks paid budget consumption"
+  },
+  {
+    "id": "AI-21h",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "the free sandbox provider is unaffected — the deterministic offline citizen workflow never depends on Redis"
+  },
+  {
+    "id": "AI-21i",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "a transaction missing the EXPIRE result object fails closed for paid providers (both command results validated)"
+  },
+  {
+    "id": "AI-21j",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "a fully validated transaction still enforces the store count (both results present)"
+  },
+  {
+    "id": "AI-21k",
+    "group": "ai rate limits",
+    "expected": true,
+    "source": "25 concurrent requests through one shared atomic store seam are counted exactly (26th refused) — seam-level test, NOT real-store verification"
+  },
+  {
     "id": "LTR-en-01",
     "group": "clarification letters",
     "expected": true,

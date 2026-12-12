@@ -1,10 +1,10 @@
 {
-  "runDate": "2026-12-11T13:41:03.598Z",
-  "gitCommit": "c822722",
+  "runDate": "2026-12-12T14:48:56.753Z",
+  "gitCommit": "b5e57a3",
   "gitDirty": true,
   "generatedBy": "node tests/evaluate.mjs",
-  "total": 372,
-  "passed": 372,
+  "total": 378,
+  "passed": 378,
   "failed": 0,
   "metrics": {
     "mismatchPrecision": 1,
@@ -52,7 +52,7 @@
     }
   },
   "timing": {
-    "suiteMilliseconds": 286.583,
+    "suiteMilliseconds": 296.147,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [
@@ -2017,7 +2017,7 @@
       "group": "ai rate limits",
       "expected": true,
       "actual": true,
-      "source": "shared store posts flat INCR/EXPIRE NX pipelines to /pipeline (3 windows: session, ip, daily)",
+      "source": "shared store posts atomic two-dimensional INCR/EXPIRE NX transactions to /multi-exec (3 windows: session, ip, daily)",
       "passed": true
     },
     {
@@ -2058,6 +2058,54 @@
       "expected": true,
       "actual": true,
       "source": "malformed store (unreachable) never bypasses limits and fail-closes paid providers",
+      "passed": true
+    },
+    {
+      "id": "AI-21f",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "required distributed protection + NO store configuration blocks paid requests (fail-closed, never falls back to per-instance)",
+      "passed": true
+    },
+    {
+      "id": "AI-21g",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "required distributed protection + NO store configuration blocks paid budget consumption",
+      "passed": true
+    },
+    {
+      "id": "AI-21h",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "the free sandbox provider is unaffected — the deterministic offline citizen workflow never depends on Redis",
+      "passed": true
+    },
+    {
+      "id": "AI-21i",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "a transaction missing the EXPIRE result object fails closed for paid providers (both command results validated)",
+      "passed": true
+    },
+    {
+      "id": "AI-21j",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "a fully validated transaction still enforces the store count (both results present)",
+      "passed": true
+    },
+    {
+      "id": "AI-21k",
+      "group": "ai rate limits",
+      "expected": true,
+      "actual": true,
+      "source": "25 concurrent requests through one shared atomic store seam are counted exactly (26th refused) — seam-level test, NOT real-store verification",
       "passed": true
     },
     {
@@ -2737,7 +2785,7 @@
       "group": "distributed rate limiting",
       "expected": true,
       "actual": true,
-      "source": "the store receives the documented flat INCR+EXPIRE-NX pipeline at the /pipeline endpoint",
+      "source": "the store receives the documented two-dimensional INCR+EXPIRE-NX transaction at the /multi-exec endpoint",
       "passed": true
     },
     {
