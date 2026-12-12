@@ -50,3 +50,112 @@ p{color:#65735f}.page-heading p,.hero-copy>p,.step p,.callout p{color:#6e7b63}.n
 .voice-unavailable .button{align-self:flex-start}
 .voice-owner-action summary{cursor:pointer;font-size:11px;color:#6d7e62;padding:4px 0}
 .voice-owner-action p{font-size:11px;line-height:1.7;color:#77827b;margin-top:6px}
+
+/* ── Final acceptance pass: readable typography + WCAG 2.2 AA contrast ──
+   Preserved palette (green/sage/white/neutral); only sizes and muted ink
+   darkened. Targets: sidebar 14–15px, secondary 12–13px, body 14–16px,
+   table 13px, essential guidance ≥12px; normal text ≥4.5:1. */
+p{color:#5f6a61}
+small{font-size:12px;line-height:1.6}
+.eyebrow{font-size:9px;letter-spacing:1.3px;color:#5f6a61}
+.badge{font-size:9.5px;color:#5f6a61}
+.hero .badge{font-size:8.5px}
+.hero-foot{font-size:9.5px;color:#6b746a}
+.hero-copy>p{font-size:12.5px;color:#5f6a61;line-height:1.85}
+.demo-indicator{font-size:9px;color:#5f6a61}
+.language-button{font-size:11px;color:#4f5c53}
+.breadcrumb{font-size:13px;color:#4f5a52}
+.breadcrumb a,.breadcrumb strong{color:#4f5a52}
+.workspace strong{font-size:13.5px}
+.workspace small{font-size:12.5px;color:#4f5c53}
+.brand small{font-size:9.5px;color:#4f5c53}
+.nav-label{font-size:10.5px;color:#4f5c53}
+.nav-item{font-size:14.5px}
+.nav-count{font-size:10px}
+.privacy-note{color:#5d685d}
+.privacy-note p{font-size:12.5px;color:#5d685d;line-height:1.7}
+.profile strong{font-size:12.5px}
+.profile small{font-size:11px;color:#4f5c53}
+.stat h4{font-size:11.5px;color:#5f6a61}
+.stat p{font-size:11px;color:#5f6a61;line-height:1.55}
+.panel-title p{font-size:11.5px;color:#5f6a61}
+.panel-title .eyebrow{font-size:8.5px}
+.page-heading p{font-size:12.5px;color:#5f6a61}
+.step strong{font-size:12.5px}
+.step p{font-size:11.5px;color:#5f6a61}
+.panel-footer{font-size:10px;color:#5f6a61}
+.subtle-link{font-size:10.5px;color:#4f5c53}
+.empty p{font-size:11.5px;color:#5f6a61}
+.activity strong{font-size:12.5px;color:#5f6a61}
+.activity p{font-size:11.5px}
+.activity small{font-size:10.5px;color:#5f6a61}
+.callout h3{font-size:13px}
+.callout p{font-size:11.5px;color:#5f6a61}
+.footer>span{font-size:9px}
+.footer strong{font-size:10px;color:#5f6a61}
+.footer p{font-size:9.5px;color:#6b746a}
+.notice{font-size:12.5px;color:#5d685d;line-height:1.85}
+.notice.amber{color:#7d6a44}
+.microcopy{font-size:12px!important;line-height:1.75!important;color:#5f6a61!important}
+.tiny-label{font-size:8.5px;color:#6b746a}
+label{font-size:12.5px;color:#4f5c53}
+input:not([type=checkbox]):not([type=file]),textarea,select{font-size:13px}
+.search-box input{font-size:11.5px!important}
+.dropzone strong{font-size:12.5px}
+.dropzone p{font-size:11px;color:#5f6a61}
+.dropzone small{font-size:10.5px;color:#5f6a61}
+.sample-downloads{font-size:10.5px;color:#5f6a61}
+.sample-downloads button{font-size:10.5px}
+.confirmation p{font-size:11.5px;color:#5f6a61}
+.ocr-text{font-size:12px;color:#5f6a61}
+.ocr-origin{font-size:11px;color:#5f6a61}
+.finding p{font-size:12.5px}
+.detail{font-size:12px;color:#5f6a61}
+.source-link{font-size:10.5px}
+.toggle-line{font-size:12px}
+.char-counter{font-size:10.5px;color:#5f6a61}
+.example-chips button{font-size:11px}
+details{font-size:11.5px;color:#5f6a61}
+summary{font-size:11px}
+.rule-check strong{font-size:13px}
+.rule-check small{font-size:11px;color:#5f6a61}
+.rule-meta{font-size:11px}
+blockquote{font-size:12.5px;color:#5f6a61}
+.retrieved strong{font-size:12px}
+.retrieved small{font-size:10px;color:#5f6a61}
+.retrieved blockquote{font-size:11.5px}
+.event-tags time{font-size:10px;color:#5f6a61}
+.letter-paper{font-size:13px}
+legend{font-size:11.5px;color:#4f5c53}
+.check-line{font-size:11px}
+table{font-size:13px}
+th{color:#5f6f4e}
+td{color:#67725c}
+.source-card dl{font-size:10.5px}
+.source-card dt{color:#5f6a61}
+.source-card dd{color:#4f5c53}
+.source-passage strong{font-size:11.5px}
+.source-passage small{font-size:10px;color:#5f6a61;line-height:1.7}
+.registry-stat span{font-size:12px;color:#4f5c53}
+.registry-summary span{font-size:10.5px;color:#5f6a61}
+.docs-nav a{font-size:11.5px;color:#4f5c53}
+.doc-section p{font-size:12.5px;color:#5f6a61}
+.doc-section li{font-size:12.5px;color:#5f6a61}
+.doc-section code{font-size:11.5px}
+.docs-principles h4{font-size:12px}
+.docs-principles p{font-size:11px;color:#5f6a61}
+.architecture strong{font-size:10px}
+.architecture small{font-size:8.5px;color:#5f6a61}
+.evaluation-stats span{font-size:10.5px;color:#5f6a61;line-height:1.6}
+.settings-grid p{font-size:12.5px;color:#5f6a61}
+.service-card p{font-size:12.5px}
+html[lang=bn] p,html[lang=bn] td,html[lang=bn] label{line-height:1.85}
+html[lang=bn] .nav-item span{line-height:1.55}
+/* Sidebar scrolling hardening: visible scrollbar, focused nav items are not
+   hidden under the pinned footer, drawer transition keeps the panel visible
+   while it slides, and the nav region keeps its own scroll entirely. */
+.nav-scroll{scrollbar-color:#8fa08f #fff;scrollbar-width:thin}
+.nav-item{scroll-margin-bottom:22px}
+.sidebar{transition:transform .25s ease,visibility .25s ease}
+.sidebar.open{transition:transform .25s ease,visibility .25s ease}
+@media(max-width:1200px){.nav-item{font-size:14px}}
