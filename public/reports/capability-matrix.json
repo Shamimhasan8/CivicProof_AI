@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-12T15:08:40.664Z",
+  "generatedAt": "2026-12-12T16:02:47.463Z",
   "rule": "Implementation status, local tests, deployment configuration and runtime verification are SEPARATE fields; a single global \"implemented\" badge is forbidden.",
   "count": 13,
   "implemented": 12,
   "planned": 1,
-  "runtimeVerified": 8,
-  "localOnly": 2,
-  "notConfigured": 3,
+  "runtimeVerified": 7,
+  "localOnly": 4,
+  "notConfigured": 2,
   "capabilities": [
     {
       "id": "deterministic-engine",
@@ -16,8 +16,8 @@
       "localTested": true,
       "deployedConfig": true,
       "runtime": "runtime-verified",
-      "verifiedAt": "2026-12-11",
-      "verifiedEnv": "production build (browser-local execution; 358/358 offline suite)",
+      "verifiedAt": "2026-12-12",
+      "verifiedEnv": "production build (browser-local execution; 396/396 offline suite — public/reports/evaluation.json)",
       "algorithm": "Normalization + explicit UNKNOWN three-valued logic; deterministic findings outrank model confidence",
       "artifact": "public/reports/evaluation.json",
       "limitations": [
@@ -101,16 +101,17 @@
       "title": "Server-side gated LLM generation (provider abstraction)",
       "implementation": "implemented",
       "localTested": true,
-      "deployedConfig": true,
-      "runtime": "runtime-verified",
+      "deployedConfig": false,
+      "runtime": "local-verification-only",
       "verifiedAt": "2026-12-11",
-      "verifiedEnv": "sandbox zai SDK live smoke test on glm-4-plus (npm run test:ai:live, bounded)",
+      "verifiedEnv": "sandbox zai SDK live smoke test on glm-4-plus (npm run test:ai:live, bounded) — HOST-LOCAL SANDBOX ONLY, never the production deployment",
       "algorithm": "Structured JSON generation; validated claims + verbatim evidence; engine abstentions override the model",
       "artifact": "tests/live.mjs (opt-in, bounded, honest SKIP when unconfigured)",
       "limitations": [
         "The model never authors the visible answer",
-        "Live inference availability depends on runtime credentials",
-        "No Bengali-specific generation quality benchmark exists"
+        "The PRODUCTION DEPLOYMENT has no LLM credentials — the assistant runs the labeled offline deterministic path there; live generation is verified on the development sandbox only",
+        "No Bengali-specific generation quality benchmark exists",
+        "Paid inference fails closed when required distributed rate-limit protection is unconfigured, unreachable or malformed"
       ]
     },
     {
@@ -172,14 +173,14 @@
       "implementation": "implemented",
       "localTested": true,
       "deployedConfig": false,
-      "runtime": "not-configured",
-      "verifiedAt": "2026-12-11",
-      "verifiedEnv": "sandbox provider only: 30-utterance synthesized benchmark (English 7/10 WER 3.6%) — local verification, never production",
-      "algorithm": "MediaRecorder → bounded /api/transcribe → ONE canonical transcription provider identity for capability reporting, authorization, rate limit, budget and invocation; strict MIME↔container validation; server-enforced consent",
-      "artifact": "public/reports/voice-evaluation.json",
+      "runtime": "local-verification-only",
+      "verifiedAt": "2026-12-12",
+      "verifiedEnv": "provider-aware benchmark on the selected zai provider through the production transcribeAudio() path (English WER 3.1%, 8/10) — HOST-LOCAL SANDBOX ONLY, never the production deployment",
+      "algorithm": "MediaRecorder → bounded /api/transcribe under an EXPLICIT AI_TRANSCRIPTION_ENABLED=true gate → ONE canonical transcription provider identity for capability reporting, authorization, rate limit, budget and invocation; strict MIME↔container validation; server-side duration validation (RIFF-measured WAV + bounded declared duration); server-enforced consent",
+      "artifact": "public/reports/voice-evaluation.json (provider-aware run)",
       "limitations": [
-        "NOT configured on the production deployment: no transcription credentials exist there, so the microphone action renders clearly disabled with the exact owner action",
-        "Bengali WER 133.7% and Banglish WER 112.4% on the sandbox provider — English-only label; the sandbox provider is never presented as a multilingual demonstration",
+        "Voice requires an EXPLICIT AI_TRANSCRIPTION_ENABLED=true opt-in: an unset variable never enables it, and the production deployment has no transcription credentials, so the microphone action renders clearly disabled with the exact owner action",
+        "Bengali WER 159.8% and Banglish WER 100% on the sandbox provider (2026-12-12 provider-aware run) — English-only label; the sandbox provider is never presented as a multilingual demonstration; no language is claimed verified for the openai provider (no authorized credentials, nothing measured)",
         "Audio leaves the browser before redaction (disclosed and consented)",
         "Typed multilingual questions remain fully available"
       ]
@@ -194,11 +195,11 @@
       "runtime": "not-configured",
       "verifiedAt": null,
       "verifiedEnv": null,
-      "algorithm": "Upstash /multi-exec atomic INCR+EXPIRE NX (two-dimensional REST transaction); separate LLM/embedding/transcription daily budgets; HMAC identifiers",
-      "artifact": "tests/suites/ai.mjs + privacyGuard.mjs (validated transport seam)",
+      "algorithm": "Upstash /multi-exec atomic INCR+EXPIRE NX (two-dimensional REST transaction; BOTH command results validated); fail-closed paid inference when required protection is unconfigured/unreachable/malformed/partial; separate LLM/embedding/transcription daily budgets; HMAC identifiers",
+      "artifact": "tests/suites/ai.mjs + privacyGuard.mjs (validated transport seams incl. 25-request concurrency seam)",
       "limitations": [
         "No real Upstash credentials exist — real-store concurrency is UNVERIFIED (transport tests are seams, not service verification)",
-        "Without the store, windows are per-instance only"
+        "Without the store, windows are per-instance only and paid providers fail closed whenever RATE_LIMIT_REQUIRED is set"
       ]
     },
     {

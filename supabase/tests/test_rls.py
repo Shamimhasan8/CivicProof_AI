@@ -21,6 +21,7 @@ import pgserver
 
 MIGRATION = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0001_human_review.sql"
 MIGRATION_0002 = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0002_security_closure.sql"
+MIGRATION_0003 = pathlib.Path(__file__).resolve().parents[1] / "migrations" / "0003_activation_gate.sql"
 
 AUTH_SHIM = """
 create schema if not exists auth;
@@ -64,6 +65,9 @@ class Harness:
         # Corrective security migration (Prompt 06): applied after 0001 on
         # both fresh and upgrade paths.
         self.admin.execute(MIGRATION_0002.read_text())
+        # Activation-gate corrective migration (v2.6.1): active reviewer-role
+        # checks and suspended-profile write gating.
+        self.admin.execute(MIGRATION_0003.read_text())
 
     def _role_exists(self):
         return self.admin.execute(
@@ -432,6 +436,106 @@ def test_permission_matrix():
     # 34 — the purge helper is NOT callable by authenticated users at all.
     d, err = denied(ad, "select public.purge_archived_cases(7)")
     record("RLS-34 scheduled purge is service-role-only (admins refused)", d, err or "")
+
+    # ── v2.6.1 activation gates ───────────────────────────────────────────
+    # 35 — a REVOKED reviewer with an OPEN assignment loses opinion access
+    # (the helper now requires an active reviewer role).
+    reviewer3 = h.user("reviewer3@demo.example", roles=("reviewer",))
+    a.execute(
+        "insert into public.cases (owner_id, service, idempotency_key) values (%s, 'passport_reissue', 'idem-4') returning id",
+        (alice,),
+    )
+    case4 = a.execute("select id from public.cases where idempotency_key = 'idem-4'").fetchone()[0]
+    a.execute("insert into public.review_requests (case_id, review_reason) values (%s, 'MISSING_CONFIRMATION')", (case4,))
+    a.commit()
+    ad.execute("select public.assign_reviewer(%s, %s, 'normal')", (case4, reviewer3))
+    ad.commit()
+    r5 = h.session(reviewer3)
+    ok, err, _ = try_run(r5, "select 1 from public.review_opinions where case_id = %s", (case4,))
+    record("RLS-35 active assigned reviewer holds opinion visibility (control)", ok, err or "")
+    h.admin.execute(
+        "update public.role_assignments set revoked_at = now() where user_id = %s and role = 'reviewer'",
+        (reviewer3,),
+    )
+    r6 = h.session(reviewer3)
+    d, err = denied(r6, "select 1 from public.review_opinions where case_id = %s", (case4,))
+    record("RLS-35b revoked reviewer with an open assignment loses opinion access", d, err or "")
+
+    # 36 — the revoked reviewer can no longer INSERT audit events either.
+    d, err = denied(
+        r6,
+        "insert into public.audit_events (case_id, event_type, actor_id, actor_role)"
+        " values (%s, 'REVIEW_STARTED', %s, 'reviewer')",
+        (case4, reviewer3),
+    )
+    record("RLS-36 revoked reviewer cannot insert audit events", d, err or "")
+
+    # 37 — the transactional functions also require an ACTIVE reviewer role.
+    d, err = denied(r6, "select public.start_review(%s)", (case4,))
+    d2, _ = denied(
+        r6,
+        "select public.record_opinion(%s, 'PREPARATION_GUIDANCE_REVIEWED', 'late', '[]'::jsonb)",
+        (case4,),
+    )
+    record("RLS-37 revoked reviewer cannot start or record through the workflow functions", d and d2, err or "")
+
+    # 38 — an ACTIVE reviewer still can (the gate does not over-block).
+    reviewer4 = h.user("reviewer4@demo.example", roles=("reviewer",))
+    a.execute(
+        "insert into public.cases (owner_id, service, idempotency_key) values (%s, 'passport_reissue', 'idem-5') returning id",
+        (alice,),
+    )
+    case5 = a.execute("select id from public.cases where idempotency_key = 'idem-5'").fetchone()[0]
+    a.execute("insert into public.review_requests (case_id, review_reason) values (%s, 'MISSING_CONFIRMATION')", (case5,))
+    a.commit()
+    ad.execute("select public.assign_reviewer(%s, %s, 'normal')", (case5, reviewer4))
+    ad.commit()
+    r7 = h.session(reviewer4)
+    ok, err = allowed(r7, "select public.start_review(%s)", (case5,))
+    ok2, err2 = allowed(
+        r7,
+        "select public.record_opinion(%s, 'PREPARATION_GUIDANCE_REVIEWED', 'reviewed by an active reviewer', '[]'::jsonb)",
+        (case5,),
+    )
+    record("RLS-38 active reviewer still starts and records reviews normally", ok and ok2, (err or "") + (err2 or ""))
+
+    # 39 — suspended profiles cannot WRITE (reads unaffected). Bob first gets
+    # his own case while ACTIVE, so the write-gate is what blocks him next.
+    ok, err, cur = try_run(
+        b,
+        "insert into public.cases (owner_id, service, idempotency_key) values (%s, 'passport_reissue', 'bob-1') returning id",
+        (bob,),
+    )
+    bob_case_id = cur.fetchone()[0] if ok and cur else None
+    h.admin.execute("update public.profiles set active = false where user_id = %s", (bob,))
+    b2 = h.session(bob)
+    d, err = denied(
+        b2,
+        "insert into public.cases (owner_id, service, idempotency_key) values (%s, 'passport_reissue', 'bob-2')",
+        (bob,),
+    )
+    record("RLS-39 suspended profile cannot insert a case", d, err or "")
+    d, err = denied(
+        b2,
+        "insert into public.review_requests (case_id, review_reason) values (%s, 'DOCUMENT_DISCREPANCY')",
+        (bob_case_id,),
+    )
+    record("RLS-39b suspended profile cannot create review requests on their OWN case", d, err or "")
+    d, err = denied(
+        b2,
+        "select public.submit_case('passport_reissue', 'DOCUMENT_DISCREPANCY', '[{\"type\":\"NAME_COMPARISON\",\"status\":\"DISCREPANCY\",\"confirmed\":true}]'::jsonb, '[]'::jsonb, 'v1', 'suspended-key')",
+    )
+    record("RLS-39c suspended profile cannot submit through the transactional path", d, err or "")
+    ok, err = allowed(b2, "select 1 from public.cases where id = %s", (case_id,))
+    record("RLS-39d suspended profile can still READ own data", ok, err or "")
+    h.admin.execute("update public.profiles set active = true where user_id = %s", (bob,))
+    b3 = h.session(bob)
+    ok, err, _cur = try_run(
+        b3,
+        "insert into public.cases (owner_id, service, idempotency_key) values (%s, 'passport_reissue', 'bob-3')",
+        (bob,),
+    )
+    record("RLS-39e reactivated profile can write again", ok, err or "")
 
     # Persist the machine-readable report.
     RESULTS["runDate"] = None

@@ -1,6 +1,6 @@
 {
-  "runDate": "2026-12-12T15:08:40.663Z",
-  "gitCommit": "7e66143",
+  "runDate": "2026-12-12T16:02:47.462Z",
+  "gitCommit": "cabe5cb",
   "gitDirty": true,
   "generatedBy": "node tests/evaluate.mjs",
   "total": 396,
@@ -52,7 +52,7 @@
     }
   },
   "timing": {
-    "suiteMilliseconds": 280.398,
+    "suiteMilliseconds": 286.786,
     "note": "Single local Node run; not production or OCR latency."
   },
   "unmeasured": [

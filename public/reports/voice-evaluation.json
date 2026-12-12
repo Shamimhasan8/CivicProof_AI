@@ -1,34 +1,37 @@
 {
-  "runDate": "2026-12-11T09:40:26.397Z",
-  "speechType": "SYNTHESIZED (z-ai TTS, voice \"tongtong\") — no human participants were recorded",
-  "provider": "zai sandbox ASR (free, host-local demonstration provider)",
-  "honestNote": "Measured on the sandbox provider only. Bengali speech is transcribed as garbled English phonemes by this provider — recorded here as a MEASURED limitation, not generalized into any multilingual accuracy claim. Production deployment must use an authorized speech provider and re-run this benchmark.",
+  "runDate": "2026-12-12T15:41:20.750Z",
+  "providerAware": true,
+  "speechType": "SYNTHESIZED via the selected provider TTS — no human participants were recorded",
+  "provider": "zai",
+  "model": "zai-asr",
+  "invocationPath": "lib/civic/voice/transcribe.mjs transcribeAudio() — the same production path as /api/transcribe",
+  "honestNote": "Measured on the sandbox provider only (host-local demonstration; never a production deployment). Bengali speech is transcribed as garbled English phonemes by this provider — recorded here as a MEASURED limitation, not generalized into any multilingual accuracy claim. Production deployment must use an authorized speech provider and re-run this benchmark.",
   "summary": {
     "bn": {
       "attempted": 10,
       "transcribed": 8,
       "failed": 2,
-      "avgWer": 1.337,
-      "avgCer": 1.112,
-      "avgAsrLatencyMs": 497,
+      "avgWer": 1.598,
+      "avgCer": 1.361,
+      "avgAsrLatencyMs": 415,
       "domainTermHits": 0
     },
     "en": {
       "attempted": 10,
-      "transcribed": 7,
-      "failed": 3,
-      "avgWer": 0.036,
-      "avgCer": 0.015,
-      "avgAsrLatencyMs": 268,
+      "transcribed": 8,
+      "failed": 2,
+      "avgWer": 0.031,
+      "avgCer": 0.013,
+      "avgAsrLatencyMs": 356,
       "domainTermHits": 4
     },
     "banglish": {
       "attempted": 10,
-      "transcribed": 7,
-      "failed": 3,
-      "avgWer": 1.124,
-      "avgCer": 0.52,
-      "avgAsrLatencyMs": 413,
+      "transcribed": 8,
+      "failed": 2,
+      "avgWer": 1,
+      "avgCer": 0.528,
+      "avgAsrLatencyMs": 375,
       "domainTermHits": 5
     }
   },
@@ -54,22 +57,12 @@
       "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
     },
     {
-      "id": "v-19",
-      "lang": "en",
+      "id": "v-26",
+      "lang": "banglish",
       "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
     },
     {
       "id": "v-27",
-      "lang": "banglish",
-      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
-    },
-    {
-      "id": "v-28",
-      "lang": "banglish",
-      "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
-    },
-    {
-      "id": "v-29",
       "lang": "banglish",
       "error": "API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}"
     }
@@ -79,32 +72,35 @@
       {
         "id": "v-01",
         "phrase": "আমার পাসপোর্ট হারিয়ে গেছে, কী করতে হবে?",
-        "transcript": "With two D, CD skate.",
+        "transcript": "We two D, CD Skate.",
         "wer": 1,
         "cer": 0.875,
         "hitTerms": [],
-        "synthMs": 1277,
-        "asrMs": 266
+        "synthMs": 1308,
+        "asrMs": 267,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-02",
         "phrase": "নাম সংশোধন করতে কোন কাগজ লাগবে?",
-        "transcript": "Tichak, chat, Tichak, Yichen, Speck, Speck",
-        "wer": 1,
-        "cer": 1.258,
+        "transcript": "Tichak, chat, Tichak, Yichen, Speck, Tichan, Speck, Li Chan, Tichan, Li Chan, Tichan, Speck.",
+        "wer": 2.333,
+        "cer": 2.806,
         "hitTerms": [],
-        "synthMs": 1941,
-        "asrMs": 336
+        "synthMs": 4762,
+        "asrMs": 835,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-03",
         "phrase": "নতুন পাসপোর্টের ফি কত?",
-        "transcript": "To be, to be, to gay.",
-        "wer": 1.5,
-        "cer": 0.909,
+        "transcript": "To be, to be, to gay. Moo.",
+        "wer": 1.75,
+        "cer": 1.091,
         "hitTerms": [],
-        "synthMs": 1865,
-        "asrMs": 732
+        "synthMs": 1720,
+        "asrMs": 324,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-04",
@@ -113,38 +109,42 @@
         "wer": 1,
         "cer": 1,
         "hitTerms": [],
-        "synthMs": 1986,
-        "asrMs": 438
+        "synthMs": 2152,
+        "asrMs": 312,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-05",
         "phrase": "জিডি কোথায় করতে হবে?",
-        "transcript": "Tishan back, see at.",
+        "transcript": "Tishan back, CX.",
         "wer": 1,
         "cer": 0.952,
         "hitTerms": [],
-        "synthMs": 1733,
-        "asrMs": 599
+        "synthMs": 7083,
+        "asrMs": 247,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-06",
         "phrase": "বিদেশে থাকলে কোন নিয়ম প্রযোজ্য?",
-        "transcript": "sau, ta, tang, sa, sa, sa",
-        "wer": 1.2,
-        "cer": 0.906,
+        "transcript": "Tua, Tua, sai, he, puah, sai, he, puah, sai, sai, sai, si, sai, puah, chi, chi.",
+        "wer": 3.2,
+        "cer": 2.344,
         "hitTerms": [],
-        "synthMs": 2968,
-        "asrMs": 549
+        "synthMs": 5586,
+        "asrMs": 650,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-07",
         "phrase": "আবেদন ফর্ম কোথায় পাব?",
-        "transcript": "T, book, muk, t, t, sa, ti, si, si, fu, si, fu.",
-        "wer": 3,
-        "cer": 2,
+        "transcript": "Two G, Two G, two g",
+        "wer": 1.5,
+        "cer": 0.909,
         "hitTerms": [],
-        "synthMs": 3075,
-        "asrMs": 799
+        "synthMs": 1940,
+        "asrMs": 321,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-08",
@@ -161,12 +161,13 @@
       {
         "id": "v-10",
         "phrase": "ভুল তথ্য থাকলে কী করব?",
-        "transcript": "CTJ，马TJ",
+        "transcript": "Kanda, G Speck Tai",
         "wer": 1,
-        "cer": 1,
+        "cer": 0.909,
         "hitTerms": [],
-        "synthMs": 91819,
-        "asrMs": 260
+        "synthMs": 91621,
+        "asrMs": 360,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       }
     ],
     "en": [
@@ -179,8 +180,9 @@
         "hitTerms": [
           "passport"
         ],
-        "synthMs": 1599,
-        "asrMs": 256
+        "synthMs": 1548,
+        "asrMs": 477,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-12",
@@ -191,8 +193,9 @@
         "hitTerms": [
           "delivery"
         ],
-        "synthMs": 1379,
-        "asrMs": 241
+        "synthMs": 999,
+        "asrMs": 361,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-13",
@@ -203,8 +206,9 @@
         "hitTerms": [
           "passport"
         ],
-        "synthMs": 1453,
-        "asrMs": 294
+        "synthMs": 1254,
+        "asrMs": 238,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-14",
@@ -215,8 +219,9 @@
         "hitTerms": [
           "fee"
         ],
-        "synthMs": 814,
-        "asrMs": 220
+        "synthMs": 993,
+        "asrMs": 215,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-15",
@@ -225,8 +230,9 @@
         "wer": 0,
         "cer": 0,
         "hitTerms": [],
-        "synthMs": 1199,
-        "asrMs": 241
+        "synthMs": 1757,
+        "asrMs": 300,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-16",
@@ -235,8 +241,9 @@
         "wer": 0,
         "cer": 0,
         "hitTerms": [],
-        "synthMs": 1277,
-        "asrMs": 260
+        "synthMs": 1899,
+        "asrMs": 464,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-17",
@@ -253,8 +260,13 @@
       {
         "id": "v-19",
         "phrase": "Is a no objection certificate required?",
-        "transcript": null,
-        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+        "transcript": "Is a no objection certificate required?",
+        "wer": 0,
+        "cer": 0,
+        "hitTerms": [],
+        "synthMs": 91539,
+        "asrMs": 543,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-20",
@@ -263,34 +275,37 @@
         "wer": 0,
         "cer": 0,
         "hitTerms": [],
-        "synthMs": 1051,
-        "asrMs": 362
+        "synthMs": 1473,
+        "asrMs": 246,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       }
     ],
     "banglish": [
       {
         "id": "v-21",
         "phrase": "amar passport hariye geche ki korbo",
-        "transcript": "I'm a passport, Hari Cheche Keycorp bell.",
-        "wer": 1.167,
-        "cer": 0.571,
+        "transcript": "Amar Passport, Harigay Cheesekorbo.",
+        "wer": 1,
+        "cer": 0.429,
         "hitTerms": [
           "passport"
         ],
-        "synthMs": 1604,
-        "asrMs": 536
+        "synthMs": 1650,
+        "asrMs": 354,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-22",
         "phrase": "name correction er jonno ki lagbe",
-        "transcript": "Name correction: Erjon Okey Lagbi.",
+        "transcript": "Name correction: Arjun Lekhi Lagbi.",
         "wer": 1,
         "cer": 0.364,
         "hitTerms": [
           "correction"
         ],
-        "synthMs": 1097,
-        "asrMs": 283
+        "synthMs": 3636,
+        "asrMs": 279,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-23",
@@ -302,40 +317,39 @@
           "passport",
           "fee"
         ],
-        "synthMs": 1269,
-        "asrMs": 272
+        "synthMs": 1243,
+        "asrMs": 490,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-24",
         "phrase": "koto dine passport pawa jay",
-        "transcript": "Koto Dine Passport Power J.",
+        "transcript": "Koto Dine, Passport, Pawa J.",
         "wer": 1,
-        "cer": 0.37,
+        "cer": 0.333,
         "hitTerms": [
           "passport"
         ],
-        "synthMs": 1630,
-        "asrMs": 259
+        "synthMs": 1728,
+        "asrMs": 545,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-25",
         "phrase": "GD kothay korte hobe",
-        "transcript": "Gidikotay, Korte Hobe",
+        "transcript": "Gidi Kothay, Corte Holbein",
         "wer": 1,
-        "cer": 0.35,
+        "cer": 0.5,
         "hitTerms": [],
-        "synthMs": 1065,
-        "asrMs": 512
+        "synthMs": 1761,
+        "asrMs": 600,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-26",
         "phrase": "bidese thakle kon niyom projukto",
-        "transcript": "By D Stakel, Kuniyam Project Two.",
-        "wer": 1.2,
-        "cer": 0.688,
-        "hitTerms": [],
-        "synthMs": 1458,
-        "asrMs": 531
+        "transcript": null,
+        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
       },
       {
         "id": "v-27",
@@ -346,24 +360,35 @@
       {
         "id": "v-28",
         "phrase": "chobir niyom ki",
-        "transcript": null,
-        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+        "transcript": "Chobier Naomé Kieffer",
+        "wer": 1,
+        "cer": 0.8,
+        "hitTerms": [],
+        "synthMs": 91226,
+        "asrMs": 278,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-29",
         "phrase": "NOC ki lagbe",
-        "transcript": null,
-        "error": "API request failed with status 429: {\"error\":\"Too many requests, please try agai"
+        "transcript": "No key, Logbee.",
+        "wer": 1,
+        "cer": 0.75,
+        "hitTerms": [],
+        "synthMs": 1061,
+        "asrMs": 219,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       },
       {
         "id": "v-30",
         "phrase": "bhul thakle ki korbo",
-        "transcript": "Huh, who will fake go keycorp?",
-        "wer": 1.5,
-        "cer": 1.05,
+        "transcript": "不费高key core bow",
+        "wer": 1,
+        "cer": 0.8,
         "hitTerms": [],
-        "synthMs": 46862,
-        "asrMs": 497
+        "synthMs": 997,
+        "asrMs": 237,
+        "synthesisModel": "zai-tts (voice \"tongtong\")"
       }
     ]
   }

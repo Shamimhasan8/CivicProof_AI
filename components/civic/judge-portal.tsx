@@ -874,7 +874,7 @@ export function ArchitecturePortal() {
               <td>
                 <Badge tone="amber">Implemented · configuration-dependent</Badge>
               </td>
-              <td>Integration code exists and was live-verified once on the sandbox provider; production availability depends on runtime credentials</td>
+              <td>Integration code exists and was live-verified once on the SANDBOX host only — the production deployment has NO LLM credentials and runs the labeled offline deterministic path</td>
             </tr>
             <tr>
               <td>Neural embeddings</td>
@@ -948,7 +948,8 @@ export function ArchitecturePortal() {
           embedding provider is available in this environment; an OpenAI-compatible embeddings path exists for
           deployments with credentials, and incompatible vector dimensions are never mixed. Live model inference
           runs when a provider is configured (sandbox: verified live on glm-4-plus through the zai provider;
-          production: any OpenAI-compatible endpoint). Without credentials the assistant stays in a labeled
+          production: NOT configured — no credentials exist on the deployment, so the labeled offline path runs
+          there). Without credentials the assistant stays in a labeled
           offline mode that quotes retrieved evidence directly — reliability never depends on an external AI
           provider, and no mock is ever presented as runtime AI.
         </p>
