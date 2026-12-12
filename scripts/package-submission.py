@@ -16,6 +16,6 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None
     names=z.namelist()
-    for needed in ['app/page.tsx','lib/civic/engine.mjs','tests/evaluate.mjs','.env.example','README.md','VIDEO_SCRIPT.md','SUBMISSION.md']:
+    for needed in ['app/[[...slug]]/page.tsx','lib/civic/engine.mjs','lib/civic/workspace-relay.ts','tests/evaluate.mjs','.env.example','README.md','VIDEO_SCRIPT.md','SUBMISSION.md','docs/FINAL_TEAM_ACCEPTANCE_REPORT.md']:
         assert 'CivicProof_AI/'+needed in names,needed
     print('Submission archive:',len(names),'files;',out.stat().st_size,'bytes')

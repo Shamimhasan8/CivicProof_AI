@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-12T04:32:34.029Z",
+  "runDate": "2026-12-12T04:38:53.861Z",
   "tool": "Playwright (chromium headless; fake media device for the voice lifecycle) against the production build on http://127.0.0.1:3210",
   "viewports": [
     "1920x1080",
