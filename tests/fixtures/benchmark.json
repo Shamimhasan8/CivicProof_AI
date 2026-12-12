@@ -2268,5 +2268,113 @@
     "group": "capability registry",
     "expected": true,
     "source": "capabilityMatrix counts are internally consistent"
+  },
+  {
+    "id": "VOX-01",
+    "group": "voice enable gate",
+    "expected": true,
+    "source": "an unset/empty AI_TRANSCRIPTION_ENABLED never enables external transcription"
+  },
+  {
+    "id": "VOX-02",
+    "group": "voice enable gate",
+    "expected": true,
+    "source": "false/0/no/garbage values never enable voice"
+  },
+  {
+    "id": "VOX-03",
+    "group": "voice enable gate",
+    "expected": true,
+    "source": "only an explicit 1/true/yes (case-insensitive) enables voice"
+  },
+  {
+    "id": "VOX-04",
+    "group": "voice provider resolution",
+    "expected": true,
+    "source": "known provider resolves valid"
+  },
+  {
+    "id": "VOX-05",
+    "group": "voice provider resolution",
+    "expected": true,
+    "source": "an unknown explicit provider is rejected — no silent fallback"
+  },
+  {
+    "id": "VOX-06",
+    "group": "voice provider resolution",
+    "expected": "openai",
+    "source": "explicit provider selection is honored"
+  },
+  {
+    "id": "VOX-07",
+    "group": "voice provider resolution",
+    "expected": "zai",
+    "source": "without credentials or an explicit provider the sandbox provider is selected (never paid by default)"
+  },
+  {
+    "id": "VOX-08",
+    "group": "voice language honesty",
+    "expected": true,
+    "source": "the sandbox provider supports English only per its measured contract"
+  },
+  {
+    "id": "VOX-09",
+    "group": "voice language honesty",
+    "expected": true,
+    "source": "empirically verified languages are a strict subset: Bengali is NOT verified for the sandbox provider"
+  },
+  {
+    "id": "VOX-10",
+    "group": "voice language honesty",
+    "expected": true,
+    "source": "no language is empirically verified for the openai provider yet (no authorized credentials, no benchmark run)"
+  },
+  {
+    "id": "VOX-11",
+    "group": "audio validation",
+    "expected": true,
+    "source": "a genuine WAV passes the signature check"
+  },
+  {
+    "id": "VOX-12",
+    "group": "audio validation",
+    "expected": true,
+    "source": "a text body declared as WAV fails"
+  },
+  {
+    "id": "VOX-13",
+    "group": "audio validation",
+    "expected": true,
+    "source": "a WAV container declared as MP3 fails (signature must match the declaration)"
+  },
+  {
+    "id": "VOX-14",
+    "group": "audio validation",
+    "expected": true,
+    "source": "a WAV container declared as webm fails"
+  },
+  {
+    "id": "VOX-15",
+    "group": "audio duration validation",
+    "expected": true,
+    "source": "a 2-second WAV is measured as 2 seconds from the header"
+  },
+  {
+    "id": "VOX-16",
+    "group": "audio duration validation",
+    "expected": true,
+    "source": "a 31-second WAV is measured as 31 seconds (over the 30 s bound)"
+  },
+  {
+    "id": "VOX-17",
+    "group": "audio duration validation",
+    "expected": null,
+    "source": "an unparseable body yields null (unknown ≠ valid)"
+  },
+  {
+    "id": "VOX-18",
+    "group": "audio duration validation",
+    "expected": null,
+    "source": "a truncated header yields null"
   }
 ]

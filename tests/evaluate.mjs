@@ -19,6 +19,7 @@ import * as documentsSuite from './suites/documents.mjs';
 import * as privacyGuardSuite from './suites/privacyGuard.mjs';
 import * as authorizationSuite from './suites/authorization.mjs';
 import * as capabilitiesSuite from './suites/capabilities.mjs';
+import * as voiceSuite from './suites/voice.mjs';
 import { capabilityMatrix } from '../lib/civic/capabilities/registry.mjs';
 const git={commit:'',dirty:false};
 try{git.commit=execSync('git rev-parse --short=7 HEAD',{stdio:['ignore','pipe','ignore']}).toString().trim()}catch{}
@@ -51,6 +52,7 @@ documentsSuite.run(add);
 await privacyGuardSuite.run(add);
 authorizationSuite.run(add);
 await capabilitiesSuite.run(add);
+await voiceSuite.run(add);
 const evidence=evidenceIndex();
 const elapsed=performance.now()-start;
 const report={runDate:new Date().toISOString(),gitCommit:git.commit,gitDirty:git.dirty,generatedBy:'node tests/evaluate.mjs',total:cases.length,passed:cases.filter(r=>r.passed).length,failed:cases.filter(r=>!r.passed).length,metrics:{mismatchPrecision:tp/(tp+fp),mismatchRecall:tp/(tp+fn),comparisonAccuracy:cases.filter(r=>r.group==='document consistency'&&r.passed).length/20,conditionalAccuracy:cases.filter(r=>r.group==='conditional requirement'&&r.passed).length/15,abstentionRate:abstained/15,fieldExtractionAccuracy:cases.filter(r=>r.group==='noisy text extraction'&&r.passed).length/10,baselineExactStringAccuracy:baselineCorrect/20,retrieval:{fixtures:'20 labeled dev + 20 labeled test queries (bn/en/banglish/mixed); k1/b tuned on dev only',ladder:{v1KeywordTest:retrievalMetrics.v1Test,v2BM25Test:retrievalMetrics.v2Test,v25SemanticFallbackTest:{system:semanticMetrics.system,...semanticMetrics.test},v3HybridTest:{system:hybridMetrics.system,...hybridMetrics.test},v3HybridTestMmr:hybridMetrics.testMmr},note:'hit@5 / MRR; the documented morphological miss (test-06) persists at every level by design discipline'},ai:{liveMode:aiMetrics.mode,provider:aiMetrics.provider,chatModel:aiMetrics.chatModel,note:'live when a provider initializes in the running environment; otherwise labeled offline. Canned test doubles exercise validation paths deterministically.'}},timing:{suiteMilliseconds:+elapsed.toFixed(3),note:'Single local Node run; not production or OCR latency.'},unmeasured:['Raw-image OCR accuracy','LLM token usage and cost','Generation quality beyond citation validity (faithfulness, helpfulness) — requires human review','Neural multilingual embeddings (no provider available in this environment; the labeled local fallback is measured instead)','Real citizen case generalization'],labelProvenance:'Developer-authored expectations; not independent expert review',cases};

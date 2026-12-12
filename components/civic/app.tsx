@@ -195,6 +195,42 @@ type IconComponent = React.ComponentType<{ size?: number }>;
 type NavEntry = readonly [string, string, string, IconComponent];
 
 const blank: Fields = { name: '', dob: '' };
+
+/* ── Module-level operation generations (v2.6.1) ─────────────────────────────
+   The generation counters for assistant requests, demand checks and OCR live
+   at MODULE scope, shared by EVERY mounted instance of the workspace. The old
+   per-instance refs could collide after a route change (a remounted instance
+   restarts at zero), letting an UNMOUNTED instance's late callback pass its
+   own stale check and write into the module-level relay. Module-scope counters
+   make that impossible: bumping a generation (or aborting its controller)
+   invalidates every pending operation of that kind — question edits, new
+   questions, document uploads, route changes/unmounts, session clears and any
+   future account switch all funnel through these three helpers. */
+let assistantGeneration = 0;
+let ocrGeneration = 0;
+let demandGeneration = 0;
+let assistantAbortController: AbortController | null = null;
+let demandAbortController: AbortController | null = null;
+function invalidateAssistant() {
+  assistantGeneration += 1;
+  assistantAbortController?.abort();
+  assistantAbortController = null;
+}
+function invalidateDemand() {
+  demandGeneration += 1;
+  demandAbortController?.abort();
+  demandAbortController = null;
+}
+function invalidateOcr() {
+  ocrGeneration += 1;
+}
+/** Invalidate every pending operation (unmount, session clear, account switch). */
+function invalidateWorkspaceOperations() {
+  invalidateAssistant();
+  invalidateDemand();
+  invalidateOcr();
+}
+
 /**
  * Relayed state: React state whose setter ALSO writes through SYNCHRONOUSLY
  * to the module-level workspace relay at CALL time. The Next.js App Router
@@ -450,12 +486,11 @@ export default function CivicApp() {
     v: RawTexts | ((prev: RawTexts) => RawTexts)
   ) => setState((s) => ({ ...s, rawTexts: typeof v === 'function' ? v(s.rawTexts) : v }));
   const [error, setError] = useState('');
-  /* Operation generations (Phase 2.4): every new operation, upload, question,
-     route change, logout or session clear increments the generation; stale
-     async results are discarded instead of rendered. */
-  const assistantGen = useRef(0);
-  const ocrGen = useRef(0);
-  const activeAssistant = useRef<AbortController | null>(null);
+  /* Operation generations (Phase 2.4, module-scope since v2.6.1): every new
+     operation, upload, question, route change, logout or session clear bumps a
+     MODULE-level generation; stale async results — including those held by
+     outdated, unmounted component instances — are discarded instead of
+     rendered, and can never write into the module-level relay. */
   const [docMeta, setDocMeta] = useRelayedState<{ nid: DocMeta | null; passport: DocMeta | null }>(
     relayed, 'docMeta', { nid: null, passport: null }
   );
@@ -703,13 +738,25 @@ export default function CivicApp() {
     setTexts((s) => ({ ...s, [kind]: text }));
   }
 
+  /* Unmount invalidation (v2.6.1): the App Router unmounts this component on
+     every pathname change, so cleanup here covers BOTH "component unmounted"
+     and "route changed": every pending assistant/demand/OCR operation of this
+     instance is invalidated and its network request aborted — a late
+     callback from an outdated instance can never write into the relay. */
+  useEffect(() => {
+    return () => {
+      invalidateWorkspaceOperations();
+    };
+  }, []);
+
   async function recognize(file: File, kind: 'nid' | 'passport') {
     setError('');
     setBusy(kind);
-    // Operation-generation guard (Phase 2.4): a newer upload, route change,
-    // logout or session clear invalidates this run's results.
-    const generation = ++ocrGen.current;
-    const stillCurrent = () => generation === ocrGen.current;
+    // Operation-generation guard (module-scope): a newer upload, route
+    // change, logout or session clear invalidates this run's results —
+    // including runs still pending inside unmounted instances.
+    const generation = ++ocrGeneration;
+    const stillCurrent = () => generation === ocrGeneration;
     try {
       const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
       if (!stillCurrent()) return;
@@ -821,33 +868,46 @@ export default function CivicApp() {
   async function runDemand() {
     setError('');
     setBusy('check');
+    // Generation + abort guard (v2.6.1): a pending demand check is
+    // invalidated by a newer check, a route change/unmount, a session clear
+    // or an account switch — its late response can never write stale
+    // sourceIds or guidance into the working state or the relay.
+    const generation = ++demandGeneration;
+    demandAbortController?.abort();
+    const controller = new AbortController();
+    demandAbortController = controller;
     try {
       const response = await fetch('/api/evidence', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'check', query: state.request, context: state.context }),
+        signal: controller.signal,
       });
       const result: DemandResult = await response.json();
+      if (generation !== demandGeneration) return; // a newer operation won
       if (!response.ok) throw new Error(result.error || 'Could not complete the check. Please retry.');
       setDemandResult(result);
       update({ sourceIds: [...new Set<string>(result.matches.map((m) => m.source))] });
     } catch (e) {
+      if (generation !== demandGeneration) return; // stale error, ignore
       const message = e instanceof Error ? e.message : 'Could not complete the check. Please retry.';
       setError(message);
     } finally {
-      setBusy('');
+      if (generation === demandGeneration) setBusy('');
     }
   }
 
   async function runAssistant() {
     setError('');
     setBusy('ask');
-    // Operation-generation guard (Phase 2.4): stale responses after a new
-    // question, a route change, a session clear or an account switch are
-    // discarded instead of rendered.
-    const generation = ++assistantGen.current;
+    // Generation + abort guard (module-scope since v2.6.1): stale responses
+    // after a new question, a question edit, a route change, a session clear
+    // or an account switch are discarded instead of rendered — including
+    // responses still pending inside outdated, unmounted instances.
+    const generation = ++assistantGeneration;
+    assistantAbortController?.abort();
     const controller = new AbortController();
-    activeAssistant.current = controller;
+    assistantAbortController = controller;
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST',
@@ -856,15 +916,15 @@ export default function CivicApp() {
         signal: controller.signal,
       });
       const result: AssistantResult = await response.json();
-      if (generation !== assistantGen.current) return; // a newer question won
+      if (generation !== assistantGeneration) return; // a newer question won
       if (!response.ok) throw new Error(result.error || 'The assistant is unavailable. Please retry.');
       setAssistantResult(result);
     } catch (e) {
-      if (generation !== assistantGen.current) return; // stale error, ignore
+      if (generation !== assistantGeneration) return; // stale error, ignore
       const message = e instanceof Error ? e.message : 'The assistant is unavailable. Please retry.';
       setError(message);
     } finally {
-      setBusy('');
+      if (generation === assistantGeneration) setBusy('');
     }
   }
 
@@ -1807,6 +1867,10 @@ export default function CivicApp() {
                       onChange={(e) => {
                         setAssistantQ(e.target.value);
                         setAssistantResult(null);
+                        // A question EDIT invalidates any pending assistant
+                        // request and aborts its network call: the old
+                        // answer can never land below the new question.
+                        invalidateAssistant();
                       }}
                       placeholder={t(
                         'For example: my passport is lost and my NID name does not match — what do I need?',
@@ -1825,14 +1889,14 @@ export default function CivicApp() {
                         ['how long does MRP delivery take?', 'English sample'],
                       ] as const
                     ).map(([q, label]) => (
-                      <button key={q} onClick={() => { setAssistantQ(q); setAssistantResult(null); assistantGen.current += 1; }}>
+                      <button key={q} onClick={() => { setAssistantQ(q); setAssistantResult(null); invalidateAssistant(); }}>
                         {label}
                       </button>
                     ))}
                   </div>
                   <VoiceInput
                     lang={lang}
-                    onConfirm={(text) => { setAssistantQ(text); setAssistantResult(null); assistantGen.current += 1; }}
+                    onConfirm={(text) => { setAssistantQ(text); setAssistantResult(null); invalidateAssistant(); }}
                   />
                   <div className="notice">
                     <Info size={16} />
@@ -3059,16 +3123,22 @@ export default function CivicApp() {
                           className="button danger-button"
                           onClick={() => {
                             // Invalidate every in-flight operation so stale
-                            // responses can never restore cleared data.
-                            ocrGen.current += 1;
-                            assistantGen.current += 1;
-                            activeAssistant.current?.abort();
+                            // responses can never restore cleared data — the
+                            // generations are module-level, so even callbacks
+                            // held by outdated component instances are dead.
+                            invalidateWorkspaceOperations();
                             setState({ ...initial, context: { ...ORDINARY_USER_CONTEXT } });
                             setTexts({ nid: '', passport: '' });
                             setTextOrigin({ nid: '', passport: '' });
                             setDocMeta({ nid: null, passport: null });
                             setRevealNumber(null);
                             setDemandResult(null);
+                            // Sensitive working state resets explicitly too —
+                            // the typed question and any pending answer never
+                            // survive a session clear, in this instance or in
+                            // the relay.
+                            setAssistantQ('');
+                            setAssistantResult(null);
                             setDemoStep(0);
                             setResetOpen(false);
                             clearWorkspaceSnapshot();

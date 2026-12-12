@@ -612,6 +612,172 @@ async function main() {
     await vBrowser.close();
   }
 
+  // ══════════════ BR-18 asynchronous race gates (v2.6.1) ══════════════
+  // Deliberately DELAYED responses verify that stale async results can never
+  // render, never overwrite newer data, and never reappear after a session
+  // clear — the exact defects of the per-instance generation guards.
+  {
+    // BR-18a: OLD answers never appear below NEW questions. The first
+    // request is answered slowly with an OLD marker; the question is edited
+    // (invalidating it) and a second request is answered fast with a NEW
+    // marker. After both deadlines the panel must show ONLY the new answer.
+    const ctxA = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const pageA = await ctxA.newPage();
+    let assistantCall = 0;
+    await pageA.route('**/api/assistant', async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      assistantCall += 1;
+      const first = assistantCall === 1;
+      await pageA.waitForTimeout(first ? 1600 : 150);
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          mode: 'offline',
+          answer: (first ? 'OLD-RACE-MARKER slow stale answer' : 'NEW-RACE-MARKER current answer'),
+          claims: [],
+          evidence: [],
+          clarificationQuestions: [],
+          language: 'en',
+          confidence: 'low',
+          engineStatus: 'ok',
+        }),
+      });
+    });
+    await pageA.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
+    const q = pageA.locator('.form-content textarea').first();
+    await q.fill('old question about passport');
+    await pageA.locator('button:has-text("Ask with evidence")').first().click();
+    await pageA.waitForTimeout(150);
+    // Editing the question invalidates the pending (slow) request…
+    await q.fill('new question about delivery time');
+    // …and submitting the new question supersedes it entirely.
+    await pageA.locator('button:has-text("Ask with evidence")').first().click();
+    await pageA.waitForTimeout(2600); // both deadlines have passed
+    const bodyA = await pageA.evaluate(() => document.body.innerText);
+    record('BR-18a old answers never appear below new questions', '1366x768',
+      bodyA.includes('NEW-RACE-MARKER') && !bodyA.includes('OLD-RACE-MARKER'),
+      'slow stale response discarded; only the current answer renders');
+    await ctxA.close();
+
+    // BR-18b: CLEARED session data cannot reappear. A slow pending answer is
+    // started, the session is cleared while it is in flight, and the late
+    // response must never land — not on the current view, not after
+    // navigating back.
+    const ctxB = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const pageB = await ctxB.newPage();
+    await pageB.route('**/api/assistant', async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      await pageB.waitForTimeout(2200);
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          mode: 'offline',
+          answer: 'STALE-CLEAR-MARKER answer that must never reappear',
+          claims: [], evidence: [], clarificationQuestions: [],
+          language: 'en', confidence: 'low', engineStatus: 'ok',
+        }),
+      });
+    });
+    await pageB.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
+    await pageB.locator('.form-content textarea').first().fill('question before clearing the session');
+    await pageB.locator('button:has-text("Ask with evidence")').first().click();
+    await pageB.waitForTimeout(200);
+    // Clear the session while the request is pending (CLIENT-SIDE navigation
+    // keeps the module-level relay alive, so this is the hard case).
+    await pageB.locator('.nav-item', { hasText: 'Settings & privacy' }).first().click();
+    await pageB.waitForTimeout(600);
+    await pageB.locator('button:has-text("Clear session data"), button:has-text("সেশনের তথ্য মুছুন")').first().click();
+    await pageB.waitForTimeout(300);
+    await pageB.locator('button:has-text("Clear records"), button:has-text("তথ্য মুছুন")').first().click();
+    await pageB.waitForTimeout(3000); // the late response deadline has passed
+    const bodyB = await pageB.evaluate(() => document.body.innerText);
+    record('BR-18b cleared session data cannot reappear', '1366x768',
+      !bodyB.includes('STALE-CLEAR-MARKER'),
+      'late async response after a session clear never renders');
+    // Navigating back must show an empty result panel (nothing restored).
+    await pageB.locator('.nav-item', { hasText: 'Ask CivicProof AI' }).first().click();
+    await pageB.waitForTimeout(800);
+    const staleBack = await pageB.evaluate(() => document.body.innerText);
+    record('BR-18b2 nothing restored on later navigation', '1366x768',
+      !staleBack.includes('STALE-CLEAR-MARKER'));
+    await ctxB.close();
+
+    // BR-18c: a PENDING demand check cannot overwrite a NEWER request. The
+    // first check is slow and carries an OLD marker; the request text is
+    // changed and re-checked fast — only the new result may render.
+    const ctxC = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const pageC = await ctxC.newPage();
+    let evidenceCall = 0;
+    await pageC.route('**/api/evidence', async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      const body = JSON.parse(route.request().postData() || '{}');
+      if (body.action !== 'check') return route.fallback();
+      evidenceCall += 1;
+      const first = evidenceCall === 1;
+      await pageC.waitForTimeout(first ? 1700 : 120);
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          status: first ? 'Supported — OLD-DEMAND-MARKER' : 'Needs official clarification — NEW-DEMAND-MARKER',
+          limitation: '',
+          matches: [],
+        }),
+      });
+    });
+    await pageC.goto(BASE + '/requirement-checker', { waitUntil: 'networkidle' });
+    const req = pageC.locator('.form-content textarea').first();
+    await req.fill('old demand text');
+    await pageC.locator('button:has-text("Check available guidance"), button:has-text("প্রকাশিত তথ্য যাচাই করুন")').first().click();
+    await pageC.waitForTimeout(150);
+    await req.fill('new demand text');
+    await pageC.locator('button:has-text("Check available guidance"), button:has-text("প্রকাশিত তথ্য যাচাই করুন")').first().click();
+    await pageC.waitForTimeout(2800);
+    const bodyC = await pageC.evaluate(() => document.body.innerText);
+    record('BR-18c pending demand result cannot overwrite a newer request', '1366x768',
+      bodyC.includes('NEW-DEMAND-MARKER') && !bodyC.includes('OLD-DEMAND-MARKER'),
+      'slow stale demand result discarded; only the current one renders');
+    await ctxC.close();
+
+    // BR-18d: a ROUTE CHANGE aborts pending operations. A slow pending
+    // answer is started and the workspace navigates away; the late response
+    // must never reach the relay or a later view.
+    const ctxD = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const pageD = await ctxD.newPage();
+    await pageD.route('**/api/assistant', async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      await pageD.waitForTimeout(2400);
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          mode: 'offline',
+          answer: 'STALE-ROUTE-MARKER answer abandoned by navigation',
+          claims: [], evidence: [], clarificationQuestions: [],
+          language: 'en', confidence: 'low', engineStatus: 'ok',
+        }),
+      });
+    });
+    await pageD.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
+    await pageD.locator('.form-content textarea').first().fill('question abandoned by a route change');
+    await pageD.locator('button:has-text("Ask with evidence")').first().click();
+    await pageD.waitForTimeout(200);
+    // CLIENT-SIDE navigation (module state survives) away from the pending
+    // answer — the late response must never reach the relay or a later view.
+    await pageD.locator('.nav-item', { hasText: 'Source registry' }).first().click();
+    await pageD.waitForTimeout(3000);
+    const bodyD1 = await pageD.evaluate(() => document.body.innerText);
+    await pageD.locator('.nav-item', { hasText: 'Ask CivicProof AI' }).first().click();
+    await pageD.waitForTimeout(800);
+    const bodyD2 = await pageD.evaluate(() => document.body.innerText);
+    record('BR-18d route change aborts pending operations', '1366x768',
+      !bodyD1.includes('STALE-ROUTE-MARKER') && !bodyD2.includes('STALE-ROUTE-MARKER'),
+      'late response after unmount/route change never renders anywhere');
+    await ctxD.close();
+  }
+
   // ══════════════ Bengali-UI passes (desktop + mobile) ══════════════════
   for (const vp of [{ name: '1366x768', width: 1366, height: 768 }, { name: '390x844', width: 390, height: 844 }]) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });

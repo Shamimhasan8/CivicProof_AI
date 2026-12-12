@@ -53,7 +53,7 @@ type Capability = {
   enabled: boolean;
   provider?: string;
   model?: string;
-  languages?: string[];
+  languages?: { supported?: string[]; verified?: string[] };
   maxSeconds?: number;
   reason?: string;
   ownerAction?: string;
@@ -72,6 +72,7 @@ export default function VoiceInput({ lang, onConfirm }: { lang: 'en' | 'bn'; onC
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const genRef = useRef(0);
+  const startedAtRef = useRef(0);
 
   // ── Capability check on mount (one GET; never an inference call) ──
   useEffect(() => {
@@ -155,6 +156,9 @@ export default function VoiceInput({ lang, onConfirm }: { lang: 'en' | 'bn'; onC
             setError(t('The recording was empty — hold the button a moment longer.', 'রেকর্ডিং খালি — একটু বেশি সময় ধরে রাখুন।'));
             return;
           }
+          // The measured recording duration travels with the upload so the
+          // server can bound it without trusting the audio alone.
+          const durationMs = Math.max(0, Date.now() - startedAtRef.current);
           // Transcribing: immediate, cancellable, duplicate-proof, bounded.
           setStage('transcribing');
           const controller = new AbortController();
@@ -163,6 +167,7 @@ export default function VoiceInput({ lang, onConfirm }: { lang: 'en' | 'bn'; onC
           const form = new FormData();
           form.append('audio', blob, 'question' + ext);
           form.append('consent', 'true');
+          form.append('durationMs', String(durationMs));
           const deadline = setTimeout(() => controller.abort(), TRANSCRIBE_TIMEOUT_MS);
           fetch('/api/transcribe', { method: 'POST', body: form, signal: controller.signal })
             .then(async (res) => {
@@ -191,6 +196,7 @@ export default function VoiceInput({ lang, onConfirm }: { lang: 'en' | 'bn'; onC
             });
         };
         recorder.start();
+        startedAtRef.current = Date.now();
         setStage('recording');
         setElapsed(0);
         timerRef.current = setInterval(() => {

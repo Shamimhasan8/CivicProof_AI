@@ -21,12 +21,19 @@ import {
   audioSignatureOk,
   transcribeAudio,
   resolveTranscriptionConfig,
+  voiceEnabled,
+  wavDurationSeconds,
   TRANSCRIPTION_LANGUAGES,
+  TRANSCRIPTION_VERIFIED_LANGUAGES,
   TRANSCRIPTION_OWNER_ACTION,
 } from '@/lib/civic/voice/transcribe.mjs';
 
 export const runtime = 'nodejs';
 const MAX_BYTES = 1_500_000;
+/** Hard server-side duration bound (the UI enforces 30 s; a small transport
+ *  slack allowance exists, but the server never trusts the client alone). */
+const MAX_DURATION_MS = 31_000;
+const MAX_WAV_SECONDS = 30.5;
 const FAILURE_TTL_MS = 5 * 60 * 1000;
 
 /** Recorded transcription-provider state (per runtime instance; no secrets). */
@@ -50,7 +57,15 @@ export async function POST(request: NextRequest) {
   try {
     const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
 
-    // 1. CANONICAL transcription configuration — one resolver for every check.
+    // 1. EXPLICIT ENABLE GATE (v2.6.1): an unset AI_TRANSCRIPTION_ENABLED
+    //    must never enable external transcription — only an explicit
+    //    "1|true|yes" value does. Checked before anything else so a
+    //    non-opted-in deployment is disabled regardless of configuration.
+    if (!voiceEnabled()) {
+      return transcribeErrorJson(503, 'Voice transcription is disabled on this deployment (AI_TRANSCRIPTION_ENABLED is not explicitly true). Typed questions remain fully available.');
+    }
+
+    // 2. CANONICAL transcription configuration — one resolver for every check.
     const resolved = resolveTranscriptionConfig();
     if (!resolved.valid) {
       return transcribeErrorJson(500, 'Voice transcription is misconfigured on this deployment. Typed questions remain fully available.');
@@ -58,10 +73,6 @@ export async function POST(request: NextRequest) {
     const transcriptionProvider = String(resolved.provider); // valid ⇒ always set
     const transcriptionModel = String(resolved.model);
 
-    // 2. Voice may be disabled independently of chat AI (AI_TRANSCRIPTION_ENABLED=false).
-    if (/^(false|0|no)$/i.test(process.env.AI_TRANSCRIPTION_ENABLED || '')) {
-      return transcribeErrorJson(503, 'Voice transcription is disabled on this deployment. Typed questions remain fully available.');
-    }
     // 3. Credentials/SDK must actually exist before any audio is accepted —
     //    a selected provider string alone is not availability.
     if (transcriptionProvider === 'openai' && !process.env.OPENAI_API_KEY) {
@@ -112,6 +123,20 @@ export async function POST(request: NextRequest) {
       return transcribeErrorJson(400, 'Unsupported audio format or invalid audio data.');
     }
 
+    // 7. Server-side DURATION validation (v2.6.1): the declared recording
+    //    duration is bounded, and WAV containers are measured from the actual
+    //    RIFF header — the client's claims are never the only protection.
+    const declaredMs = Number(form.get('durationMs'));
+    if (Number.isFinite(declaredMs) && declaredMs > MAX_DURATION_MS) {
+      return transcribeErrorJson(413, 'Recording too long — keep it under 30 seconds.');
+    }
+    if (mime === 'audio/wav') {
+      const actualSeconds = wavDurationSeconds(bytes);
+      if (actualSeconds != null && actualSeconds > MAX_WAV_SECONDS) {
+        return transcribeErrorJson(413, 'Recording too long — keep it under 30 seconds.');
+      }
+    }
+
     // 6. Actual provider invocation under the same identity.
     const started = Date.now();
     const result = await transcribeAudio(bytes, file.name || 'audio.webm', {
@@ -144,10 +169,26 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET() {
-  // Honest capability status without any inference call: distinguishes
-  // explicitly disabled / missing configuration / configured but unverified /
-  // temporarily unavailable, and never claims more languages than evidenced.
-  const disabled = /^(false|0|no)$/i.test(process.env.AI_TRANSCRIPTION_ENABLED || '');
+  // Honest capability status without any inference call: an unset variable
+  // never enables voice; distinguishes explicitly disabled / missing
+  // configuration / configured but unverified / temporarily unavailable,
+  // and never claims more languages than evidenced (supported ≠ configured ≠
+  // empirically verified).
+  const enabled = voiceEnabled();
+  if (!enabled) {
+    return NextResponse.json(
+      {
+        state: 'disabled',
+        enabled: false,
+        reason: 'AI_TRANSCRIPTION_ENABLED is not explicitly true — voice transcription is disabled on this deployment',
+        ownerAction: TRANSCRIPTION_OWNER_ACTION,
+        maxSeconds: 30,
+        consentRequired: true,
+        note: 'Audio is sent to the transcription provider BEFORE any text redaction — recordings must stay fictional and non-sensitive.',
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
   const resolved = resolveTranscriptionConfig();
   if (!resolved.valid) {
     return NextResponse.json(
@@ -190,10 +231,13 @@ export async function GET() {
   return NextResponse.json(
     {
       state,
-      enabled: !disabled,
+      enabled,
       provider,
       model: resolved.model,
-      languages: TRANSCRIPTION_LANGUAGES[provider as 'openai' | 'zai'] || ['en'],
+      languages: {
+        supported: TRANSCRIPTION_LANGUAGES[provider as 'openai' | 'zai'] || ['en'],
+        verified: TRANSCRIPTION_VERIFIED_LANGUAGES[provider as 'openai' | 'zai'] || [],
+      },
       maxSeconds: 30,
       consentRequired: true,
       reason,

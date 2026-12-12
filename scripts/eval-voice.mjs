@@ -1,15 +1,28 @@
 #!/usr/bin/env node
 /**
- * Voice benchmark (Phase 19): SYNTHESIZED speech only (z-ai TTS), honestly
- * labeled as such — no human participants, no fabricated recordings.
- * 10 Bengali + 10 English + 10 Banglish fictional, non-sensitive questions.
- * Measures per language: word error rate (WER), character error rate (CER),
- * domain-term recognition, transcription latency, and failure rate against
- * the sandbox zai ASR provider. A single recording is never generalized
- * into a multilingual accuracy claim.
+ * Voice benchmark (Phase 19; PROVIDER-AWARE since v2.6.1): SYNTHESIZED speech
+ * only, honestly labeled as such — no human participants, no fabricated
+ * recordings, no mocked transcripts. 10 Bengali + 10 English + 10 Banglish
+ * fictional, non-sensitive questions.
+ *
+ * Provider-awareness contract:
+ *  - The script resolves the SAME canonical transcription configuration as
+ *    production (lib/civic/voice/transcribe.mjs: resolveTranscriptionConfig)
+ *    and evaluates the ACTUALLY SELECTED provider and model — it no longer
+ *    hardcodes the Z.ai sandbox ASR.
+ *  - It refuses to run unless AI_TRANSCRIPTION_ENABLED is explicitly true
+ *    (the same gate as the /api/transcribe route) so a benchmark can never
+ *    silently "enable" voice.
+ *  - Fixture synthesis: the sandbox provider uses z-ai TTS; the openai
+ *    provider uses /audio/speech. Every ASR call goes through the
+ *    production transcribeAudio() path — the measured model is the model a
+ *    citizen recording would hit.
+ *  - A single run is never generalized into a multilingual accuracy claim;
+ *    measured per-language WER/CER/failures are recorded per provider.
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
+import { resolveTranscriptionConfig, voiceEnabled, transcribeAudio } from '../lib/civic/voice/transcribe.mjs';
 
 const UTTERANCES = {
   bn: [
@@ -95,19 +108,64 @@ async function withBackoff(fn, attempts = 4) {
       lastErr = err;
       const msg = String(err?.message || err);
       if (!/429|Too many/i.test(msg)) throw err;
-      await sleep(15000 + i * 15000);
+      await sleep(30000 + i * 30000);
     }
   }
   throw lastErr;
 }
 
+/** Synthesize one fixture through the SELECTED provider's own TTS path. */
+async function synthesize(phrase, provider, zai) {
+  if (provider === 'zai') {
+    const tts = await withBackoff(() => zai.audio.tts.create({ input: phrase, voice: 'tongtong', response_format: 'wav', stream: false }));
+    return { bytes: Buffer.from(await tts.arrayBuffer()), synthesisModel: 'zai-tts (voice "tongtong")' };
+  }
+  // openai fixture synthesis: the provider's own speech endpoint.
+  const res = await fetch((process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '') + '/audio/speech', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.OPENAI_API_KEY },
+    body: JSON.stringify({ model: 'gpt-4o-mini-tts', input: phrase, voice: 'alloy', response_format: 'wav' }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error('fixture synthesis failed: HTTP ' + res.status);
+  return { bytes: Buffer.from(await res.arrayBuffer()), synthesisModel: 'gpt-4o-mini-tts (voice "alloy")' };
+}
+
 async function main() {
-  const mod = await import('z-ai-web-dev-sdk');
-  const ZAI = mod.default;
-  const zai = await ZAI.create();
+  // 1. The explicit-enable gate (identical to the production route).
+  if (!voiceEnabled()) {
+    console.error('REFUSED: AI_TRANSCRIPTION_ENABLED is not explicitly true. The benchmark applies the same gate as /api/transcribe and never implicitly enables voice.');
+    process.exit(2);
+  }
+  // 2. The canonical provider/model actually configured for this deployment.
+  const resolved = resolveTranscriptionConfig();
+  if (!resolved.valid) {
+    console.error('REFUSED: ' + resolved.reason);
+    process.exit(2);
+  }
+  const provider = String(resolved.provider);
+  const model = String(resolved.model);
+  if (provider === 'openai' && !process.env.OPENAI_API_KEY) {
+    console.error('REFUSED: the selected provider is openai but OPENAI_API_KEY is absent — nothing can be measured without authorized credentials. Production voice stays disabled.');
+    process.exit(2);
+  }
+
+  // 3. Fixture synthesis source (the provider's own TTS path; zai only where
+  //    the sandbox SDK initializes on this host).
+  let zai = null;
+  if (provider === 'zai') {
+    const mod = await import('z-ai-web-dev-sdk');
+    zai = await mod.default.create();
+  }
+
+  console.log(`provider=${provider} model=${model} (production path: transcribeAudio)`);
+
   const results = { bn: [], en: [], banglish: [] };
   const failures = [];
   let index = 0;
+  const paceMs = Number(process.env.VOICE_EVAL_PACE_MS) > 0
+    ? Number(process.env.VOICE_EVAL_PACE_MS)
+    : (provider === 'zai' ? 15000 : 800); // the free sandbox provider hard-throttles bursts
 
   for (const lang of Object.keys(UTTERANCES)) {
     for (const phrase of UTTERANCES[lang]) {
@@ -115,20 +173,21 @@ async function main() {
       const id = `v-${String(index).padStart(2, '0')}`;
       try {
         const t0 = performance.now();
-        const tts = await withBackoff(() => zai.audio.tts.create({ input: phrase, voice: 'tongtong', response_format: 'wav', stream: false }));
+        const { bytes, synthesisModel } = await synthesize(phrase, provider, zai);
         const synthMs = performance.now() - t0;
-        const buffer = Buffer.from(await tts.arrayBuffer());
         const t1 = performance.now();
-        const asr = await withBackoff(() => zai.audio.asr.create({ file_base64: buffer.toString('base64') }));
+        // 4. The ACTUAL production transcription path with the SELECTED model.
+        const asr = await transcribeAudio(bytes, 'fixture.wav', { provider, transcriptionModel: model });
         const asrMs = performance.now() - t1;
-        const text = (asr?.text || '').trim();
+        if (!asr.available) throw new Error(asr.error || 'transcription unavailable');
+        const text = (asr.text || '').trim();
         const { wer: w, hitTerms } = wer(phrase, text);
-        results[lang].push({ id, phrase, transcript: text, wer: w, cer: cer(phrase, text), hitTerms, synthMs: +synthMs.toFixed(0), asrMs: +asrMs.toFixed(0) });
+        results[lang].push({ id, phrase, transcript: text, wer: w, cer: cer(phrase, text), hitTerms, synthMs: +synthMs.toFixed(0), asrMs: +asrMs.toFixed(0), synthesisModel });
       } catch (err) {
         failures.push({ id, lang, error: String(err?.message || err).slice(0, 100) });
         results[lang].push({ id, phrase, transcript: null, error: String(err?.message || err).slice(0, 80) });
       }
-      await sleep(10000); // the free sandbox provider hard-throttles bursts; pace each utterance
+      await sleep(paceMs);
     }
   }
 
@@ -152,10 +211,15 @@ async function main() {
 
   const report = {
     runDate: new Date().toISOString(),
-    speechType: 'SYNTHESIZED (z-ai TTS, voice "tongtong") — no human participants were recorded',
-    provider: 'zai sandbox ASR (free, host-local demonstration provider)',
+    providerAware: true,
+    speechType: 'SYNTHESIZED via the selected provider TTS — no human participants were recorded',
+    provider,
+    model,
+    invocationPath: 'lib/civic/voice/transcribe.mjs transcribeAudio() — the same production path as /api/transcribe',
     honestNote:
-      'Measured on the sandbox provider only. Bengali speech is transcribed as garbled English phonemes by this provider — recorded here as a MEASURED limitation, not generalized into any multilingual accuracy claim. Production deployment must use an authorized speech provider and re-run this benchmark.',
+      provider === 'zai'
+        ? 'Measured on the sandbox provider only (host-local demonstration; never a production deployment). Bengali speech is transcribed as garbled English phonemes by this provider — recorded here as a MEASURED limitation, not generalized into any multilingual accuracy claim. Production deployment must use an authorized speech provider and re-run this benchmark.'
+        : 'Measured with authorized OpenAI credentials through the production transcription path. Results apply to this account, model and fixture set only; they are measurements, not guarantees.',
     summary,
     failures,
     utterances: results,
