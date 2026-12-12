@@ -45,3 +45,8 @@ p{color:#65735f}.page-heading p,.hero-copy>p,.step p,.callout p{color:#6e7b63}.n
 .registry-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .registry-summary span{display:flex;align-items:center;gap:6px;border:1px solid #e6eddb;border-radius:20px;padding:5px 12px;background:#fcfef8;font-size:9.5px;color:#7c8781}
 .registry-summary strong{font-size:13px;color:#5f794d}
+/* Voice input lifecycle (final voice-repair pass) */
+.voice-unavailable{display:flex;flex-direction:column;gap:6px}
+.voice-unavailable .button{align-self:flex-start}
+.voice-owner-action summary{cursor:pointer;font-size:11px;color:#6d7e62;padding:4px 0}
+.voice-owner-action p{font-size:11px;line-height:1.7;color:#77827b;margin-top:6px}
