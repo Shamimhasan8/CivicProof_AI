@@ -60,6 +60,7 @@ import {
 } from '@/lib/civic/engine.mjs';
 import { releaseLabel, sourceTreeUrl, REPOSITORY_URL, CANONICAL_URL } from '@/lib/civic/release.mjs';
 import { capabilityMatrix } from '@/lib/civic/capabilities/registry.mjs';
+import { patchWorkspaceSnapshot, takeWorkspaceSnapshot, clearWorkspaceSnapshot } from '@/lib/civic/workspace-relay';
 import { validateFileInput } from '@/lib/civic/documents/validation.mjs';
 import { classifyDocument } from '@/lib/civic/documents/classify.mjs';
 import { extractStructuredFields } from '@/lib/civic/documents/fields.mjs';
@@ -194,6 +195,34 @@ type IconComponent = React.ComponentType<{ size?: number }>;
 type NavEntry = readonly [string, string, string, IconComponent];
 
 const blank: Fields = { name: '', dob: '' };
+/**
+ * Relayed state: React state whose setter ALSO writes through SYNCHRONOUSLY
+ * to the module-level workspace relay at CALL time. The Next.js App Router
+ * discards the page component on every pathname change and the unmounting
+ * instance's pending updates die with it, so deferring the relay write to
+ * render time would lose the very update that precedes a navigation
+ * (exactly how the guided demo used to vanish). The value-form setValue plus
+ * the ref mirror keep the public Dispatch<SetStateAction> shape while every
+ * write is computed and relayed eagerly, correctly chained even when several
+ * updates are queued in one tick.
+ */
+function useRelayedState<S>(
+  relay: ReturnType<typeof takeWorkspaceSnapshot>,
+  key: 'state' | 'textOrigin' | 'docMeta' | 'demandResult' | 'assistantQ' | 'assistantResult' | 'demoStep' | 'letterName' | 'letterRef' | 'letterLang' | 'toast',
+  initial: S
+): [S, (v: S | ((prev: S) => S)) => void] {
+  const relayInit = (relay?.[key] as S | undefined) ?? initial;
+  const [value, setValue] = useState<S>(relayInit);
+  const ref = useRef<S>(relayInit);
+  const set = (v: S | ((prev: S) => S)) => {
+    const next = typeof v === 'function' ? (v as (prev: S) => S)(ref.current) : v;
+    ref.current = next;
+    patchWorkspaceSnapshot(key, next);
+    setValue(next);
+  };
+  return [value, set];
+}
+
 const initial: State = {
   rawTexts: { nid: '', passport: '' },
   context: { ...ORDINARY_USER_CONTEXT },
@@ -403,10 +432,17 @@ export default function CivicApp() {
   const route = pathname === '/' ? '/dashboard' : pathname;
   const [lang, setLang] = useState<'en' | 'bn'>('bn');
   const t = (en: string, bn: string) => (lang === 'bn' ? bn : en);
-  const [state, setState] = useState<State>(initial);
+  /* Workspace relay: the App Router discards this component on every pathname
+     change and the unmounting instance's pending updates die with it. Relayed
+     setters write through SYNCHRONOUSLY to the module-level store at call
+     time, and the next mount restores the snapshot — so the guided demo,
+     extracted fields, timeline and drafts survive navigation. In memory only:
+     nothing is ever written to any storage; a reload starts fresh. */
+  const relayed = takeWorkspaceSnapshot();
+  const [state, setState] = useRelayedState<State>(relayed, 'state', initial);
   const [ready, setReady] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useRelayedState<string>(relayed, 'toast', '');
   const [resetOpen, setResetOpen] = useState(false);
   const [busy, setBusy] = useState('');
   const texts = state.rawTexts;
@@ -420,11 +456,13 @@ export default function CivicApp() {
   const assistantGen = useRef(0);
   const ocrGen = useRef(0);
   const activeAssistant = useRef<AbortController | null>(null);
-  const [docMeta, setDocMeta] = useState<{ nid: DocMeta | null; passport: DocMeta | null }>({ nid: null, passport: null });
+  const [docMeta, setDocMeta] = useRelayedState<{ nid: DocMeta | null; passport: DocMeta | null }>(
+    relayed, 'docMeta', { nid: null, passport: null }
+  );
   const [revealNumber, setRevealNumber] = useState<'nid' | 'passport' | null>(null);
-  const [demandResult, setDemandResult] = useState<DemandResult | null>(null);
-  const [assistantQ, setAssistantQ] = useState('');
-  const [assistantResult, setAssistantResult] = useState<AssistantResult | null>(null);
+  const [demandResult, setDemandResult] = useRelayedState<DemandResult | null>(relayed, 'demandResult', null);
+  const [assistantQ, setAssistantQ] = useRelayedState<string>(relayed, 'assistantQ', '');
+  const [assistantResult, setAssistantResult] = useRelayedState<AssistantResult | null>(relayed, 'assistantResult', null);
   const [sourceSearch, setSourceSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [showEvent, setShowEvent] = useState(false);
@@ -432,14 +470,16 @@ export default function CivicApp() {
   const [eventDesc, setEventDesc] = useState('');
   const [eventAttachment, setEventAttachment] = useState('');
   const [attachmentName, setAttachmentName] = useState('');
-  const [letterName, setLetterName] = useState('Amina Rahman');
-  const [letterRef, setLetterRef] = useState('DEMO-CASE-001');
-  const [letterLang, setLetterLang] = useState<'en' | 'bn'>('bn');
+  const [letterName, setLetterName] = useRelayedState<string>(relayed, 'letterName', 'Amina Rahman');
+  const [letterRef, setLetterRef] = useRelayedState<string>(relayed, 'letterRef', 'DEMO-CASE-001');
+  const [letterLang, setLetterLang] = useRelayedState<'en' | 'bn'>(relayed, 'letterLang', 'bn');
   const [evalReport, setEvalReport] = useState<EvalReport | null>(null);
   const [storageError, setStorageError] = useState(false);
-  const [demoStep, setDemoStep] = useState(0);
+  const [demoStep, setDemoStep] = useRelayedState<number>(relayed, 'demoStep', 0);
   const [demoConfirmOpen, setDemoConfirmOpen] = useState(false);
-  const [textOrigin, setTextOrigin] = useState<{ nid: string; passport: string }>({ nid: '', passport: '' });
+  const [textOrigin, setTextOrigin] = useRelayedState<{ nid: string; passport: string }>(
+    relayed, 'textOrigin', { nid: '', passport: '' }
+  );
 
   /* eslint-disable react-hooks/set-state-in-effect -- One-time, mount-time
      synchronization with browser sessionStorage. Server rendering cannot read
@@ -3031,6 +3071,7 @@ export default function CivicApp() {
                             setDemandResult(null);
                             setDemoStep(0);
                             setResetOpen(false);
+                            clearWorkspaceSnapshot();
                             try { sessionStorage.removeItem('civicproof-v2'); } catch { /* storage unavailable */ }
                             void terminateOcr();
                             setToast(t('Session data cleared from this tab.', 'এই ট্যাবের সেশনের তথ্য মুছে গেছে।'));

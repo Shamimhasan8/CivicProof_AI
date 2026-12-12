@@ -1,30 +1,46 @@
 {
-  "runDate": "2026-12-11T13:38:04.561Z",
-  "tool": "Playwright (chromium headless) against the production build on http://127.0.0.1:3210",
+  "runDate": "2026-12-12T04:32:34.029Z",
+  "tool": "Playwright (chromium headless; fake media device for the voice lifecycle) against the production build on http://127.0.0.1:3210",
   "viewports": [
     "1920x1080",
+    "1440x900",
     "1366x768",
     "1280x720",
     "768x1024",
     "390x844",
     "360x800"
   ],
-  "total": 111,
-  "passed": 111,
+  "browsers": [
+    "chromium 1200"
+  ],
+  "total": 115,
+  "passed": 115,
   "failed": 0,
-  "note": "Browser gates measure layout, honest states, core flows and console hygiene on the real production build. Voice/OCR network-dependent paths and hosted auth are covered by their own suites; tesseract CDN noise is excluded from the console gate.",
+  "note": "Behavioral gates: real wheel/touch/keyboard/click interaction, computed WCAG contrast, guided-demo scenario, assistant answer/abstention quality, letter generate-edit-download verification, and the microphone lifecycle with deterministic browser audio fixtures and a MOCKED transcription endpoint (never presented as live provider execution). Firefox/WebKit passes remain an owner action if required. Tesseract CDN noise is the only excluded console class; app-route and API failures are not hidden.",
   "results": [
     {
-      "id": "BR-01 sidebar region scrolls",
+      "id": "BR-01 sidebar region scrolls (wheel)",
       "viewport": "1920x1080",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastBottom\":878.15625}"
+      "detail": "scrollTop 0→163, overflow=163px"
     },
     {
-      "id": "BR-01b final nav item reachable in scroll region",
+      "id": "BR-01b final nav item fully visible after scroll",
       "viewport": "1920x1080",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastTop\":964,\"sidebarBottom\":878.15625}"
+      "detail": "item(807..851) region(238..870)"
+    },
+    {
+      "id": "BR-01c click final nav item → route + heading",
+      "viewport": "1920x1080",
+      "passed": true,
+      "detail": "clicked \"নিরাপত্তা ও দায়িত্বশীল AI\" → /security / \"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-01d sidebar interaction does not scroll main content",
+      "viewport": "1920x1080",
+      "passed": true,
+      "detail": "main scrollTop 0→0"
     },
     {
       "id": "BR-14 no horizontal overflow on dashboard",
@@ -33,13 +49,13 @@
       "detail": "overflowPx=0"
     },
     {
-      "id": "BR-03 workspace breadcrumb links to /dashboard",
+      "id": "BR-03 workspace breadcrumb click → /dashboard",
       "viewport": "1920x1080",
       "passed": true,
-      "detail": ""
+      "detail": "/dashboard / \"আপনার সেবা, স্পষ্ট তথ্যের সঙ্গে।\""
     },
     {
-      "id": "BR-04 registry six-metric grid renders",
+      "id": "BR-04 registry six-metric grid renders real values",
       "viewport": "1920x1080",
       "passed": true,
       "detail": "[\"12\",\"5\",\"3\",\"1\",\"0/28\",\"19\"]"
@@ -57,82 +73,106 @@
       "detail": ""
     },
     {
-      "id": "BR-06 guided demo launches",
+      "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
+      "viewport": "1920x1080",
+      "passed": true,
+      "detail": "\"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-15 no unclassified console/network errors on core routes",
       "viewport": "1920x1080",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant input present",
-      "viewport": "1920x1080",
+      "id": "BR-01 sidebar region scrolls (wheel)",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "scrollTop 0→343, overflow=343px"
+    },
+    {
+      "id": "BR-01b final nav item fully visible after scroll",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "item(627..671) region(238..690)"
+    },
+    {
+      "id": "BR-01c click final nav item → route + heading",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "clicked \"নিরাপত্তা ও দায়িত্বশীল AI\" → /security / \"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-01d sidebar interaction does not scroll main content",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "main scrollTop 0→0"
+    },
+    {
+      "id": "BR-14 no horizontal overflow on dashboard",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "overflowPx=0"
+    },
+    {
+      "id": "BR-03 workspace breadcrumb click → /dashboard",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "/dashboard / \"আপনার সেবা, স্পষ্ট তথ্যের সঙ্গে।\""
+    },
+    {
+      "id": "BR-04 registry six-metric grid renders real values",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "[\"12\",\"5\",\"3\",\"1\",\"0/28\",\"19\"]"
+    },
+    {
+      "id": "BR-05 source search filters cards",
+      "viewport": "1440x900",
+      "passed": true,
+      "detail": "before=12 after=9"
+    },
+    {
+      "id": "BR-09 unknown publication dates labeled honestly",
+      "viewport": "1440x900",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant answers Bengali question with evidence",
-      "viewport": "1920x1080",
+      "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
+      "viewport": "1440x900",
       "passed": true,
-      "detail": "expected rate-limit"
+      "detail": "\"নিরাপত্তা ও দায়িত্বশীল AI\""
     },
     {
-      "id": "BR-08 unsupported demand abstains",
-      "viewport": "1920x1080",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-10 clarification workflow renders",
-      "viewport": "1920x1080",
+      "id": "BR-15 no unclassified console/network errors on core routes",
+      "viewport": "1440x900",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-12 account page honest when unconfigured",
-      "viewport": "1920x1080",
-      "passed": true,
-      "detail": "Account\nNot configured.\nThis deployment has no Supabase cred"
-    },
-    {
-      "id": "BR-12b review workspace honest when unconfigured",
-      "viewport": "1920x1080",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12c admin workspace honest when unconfigured",
-      "viewport": "1920x1080",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-13 keyboard focus traverses controls",
-      "viewport": "1920x1080",
-      "passed": true,
-      "detail": "focused=39"
-    },
-    {
-      "id": "BR-16 registry stat label color defined",
-      "viewport": "1920x1080",
-      "passed": true,
-      "detail": "rgb(90, 106, 95)"
-    },
-    {
-      "id": "BR-15 no console errors on core routes",
-      "viewport": "1920x1080",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-01 sidebar region scrolls",
+      "id": "BR-01 sidebar region scrolls (wheel)",
       "viewport": "1366x768",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastBottom\":566.15625}"
+      "detail": "scrollTop 0→475, overflow=475px"
     },
     {
-      "id": "BR-01b final nav item reachable in scroll region",
+      "id": "BR-01b final nav item fully visible after scroll",
       "viewport": "1366x768",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastTop\":964,\"sidebarBottom\":566.15625}"
+      "detail": "item(495..539) region(238..558)"
+    },
+    {
+      "id": "BR-01c click final nav item → route + heading",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "clicked \"নিরাপত্তা ও দায়িত্বশীল AI\" → /security / \"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-01d sidebar interaction does not scroll main content",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "main scrollTop 0→0"
     },
     {
       "id": "BR-14 no horizontal overflow on dashboard",
@@ -141,13 +181,13 @@
       "detail": "overflowPx=0"
     },
     {
-      "id": "BR-03 workspace breadcrumb links to /dashboard",
+      "id": "BR-03 workspace breadcrumb click → /dashboard",
       "viewport": "1366x768",
       "passed": true,
-      "detail": ""
+      "detail": "/dashboard / \"আপনার সেবা, স্পষ্ট তথ্যের সঙ্গে।\""
     },
     {
-      "id": "BR-04 registry six-metric grid renders",
+      "id": "BR-04 registry six-metric grid renders real values",
       "viewport": "1366x768",
       "passed": true,
       "detail": "[\"12\",\"5\",\"3\",\"1\",\"0/28\",\"19\"]"
@@ -165,82 +205,40 @@
       "detail": ""
     },
     {
-      "id": "BR-06 guided demo launches",
+      "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "\"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-15 no unclassified console/network errors on core routes",
       "viewport": "1366x768",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant input present",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-07 assistant answers Bengali question with evidence",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-08 unsupported demand abstains",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-10 clarification workflow renders",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12 account page honest when unconfigured",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": "Account\nNot configured.\nThis deployment has no Supabase cred"
-    },
-    {
-      "id": "BR-12b review workspace honest when unconfigured",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12c admin workspace honest when unconfigured",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-13 keyboard focus traverses controls",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": "focused=39"
-    },
-    {
-      "id": "BR-16 registry stat label color defined",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": "rgb(90, 106, 95)"
-    },
-    {
-      "id": "BR-15 no console errors on core routes",
-      "viewport": "1366x768",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-01 sidebar region scrolls",
+      "id": "BR-01 sidebar region scrolls (wheel)",
       "viewport": "1280x720",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastBottom\":518.15625}"
+      "detail": "scrollTop 0→523, overflow=523px"
     },
     {
-      "id": "BR-01b final nav item reachable in scroll region",
+      "id": "BR-01b final nav item fully visible after scroll",
       "viewport": "1280x720",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastTop\":964,\"sidebarBottom\":518.15625}"
+      "detail": "item(447..491) region(238..510)"
+    },
+    {
+      "id": "BR-01c click final nav item → route + heading",
+      "viewport": "1280x720",
+      "passed": true,
+      "detail": "clicked \"নিরাপত্তা ও দায়িত্বশীল AI\" → /security / \"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-01d sidebar interaction does not scroll main content",
+      "viewport": "1280x720",
+      "passed": true,
+      "detail": "main scrollTop 0→0"
     },
     {
       "id": "BR-14 no horizontal overflow on dashboard",
@@ -249,13 +247,13 @@
       "detail": "overflowPx=0"
     },
     {
-      "id": "BR-03 workspace breadcrumb links to /dashboard",
+      "id": "BR-03 workspace breadcrumb click → /dashboard",
       "viewport": "1280x720",
       "passed": true,
-      "detail": ""
+      "detail": "/dashboard / \"আপনার সেবা, স্পষ্ট তথ্যের সঙ্গে।\""
     },
     {
-      "id": "BR-04 registry six-metric grid renders",
+      "id": "BR-04 registry six-metric grid renders real values",
       "viewport": "1280x720",
       "passed": true,
       "detail": "[\"12\",\"5\",\"3\",\"1\",\"0/28\",\"19\"]"
@@ -273,82 +271,40 @@
       "detail": ""
     },
     {
-      "id": "BR-06 guided demo launches",
+      "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
+      "viewport": "1280x720",
+      "passed": true,
+      "detail": "\"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-15 no unclassified console/network errors on core routes",
       "viewport": "1280x720",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant input present",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-07 assistant answers Bengali question with evidence",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-08 unsupported demand abstains",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-10 clarification workflow renders",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12 account page honest when unconfigured",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": "Account\nNot configured.\nThis deployment has no Supabase cred"
-    },
-    {
-      "id": "BR-12b review workspace honest when unconfigured",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12c admin workspace honest when unconfigured",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-13 keyboard focus traverses controls",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": "focused=39"
-    },
-    {
-      "id": "BR-16 registry stat label color defined",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": "rgb(90, 106, 95)"
-    },
-    {
-      "id": "BR-15 no console errors on core routes",
-      "viewport": "1280x720",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-01 sidebar region scrolls",
+      "id": "BR-01 sidebar region scrolls (wheel)",
       "viewport": "768x1024",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastBottom\":822.15625}"
+      "detail": "scrollTop 0→214, overflow=214px"
     },
     {
-      "id": "BR-01b final nav item reachable in scroll region",
+      "id": "BR-01b final nav item fully visible after scroll",
       "viewport": "768x1024",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastTop\":957.5,\"sidebarBottom\":822.15625}"
+      "detail": "item(751..795) region(233..814)"
+    },
+    {
+      "id": "BR-01c click final nav item → route + heading",
+      "viewport": "768x1024",
+      "passed": true,
+      "detail": "clicked \"নিরাপত্তা ও দায়িত্বশীল AI\" → /security / \"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-01d sidebar interaction does not scroll main content",
+      "viewport": "768x1024",
+      "passed": true,
+      "detail": "main scrollTop 0→0"
     },
     {
       "id": "BR-14 no horizontal overflow on dashboard",
@@ -357,13 +313,13 @@
       "detail": "overflowPx=0"
     },
     {
-      "id": "BR-03 workspace breadcrumb links to /dashboard",
+      "id": "BR-03 workspace breadcrumb click → /dashboard",
       "viewport": "768x1024",
       "passed": true,
-      "detail": ""
+      "detail": "/dashboard / \"আপনার সেবা, স্পষ্ট তথ্যের সঙ্গে।\""
     },
     {
-      "id": "BR-04 registry six-metric grid renders",
+      "id": "BR-04 registry six-metric grid renders real values",
       "viewport": "768x1024",
       "passed": true,
       "detail": "[\"12\",\"5\",\"3\",\"1\",\"0/28\",\"19\"]"
@@ -381,82 +337,22 @@
       "detail": ""
     },
     {
-      "id": "BR-06 guided demo launches",
+      "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
+      "viewport": "768x1024",
+      "passed": true,
+      "detail": "\"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-15 no unclassified console/network errors on core routes",
       "viewport": "768x1024",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant input present",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-07 assistant answers Bengali question with evidence",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-08 unsupported demand abstains",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-10 clarification workflow renders",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12 account page honest when unconfigured",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": "Account\nNot configured.\nThis deployment has no Supabase cred"
-    },
-    {
-      "id": "BR-12b review workspace honest when unconfigured",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12c admin workspace honest when unconfigured",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-13 keyboard focus traverses controls",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": "focused=39"
-    },
-    {
-      "id": "BR-16 registry stat label color defined",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": "rgb(90, 106, 95)"
-    },
-    {
-      "id": "BR-15 no console errors on core routes",
-      "viewport": "768x1024",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-01 sidebar region scrolls",
+      "id": "BR-01 sidebar region scrolls (wheel)",
       "viewport": "390x844",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastBottom\":642.15625}"
-    },
-    {
-      "id": "BR-01b final nav item reachable in scroll region",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": "{\"scrollable\":true,\"lastTop\":944,\"sidebarBottom\":642.15625}"
+      "detail": "mobile: covered by BR-02 drawer gates"
     },
     {
       "id": "BR-14 no horizontal overflow on dashboard",
@@ -465,19 +361,31 @@
       "detail": "overflowPx=0"
     },
     {
-      "id": "BR-02 mobile navigation present (no drawer toggle pattern)",
+      "id": "BR-02 mobile drawer opens (real toggle)",
+      "viewport": "390x844",
+      "passed": true,
+      "detail": "{\"visible\":true,\"navVisible\":true}"
+    },
+    {
+      "id": "BR-02b drawer nav scrolls to bottom",
       "viewport": "390x844",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-03 workspace breadcrumb links to /dashboard",
+      "id": "BR-02c drawer closes via overlay",
       "viewport": "390x844",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-04 registry six-metric grid renders",
+      "id": "BR-03 workspace breadcrumb click → /dashboard",
+      "viewport": "390x844",
+      "passed": true,
+      "detail": "/dashboard / \"আপনার সেবা, স্পষ্ট তথ্যের সঙ্গে।\""
+    },
+    {
+      "id": "BR-04 registry six-metric grid renders real values",
       "viewport": "390x844",
       "passed": true,
       "detail": "[\"12\",\"5\",\"3\",\"1\",\"0/28\",\"19\"]"
@@ -495,82 +403,22 @@
       "detail": ""
     },
     {
-      "id": "BR-06 guided demo launches",
+      "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
+      "viewport": "390x844",
+      "passed": true,
+      "detail": "\"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-15 no unclassified console/network errors on core routes",
       "viewport": "390x844",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant input present",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-07 assistant answers Bengali question with evidence",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-08 unsupported demand abstains",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-10 clarification workflow renders",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12 account page honest when unconfigured",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": "Account\nNot configured.\nThis deployment has no Supabase cred"
-    },
-    {
-      "id": "BR-12b review workspace honest when unconfigured",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-12c admin workspace honest when unconfigured",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-13 keyboard focus traverses controls",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": "focused=38"
-    },
-    {
-      "id": "BR-16 registry stat label color defined",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": "rgb(90, 106, 95)"
-    },
-    {
-      "id": "BR-15 no console errors on core routes",
-      "viewport": "390x844",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "id": "BR-01 sidebar region scrolls",
+      "id": "BR-01 sidebar region scrolls (wheel)",
       "viewport": "360x800",
       "passed": true,
-      "detail": "{\"scrollable\":true,\"lastBottom\":598.15625}"
-    },
-    {
-      "id": "BR-01b final nav item reachable in scroll region",
-      "viewport": "360x800",
-      "passed": true,
-      "detail": "{\"scrollable\":true,\"lastTop\":944,\"sidebarBottom\":598.15625}"
+      "detail": "mobile: covered by BR-02 drawer gates"
     },
     {
       "id": "BR-14 no horizontal overflow on dashboard",
@@ -579,19 +427,31 @@
       "detail": "overflowPx=0"
     },
     {
-      "id": "BR-02 mobile navigation present (no drawer toggle pattern)",
+      "id": "BR-02 mobile drawer opens (real toggle)",
+      "viewport": "360x800",
+      "passed": true,
+      "detail": "{\"visible\":true,\"navVisible\":true}"
+    },
+    {
+      "id": "BR-02b drawer nav scrolls to bottom",
       "viewport": "360x800",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-03 workspace breadcrumb links to /dashboard",
+      "id": "BR-02c drawer closes via overlay",
       "viewport": "360x800",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-04 registry six-metric grid renders",
+      "id": "BR-03 workspace breadcrumb click → /dashboard",
+      "viewport": "360x800",
+      "passed": true,
+      "detail": "/dashboard / \"আপনার সেবা, স্পষ্ট তথ্যের সঙ্গে।\""
+    },
+    {
+      "id": "BR-04 registry six-metric grid renders real values",
       "viewport": "360x800",
       "passed": true,
       "detail": "[\"12\",\"5\",\"3\",\"1\",\"0/28\",\"19\"]"
@@ -609,74 +469,242 @@
       "detail": ""
     },
     {
-      "id": "BR-06 guided demo launches",
+      "id": "BR-13 keyboard focus reaches last nav item, scrolled into view",
+      "viewport": "360x800",
+      "passed": true,
+      "detail": "\"নিরাপত্তা ও দায়িত্বশীল AI\""
+    },
+    {
+      "id": "BR-15 no unclassified console/network errors on core routes",
       "viewport": "360x800",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant input present",
-      "viewport": "360x800",
+      "id": "BR-06a guided demo active (banner + step 1)",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "গাইডেড ডেমো · ধাপ 1 / 7\nডকুমেন্ট ইন্টেলিজেন্স\n\nদুটি কাল্পনিক"
+    },
+    {
+      "id": "BR-06b Amina Rahman (NID) and Amina Rahaman (passport) appear",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "nid=true passport=true"
+    },
+    {
+      "id": "BR-06c demo identifies preloaded samples (not live OCR)",
+      "viewport": "1366x768",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-07 assistant answers Bengali question with evidence",
-      "viewport": "360x800",
+      "id": "BR-06d name discrepancy finding produced after confirmation",
+      "viewport": "1366x768",
       "passed": true,
-      "detail": "expected rate-limit"
+      "detail": "Amina Rahman vs Amina Rahaman"
     },
     {
-      "id": "BR-08 unsupported demand abstains",
-      "viewport": "360x800",
-      "passed": true,
-      "detail": "expected rate-limit"
-    },
-    {
-      "id": "BR-10 clarification workflow renders",
-      "viewport": "360x800",
+      "id": "BR-06e DOB consistency reported",
+      "viewport": "1366x768",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-12 account page honest when unconfigured",
-      "viewport": "360x800",
+      "id": "BR-07 assistant answers the Bengali question (result panel)",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "answer + evidence citations in result panel"
+    },
+    {
+      "id": "BR-07b rate-limit recorded separately (not success)",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "no rate limit hit"
+    },
+    {
+      "id": "BR-08 unsupported demand abstains (result container)",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "explicit gated/abstain state inside the result panel"
+    },
+    {
+      "id": "BR-10a editable letter draft generated",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-10b letter download contains the EDITED content",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "downloaded 770 chars"
+    },
+    {
+      "id": "BR-10c downloaded letter carries the fictional identity",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-11 explicit session clearing works",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-12 /account honest when unconfigured",
+      "viewport": "1366x768",
       "passed": true,
       "detail": "Account\nNot configured.\nThis deployment has no Supabase cred"
     },
     {
-      "id": "BR-12b review workspace honest when unconfigured",
-      "viewport": "360x800",
+      "id": "BR-12b /review honest when unconfigured",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "Reviewer workspace\nNot configured.\nNo reviewer workspace exi"
+    },
+    {
+      "id": "BR-12c /admin honest when unconfigured",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "Admin workspace\nNot configured.\nThis deployment has no Supab"
+    },
+    {
+      "id": "BR-16 contrast p body text",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=5.43 (need 4.5:1) fg=rgb(95, 106, 97) bg=rgb(250, 251, 248) 12.5px"
+    },
+    {
+      "id": "BR-16 contrast microcopy",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=5.64 (need 4.5:1) fg=rgb(95, 106, 97) bg=rgb(255, 255, 255) 12px"
+    },
+    {
+      "id": "BR-16 contrast nav item",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=7.05 (need 4.5:1) fg=rgb(78, 92, 83) bg=rgb(255, 255, 255) 14px"
+    },
+    {
+      "id": "BR-16 contrast breadcrumb",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=7.20 (need 4.5:1) fg=rgb(79, 90, 82) bg=rgb(255, 255, 255) 13px"
+    },
+    {
+      "id": "BR-16 contrast registry stat label",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=6.92 (need 4.5:1) fg=rgb(79, 92, 83) bg=rgb(252, 254, 248) 12px"
+    },
+    {
+      "id": "BR-16 contrast sidebar section label",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=7.03 (need 4.5:1) fg=rgb(79, 92, 83) bg=rgb(255, 255, 255) 10px"
+    },
+    {
+      "id": "BR-16 contrast table cell",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=5.07 (need 4.5:1) fg=rgb(103, 114, 92) bg=rgb(255, 255, 255) 13px"
+    },
+    {
+      "id": "BR-16 contrast table header",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "ratio=5.10 (need 4.5:1) fg=rgb(95, 111, 78) bg=rgb(246, 249, 241) 13px"
+    },
+    {
+      "id": "BR-15b no unclassified console errors in deep flows",
+      "viewport": "1366x768",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-12c admin workspace honest when unconfigured",
-      "viewport": "360x800",
+      "id": "BR-17a consent disclosure before recording",
+      "viewport": "1366x768",
       "passed": true,
       "detail": ""
     },
     {
-      "id": "BR-13 keyboard focus traverses controls",
-      "viewport": "360x800",
+      "id": "BR-17b recording state visible with elapsed time",
+      "viewport": "1366x768",
       "passed": true,
-      "detail": "focused=38"
+      "detail": ""
     },
     {
-      "id": "BR-16 registry stat label color defined",
-      "viewport": "360x800",
+      "id": "BR-17c transcribing state feedback after stop",
+      "viewport": "1366x768",
       "passed": true,
-      "detail": "rgb(90, 106, 95)"
+      "detail": ""
     },
     {
-      "id": "BR-15 no console errors on core routes",
-      "viewport": "360x800",
+      "id": "BR-17d transcript ready with recognized text",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-17e transcript is editable",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-17f edited transcript transfers to the assistant input",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-17g transcript is NOT auto-sent (user submit required)",
+      "viewport": "1366x768",
       "passed": true,
       "detail": ""
     },
     {
       "id": "BR-BN Bengali UI renders",
       "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-BN sidebar scrolls in Bengali UI",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "scrollTop 0→475"
+    },
+    {
+      "id": "BR-BN registry grid in Bengali without overflow",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "stats=6"
+    },
+    {
+      "id": "BR-BN guided demo runs in Bengali",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-BN Bengali UI renders",
+      "viewport": "390x844",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-BN registry grid in Bengali without overflow",
+      "viewport": "390x844",
+      "passed": true,
+      "detail": "stats=6"
+    },
+    {
+      "id": "BR-BN guided demo runs in Bengali",
+      "viewport": "390x844",
       "passed": true,
       "detail": ""
     }

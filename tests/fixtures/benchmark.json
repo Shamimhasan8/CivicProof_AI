@@ -1463,7 +1463,7 @@
     "id": "AI-21c",
     "group": "ai rate limits",
     "expected": true,
-    "source": "shared store posts flat INCR/EXPIRE NX pipelines to /pipeline (3 windows: session, ip, daily)"
+    "source": "shared store posts atomic two-dimensional INCR/EXPIRE NX transactions to /multi-exec (3 windows: session, ip, daily)"
   },
   {
     "id": "AI-21d",
@@ -2003,7 +2003,7 @@
     "id": "RL-01",
     "group": "distributed rate limiting",
     "expected": true,
-    "source": "the store receives the documented flat INCR+EXPIRE-NX pipeline at the /pipeline endpoint"
+    "source": "the store receives the documented two-dimensional INCR+EXPIRE-NX transaction at the /multi-exec endpoint"
   },
   {
     "id": "RL-02",
