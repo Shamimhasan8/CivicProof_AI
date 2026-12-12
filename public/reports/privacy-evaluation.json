@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-11T13:23:57.493Z",
+  "runDate": "2026-12-12T16:02:38.000Z",
   "presidioService": {
     "available": true,
     "version": "1.0.0"
@@ -38,14 +38,14 @@
         "NID": 1,
         "BD_PHONE_NUMBER": 3
       },
-      "latencyMs": 2.12,
+      "latencyMs": 2.31,
       "ran": 100
     },
     "D_defenseInDepth": {
       "leak": 0,
       "fp": 2,
       "byType": {},
-      "latencyMs": 2.4,
+      "latencyMs": 2.36,
       "ran": 100
     }
   },

@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[1]
 out=root/'public'/'reports'/'CivicProof_Submission_Package.zip'
 skip={'.git','node_modules','dist','.next','.vinext','.wrangler','.sites-runtime','tmp','outputs','work','.codex','.agents','__pycache__'}
 allowed_dirs={'app','components','lib','worker','db','drizzle','migrations','hooks','scripts','tests','docs','public','vendor','services','supabase','.openai'}
-allowed_root={'.gitignore','.npmrc','.env.example','package.json','package-lock.json','tsconfig.json','next.config.ts','vite.config.ts','postcss.config.mjs','eslint.config.mjs','components.json','drizzle.config.ts','cloudflare-env.d.ts'}
+allowed_root={'.gitignore','.npmrc','.env.example','package.json','package-lock.json','tsconfig.json','next.config.ts','vite.config.ts','postcss.config.mjs','eslint.config.mjs','components.json','drizzle.config.ts','cloudflare-env.d.ts','middleware.ts','vercel.json','LICENSE'}
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     for path in sorted(root.rglob('*')):
         rel=path.relative_to(root)
@@ -16,6 +16,6 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None
     names=z.namelist()
-    for needed in ['app/[[...slug]]/page.tsx','lib/civic/engine.mjs','lib/civic/workspace-relay.ts','tests/evaluate.mjs','.env.example','README.md','VIDEO_SCRIPT.md','SUBMISSION.md','docs/FINAL_TEAM_ACCEPTANCE_REPORT.md']:
+    for needed in ['app/[[...slug]]/page.tsx','lib/civic/engine.mjs','lib/civic/workspace-relay.ts','tests/evaluate.mjs','.env.example','README.md','VIDEO_SCRIPT.md','SUBMISSION.md','docs/FINAL_TEAM_ACCEPTANCE_REPORT.md','middleware.ts','vercel.json','LICENSE','supabase/migrations/0003_activation_gate.sql']:
         assert 'CivicProof_AI/'+needed in names,needed
     print('Submission archive:',len(names),'files;',out.stat().st_size,'bytes')

@@ -645,14 +645,15 @@ async function main() {
       });
     });
     await pageA.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
+    const askBtn = pageA.locator('button:has-text("Ask with evidence"), button:has-text("প্রমাণসহ জিজ্ঞাসা")');
     const q = pageA.locator('.form-content textarea').first();
     await q.fill('old question about passport');
-    await pageA.locator('button:has-text("Ask with evidence")').first().click();
+    await askBtn.first().click();
     await pageA.waitForTimeout(150);
     // Editing the question invalidates the pending (slow) request…
     await q.fill('new question about delivery time');
     // …and submitting the new question supersedes it entirely.
-    await pageA.locator('button:has-text("Ask with evidence")').first().click();
+    await askBtn.first().click();
     await pageA.waitForTimeout(2600); // both deadlines have passed
     const bodyA = await pageA.evaluate(() => document.body.innerText);
     record('BR-18a old answers never appear below new questions', '1366x768',
@@ -682,11 +683,11 @@ async function main() {
     });
     await pageB.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
     await pageB.locator('.form-content textarea').first().fill('question before clearing the session');
-    await pageB.locator('button:has-text("Ask with evidence")').first().click();
+    await pageB.locator('button:has-text("Ask with evidence"), button:has-text("প্রমাণসহ জিজ্ঞাসা")').first().click();
     await pageB.waitForTimeout(200);
     // Clear the session while the request is pending (CLIENT-SIDE navigation
     // keeps the module-level relay alive, so this is the hard case).
-    await pageB.locator('.nav-item', { hasText: 'Settings & privacy' }).first().click();
+    await pageB.locator('.nav-item', { hasText: /Settings & privacy|সেটিংস ও গোপনীয়তা/ }).first().click();
     await pageB.waitForTimeout(600);
     await pageB.locator('button:has-text("Clear session data"), button:has-text("সেশনের তথ্য মুছুন")').first().click();
     await pageB.waitForTimeout(300);
@@ -697,7 +698,7 @@ async function main() {
       !bodyB.includes('STALE-CLEAR-MARKER'),
       'late async response after a session clear never renders');
     // Navigating back must show an empty result panel (nothing restored).
-    await pageB.locator('.nav-item', { hasText: 'Ask CivicProof AI' }).first().click();
+    await pageB.locator('.nav-item', { hasText: /Ask CivicProof AI|AI সহকারী/ }).first().click();
     await pageB.waitForTimeout(800);
     const staleBack = await pageB.evaluate(() => document.body.innerText);
     record('BR-18b2 nothing restored on later navigation', '1366x768',
@@ -762,14 +763,14 @@ async function main() {
     });
     await pageD.goto(BASE + '/assistant', { waitUntil: 'networkidle' });
     await pageD.locator('.form-content textarea').first().fill('question abandoned by a route change');
-    await pageD.locator('button:has-text("Ask with evidence")').first().click();
+    await pageD.locator('button:has-text("Ask with evidence"), button:has-text("প্রমাণসহ জিজ্ঞাসা")').first().click();
     await pageD.waitForTimeout(200);
     // CLIENT-SIDE navigation (module state survives) away from the pending
     // answer — the late response must never reach the relay or a later view.
-    await pageD.locator('.nav-item', { hasText: 'Source registry' }).first().click();
+    await pageD.locator('.nav-item', { hasText: /Source registry|উৎসের তালিকা/ }).first().click();
     await pageD.waitForTimeout(3000);
     const bodyD1 = await pageD.evaluate(() => document.body.innerText);
-    await pageD.locator('.nav-item', { hasText: 'Ask CivicProof AI' }).first().click();
+    await pageD.locator('.nav-item', { hasText: /Ask CivicProof AI|AI সহকারী/ }).first().click();
     await pageD.waitForTimeout(800);
     const bodyD2 = await pageD.evaluate(() => document.body.innerText);
     record('BR-18d route change aborts pending operations', '1366x768',

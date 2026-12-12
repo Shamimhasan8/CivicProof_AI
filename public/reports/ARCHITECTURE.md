@@ -1,6 +1,6 @@
 # Architecture
 
-The recommended multi-service FastAPI/PostgreSQL stack was reduced to a deployable Cloudflare Worker and a browser-local synthetic case workspace. Next-compatible React and TypeScript run on Vinext, retaining the Sites build integration. This avoids an unavailable managed Python backend and persistent sensitive identity store.
+The recommended multi-service FastAPI/PostgreSQL stack was reduced to a deployable Next.js application on Vercel (the canonical deployment) and a browser-local synthetic case workspace — Next.js 16 with React 19 and TypeScript. This avoids an unavailable managed Python backend and a persistent sensitive identity store. (Historical note: the earliest build targeted a Cloudflare Worker through the Vinext framework; that path remains in the repository for reference only and is NOT the deployment target.)
 
 ```mermaid
 flowchart TD

@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-12-12T04:38:53.861Z",
+  "runDate": "2026-12-12T16:05:24.704Z",
   "tool": "Playwright (chromium headless; fake media device for the voice lifecycle) against the production build on http://127.0.0.1:3210",
   "viewports": [
     "1920x1080",
@@ -13,8 +13,8 @@
   "browsers": [
     "chromium 1200"
   ],
-  "total": 115,
-  "passed": 115,
+  "total": 120,
+  "passed": 120,
   "failed": 0,
   "note": "Behavioral gates: real wheel/touch/keyboard/click interaction, computed WCAG contrast, guided-demo scenario, assistant answer/abstention quality, letter generate-edit-download verification, and the microphone lifecycle with deterministic browser audio fixtures and a MOCKED transcription endpoint (never presented as live provider execution). Firefox/WebKit passes remain an owner action if required. Tesseract CDN noise is the only excluded console class; app-route and API failures are not hidden.",
   "results": [
@@ -665,6 +665,36 @@
       "viewport": "1366x768",
       "passed": true,
       "detail": ""
+    },
+    {
+      "id": "BR-18a old answers never appear below new questions",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "slow stale response discarded; only the current answer renders"
+    },
+    {
+      "id": "BR-18b cleared session data cannot reappear",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "late async response after a session clear never renders"
+    },
+    {
+      "id": "BR-18b2 nothing restored on later navigation",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "BR-18c pending demand result cannot overwrite a newer request",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "slow stale demand result discarded; only the current one renders"
+    },
+    {
+      "id": "BR-18d route change aborts pending operations",
+      "viewport": "1366x768",
+      "passed": true,
+      "detail": "late response after unmount/route change never renders anywhere"
     },
     {
       "id": "BR-BN Bengali UI renders",
