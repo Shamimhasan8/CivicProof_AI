@@ -10,13 +10,14 @@
  * persistence (honest disabled state, Phase 3.1).
  */
 import { cookies } from 'next/headers';
+import { reviewConfigReady } from './public-config.mjs';
 import { createServerClient } from '@supabase/ssr';
 
 const URL = () => process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const PUBLISHABLE_KEY = () => process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
 
 export function supabaseConfigured(): boolean {
-  return Boolean(URL() && PUBLISHABLE_KEY());
+  return reviewConfigReady(URL(),PUBLISHABLE_KEY(),process.env.NEXT_PUBLIC_REVIEW_WORKFLOW_ENABLED);
 }
 
 // The @supabase/ssr generic surface is intentionally loose here; the client
@@ -52,7 +53,12 @@ export async function getSupabaseServerClient(): Promise<SupabaseServerClient | 
 export async function getAuthUser(): Promise<{ id: string; email: string | null } | null> {
   const supabase = await getSupabaseServerClient();
   if (!supabase) return null;
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data?.user) return null;
+    return { id: data.user.id, email: data.user.email ?? null };
+  } catch {
+    // Backend outage must fail closed, never fabricate an authenticated user.
+    return null;
+  }
 }
